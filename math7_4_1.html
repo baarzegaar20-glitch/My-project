@@ -1,0 +1,2763 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>سامانه آموزشی و آزمون هوشمند | ریاضی هفتم</title>
+<style>
+  :root {
+    --bg-dark: #060913;
+    --bg-panel: rgba(15, 23, 42, 0.72);
+    --bg-card: rgba(30, 41, 59, 0.55);
+    --border-glass: rgba(56, 189, 248, 0.22);
+    --neon-cyan: #00f0ff;
+    --neon-blue: #3b82f6;
+    --neon-purple: #a855f7;
+    --neon-emerald: #10b981;
+    --neon-amber: #f59e0b;
+    --neon-rose: #f43f5e;
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+    --shadow-neon: 0 0 20px rgba(0, 240, 255, 0.25);
+    --radius-lg: 20px;
+    --radius-md: 14px;
+    --radius-sm: 10px;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, Arial, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    width: 100%;
+    min-height: 100vh;
+    background-color: var(--bg-dark);
+    color: var(--text-main);
+    overflow-x: hidden;
+    line-height: 1.7;
+  }
+
+  /* پس‌زمینه متحرک و ذرات */
+  #bg-canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .ambient-glow {
+    position: fixed;
+    width: 45vw;
+    height: 45vw;
+    border-radius: 50%;
+    filter: blur(110px);
+    opacity: 0.16;
+    z-index: 0;
+    pointer-events: none;
+    animation: floatGlow 14s infinite alternate ease-in-out;
+  }
+  .glow-1 { top: -10%; right: -10%; background: var(--neon-cyan); }
+  .glow-2 { bottom: -10%; left: -10%; background: var(--neon-purple); animation-delay: -7s; }
+
+  @keyframes floatGlow {
+    0% { transform: translate(0, 0) scale(1); }
+    100% { transform: translate(-40px, 40px) scale(1.15); }
+  }
+
+  /* کلاس‌های پایه شیشه‌ای */
+  .glass {
+    background: var(--bg-panel);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid var(--border-glass);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+  }
+
+  .glass-card {
+    background: var(--bg-card);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: var(--radius-md);
+    transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.25s, box-shadow 0.25s;
+  }
+
+  .glass-card:hover {
+    border-color: rgba(0, 240, 255, 0.4);
+    box-shadow: 0 8px 30px rgba(0, 240, 255, 0.12);
+  }
+
+  .hidden { display: none !important; }
+
+  /* دکمه‌ها */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 22px;
+    border-radius: var(--radius-sm);
+    border: 1px solid transparent;
+    font-weight: 700;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: all 0.22s ease;
+    position: relative;
+    overflow: hidden;
+    color: #fff;
+  }
+
+  .btn:active { transform: scale(0.97); }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #0284c7, #2563eb);
+    border-color: rgba(0, 240, 255, 0.4);
+    box-shadow: 0 4px 18px rgba(2, 132, 199, 0.4);
+  }
+  .btn-primary:hover {
+    background: linear-gradient(135deg, #0ea5e9, #3b82f6);
+    box-shadow: 0 6px 25px rgba(0, 240, 255, 0.55);
+  }
+
+  .btn-success {
+    background: linear-gradient(135deg, #059669, #10b981);
+    box-shadow: 0 4px 18px rgba(16, 185, 129, 0.35);
+  }
+  .btn-success:hover {
+    box-shadow: 0 6px 25px rgba(16, 185, 129, 0.55);
+  }
+
+  .btn-purple {
+    background: linear-gradient(135deg, #7e22ce, #a855f7);
+    box-shadow: 0 4px 18px rgba(168, 85, 247, 0.35);
+  }
+
+  .btn-outline {
+    background: rgba(15, 23, 42, 0.6);
+    border-color: rgba(148, 163, 184, 0.3);
+    color: var(--text-main);
+  }
+  .btn-outline:hover {
+    border-color: var(--neon-cyan);
+    color: var(--neon-cyan);
+  }
+
+  .btn-danger {
+    background: linear-gradient(135deg, #be123c, #f43f5e);
+  }
+
+  /* فرم‌ها و ورودی‌ها */
+  input[type="text"], input[type="password"], textarea, select {
+    width: 100%;
+    padding: 12px 16px;
+    border-radius: var(--radius-sm);
+    background: rgba(9, 13, 26, 0.85);
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    color: var(--text-main);
+    font-size: 1rem;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  input:focus, textarea:focus, select:focus {
+    border-color: var(--neon-cyan);
+    box-shadow: 0 0 0 3px rgba(0, 240, 255, 0.15);
+  }
+  input[readonly] {
+    opacity: 0.78;
+    cursor: not-allowed;
+    background: rgba(15, 23, 42, 0.5);
+  }
+
+  /* صفحه قفل (Lock Screen) - اسکرول بدون مشکل */
+  #lock-screen {
+    position: relative;
+    z-index: 50;
+    min-height: 100vh;
+    width: 100%;
+    padding: 28px 16px 60px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    overflow-y: auto;
+  }
+
+  .lock-container {
+    width: 100%;
+    max-width: 760px;
+    border-radius: var(--radius-lg);
+    padding: 32px 26px;
+    position: relative;
+  }
+
+  .lock-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(0, 240, 255, 0.12);
+    border: 1px solid rgba(0, 240, 255, 0.35);
+    color: var(--neon-cyan);
+    font-size: 0.85rem;
+    font-weight: 700;
+    margin-bottom: 16px;
+  }
+
+  .countdown-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin: 24px 0;
+  }
+
+  .count-box {
+    background: rgba(9, 13, 26, 0.85);
+    border: 1px solid rgba(0, 240, 255, 0.25);
+    border-radius: var(--radius-md);
+    padding: 16px 8px;
+    text-align: center;
+  }
+  .count-num {
+    font-size: 1.85rem;
+    font-weight: 800;
+    color: var(--neon-cyan);
+    font-variant-numeric: tabular-nums;
+    display: block;
+  }
+  .count-lbl {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+
+  .guide-box {
+    background: rgba(9, 13, 26, 0.65);
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    border-radius: var(--radius-md);
+    padding: 20px;
+    margin-top: 22px;
+  }
+  .guide-box h3 {
+    color: var(--neon-cyan);
+    font-size: 1.05rem;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .guide-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-size: 0.92rem;
+    color: #cbd5e1;
+  }
+  .guide-list li {
+    padding-right: 18px;
+    position: relative;
+  }
+  .guide-list li::before {
+    content: "◆";
+    position: absolute;
+    right: 0;
+    color: var(--neon-cyan);
+    font-size: 0.75rem;
+  }
+
+  /* دکمه مخفی واقعی دبیر */
+  #secret-teacher-trigger {
+    position: fixed;
+    bottom: 6px;
+    left: 6px;
+    width: 26px;
+    height: 26px;
+    opacity: 0.02;
+    cursor: pointer;
+    z-index: 999;
+    background: transparent;
+    border: none;
+  }
+
+  /* مودال کد مخفی */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.82);
+    backdrop-filter: blur(8px);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-box {
+    width: 100%;
+    max-width: 420px;
+    border-radius: var(--radius-lg);
+    padding: 26px;
+  }
+
+  /* صفحه ورود (Login Screen) */
+  #login-screen {
+    position: relative;
+    z-index: 40;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px;
+  }
+  .login-card {
+    width: 100%;
+    max-width: 500px;
+    border-radius: var(--radius-lg);
+    padding: 32px 26px;
+  }
+  .form-group {
+    margin-bottom: 16px;
+  }
+  .form-group label {
+    display: block;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #cbd5e1;
+    margin-bottom: 6px;
+  }
+
+  /* داشبورد اصلی */
+  #app-shell {
+    position: relative;
+    z-index: 10;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    padding: 12px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-bottom: 1px solid var(--border-glass);
+  }
+
+  .brand-area {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .brand-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--neon-cyan), var(--neon-blue));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    color: #030712;
+    font-size: 1.2rem;
+    box-shadow: var(--shadow-neon);
+  }
+
+  .hud-stats {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+  .hud-pill {
+    background: rgba(9, 13, 26, 0.8);
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .hud-pill span.val { color: var(--neon-cyan); }
+
+  /* منوی واضح بخش‌ها در بالای داشبورد */
+  .nav-hub {
+    padding: 18px 20px 6px;
+    max-width: 1320px;
+    width: 100%;
+    margin: 0 auto;
+  }
+  .nav-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+    gap: 10px;
+  }
+  .nav-tile {
+    background: rgba(15, 23, 42, 0.78);
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    cursor: pointer;
+    text-align: right;
+    color: var(--text-main);
+    font-weight: 700;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: all 0.2s ease;
+  }
+  .nav-tile:hover {
+    border-color: var(--neon-cyan);
+    transform: translateY(-2px);
+  }
+  .nav-tile.active {
+    background: linear-gradient(135deg, rgba(2, 132, 199, 0.35), rgba(168, 85, 247, 0.25));
+    border-color: var(--neon-cyan);
+    box-shadow: 0 0 16px rgba(0, 240, 255, 0.2);
+  }
+  .nav-tile .done-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #475569;
+  }
+  .nav-tile.completed .done-dot {
+    background: var(--neon-emerald);
+    box-shadow: 0 0 8px var(--neon-emerald);
+  }
+
+  /* محتوای اصلی */
+  .main-container {
+    max-width: 1320px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 18px 20px 60px;
+    flex: 1;
+  }
+
+  .section-view {
+    animation: fadeSlide 0.3s ease;
+  }
+  @keyframes fadeSlide {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .section-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 20px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+  }
+  .section-title {
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: var(--neon-cyan);
+  }
+
+  /* گریدها و کارت‌های آموزشی */
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 18px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+  .card-pad { padding: 20px; }
+
+  .tag {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 6px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .tag-cyan { background: rgba(0, 240, 255, 0.15); color: var(--neon-cyan); }
+  .tag-emerald { background: rgba(16, 185, 129, 0.15); color: var(--neon-emerald); }
+  .tag-amber { background: rgba(245, 158, 11, 0.15); color: var(--neon-amber); }
+  .tag-rose { background: rgba(244, 63, 94, 0.15); color: var(--neon-rose); }
+  .tag-purple { background: rgba(168, 85, 247, 0.15); color: var(--neon-purple); }
+
+  /* استایل نمادهای ریاضی فارسی */
+  .math-expr {
+    display: inline-block;
+    background: rgba(0, 240, 255, 0.08);
+    border: 1px solid rgba(0, 240, 255, 0.25);
+    padding: 2px 10px;
+    border-radius: 6px;
+    font-weight: 700;
+    color: #e0f2fe;
+    direction: rtl;
+  }
+  .overline {
+    text-decoration: overline;
+    font-weight: 800;
+    padding: 0 2px;
+  }
+
+  /* فلش کارت سه‌بعدی */
+  .flashcard {
+    perspective: 1000px;
+    height: 190px;
+    cursor: pointer;
+  }
+  .flashcard-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+    transform-style: preserve-3d;
+  }
+  .flashcard.flipped .flashcard-inner {
+    transform: rotateY(180deg);
+  }
+  .flashcard-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    border-radius: var(--radius-md);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    border: 1px solid var(--border-glass);
+  }
+  .flashcard-front {
+    background: linear-gradient(145deg, rgba(15, 23, 42, 0.9), rgba(30, 41, 59, 0.85));
+  }
+  .flashcard-back {
+    background: linear-gradient(145deg, rgba(6, 78, 59, 0.85), rgba(15, 23, 42, 0.95));
+    transform: rotateY(180deg);
+    border-color: var(--neon-emerald);
+  }
+
+  /* جداول */
+  .table-wrap {
+    overflow-x: auto;
+    border-radius: var(--radius-sm);
+    border: 1px solid rgba(148, 163, 184, 0.2);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: right;
+    font-size: 0.92rem;
+  }
+  th, td {
+    padding: 12px 14px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+  }
+  th {
+    background: rgba(15, 23, 42, 0.9);
+    color: var(--neon-cyan);
+    font-weight: 700;
+  }
+
+  /* آزمایشگاه تعاملی Canvas */
+  .lab-canvas-wrap {
+    background: #040711;
+    border: 1px solid rgba(0, 240, 255, 0.35);
+    border-radius: var(--radius-md);
+    position: relative;
+    overflow: hidden;
+  }
+  #geo-lab-canvas {
+    width: 100%;
+    height: 360px;
+    display: block;
+    cursor: grab;
+    touch-action: none;
+  }
+  #geo-lab-canvas:active { cursor: grabbing; }
+
+  /* آزمون‌ها */
+  .quiz-option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 16px;
+    border-radius: var(--radius-sm);
+    background: rgba(15, 23, 42, 0.75);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    cursor: pointer;
+    margin-bottom: 10px;
+    transition: all 0.18s;
+  }
+  .quiz-option:hover { border-color: var(--neon-cyan); }
+  .quiz-option.selected {
+    background: rgba(2, 132, 199, 0.25);
+    border-color: var(--neon-cyan);
+  }
+
+  /* نوار پیشرفت */
+  .progress-track {
+    width: 100%;
+    height: 10px;
+    background: rgba(15, 23, 42, 0.9);
+    border-radius: 999px;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--neon-cyan), var(--neon-emerald));
+    transition: width 0.4s ease;
+  }
+
+  /* نوتیفیکیشن شناور */
+  #toast-container {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 2000;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 340px;
+  }
+  .toast {
+    background: rgba(15, 23, 42, 0.95);
+    border-right: 4px solid var(--neon-cyan);
+    color: #fff;
+    padding: 12px 16px;
+    border-radius: var(--radius-sm);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+    font-size: 0.9rem;
+    animation: fadeSlide 0.25s ease;
+  }
+
+  @media (max-width: 640px) {
+    .countdown-grid { grid-template-columns: repeat(2, 1fr); }
+    .nav-grid { grid-template-columns: repeat(2, 1fr); }
+    .topbar { padding: 10px 14px; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+<div class="ambient-glow glow-1"></div>
+<div class="ambient-glow glow-2"></div>
+
+<!-- دکمه مخفی واقعی دبیر (کاملاً نامرئی در گوشه پایین چپ) -->
+<button id="secret-teacher-trigger" aria-label="مدیریت" title=""></button>
+
+<!-- مودال کد مخفی ریست قفل زمانی دبیر -->
+<div id="secret-modal" class="modal-backdrop hidden">
+  <div class="modal-box glass">
+    <h3 style="color: var(--neon-cyan); margin-bottom: 10px;">مدیریت دسترسی سامانه</h3>
+    <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 14px;">کد امنیتی مدرس را وارد نمایید:</p>
+    <div class="form-group">
+      <input type="text" id="secret-code-input" inputmode="text" autocomplete="off" placeholder="کد دسترسی...">
+    </div>
+    <div id="secret-msg" style="font-size: 0.85rem; color: var(--neon-rose); margin-bottom: 10px;"></div>
+    <div style="display: flex; gap: 10px; justify-content: flex-end;">
+      <button class="btn btn-outline" onclick="closeSecretModal()">انصراف</button>
+      <button class="btn btn-primary" onclick="verifySecretCode()">تأیید و بازگشایی</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== ۱. صفحه قفل (LOCK SCREEN) ==================== -->
+<div id="lock-screen">
+  <div class="lock-container glass">
+    <div class="lock-badge">سامانه هوشمند آموزش و ارزشیابی الکترونیکی</div>
+    <h1 id="lock-title" style="font-size: 1.55rem; font-weight: 800; margin-bottom: 8px;">در انتظار زمان شروع جلسه</h1>
+    <p id="lock-subtitle" style="color: var(--text-muted); font-size: 0.95rem;">
+      دسترسی به محتوای آموزشی، آزمایشگاه مجازی و آزمون‌های این جلسه تنها پس از فرا رسیدن زمان مقرر فعال می‌گردد.
+    </p>
+
+    <div id="countdown-area" class="countdown-grid">
+      <div class="count-box"><span class="count-num" id="cd-days">00</span><span class="count-lbl">روز</span></div>
+      <div class="count-box"><span class="count-num" id="cd-hours">00</span><span class="count-lbl">ساعت</span></div>
+      <div class="count-box"><span class="count-num" id="cd-mins">00</span><span class="count-lbl">دقیقه</span></div>
+      <div class="count-box"><span class="count-num" id="cd-secs">00</span><span class="count-lbl">ثانیه</span></div>
+    </div>
+
+    <div id="lock-open-action" class="hidden" style="margin: 22px 0; text-align: center;">
+      <div style="padding: 14px; border-radius: var(--radius-sm); background: rgba(16, 185, 129, 0.15); border: 1px solid var(--neon-emerald); color: #a7f3d0; margin-bottom: 16px; font-weight: 700;">
+        سامانه فعال است. جهت ورود و ثبت حضور بر روی دکمه زیر کلیک کنید.
+      </div>
+      <button class="btn btn-success" style="width: 100%; font-size: 1.05rem; padding: 14px;" onclick="proceedToLogin()">
+        ورود به سامانه آموزشی
+      </button>
+    </div>
+
+    <!-- راهنمای جامع کار با سامانه، کسب امتیاز و ارسال نتایج نهایی -->
+    <div class="guide-box">
+      <h3>راهنمای جامع کار با سامانه، کسب امتیاز و ارسال گزارش نهایی</h3>
+      <ul class="guide-list">
+        <li><strong>ورود و احراز هویت:</strong> پس از باز شدن سامانه، نام و نام خانوادگی خود را به‌صورت دقیق و فارسی وارد نمایید. اطلاعات مدرسه، پایه و درس به‌صورت خودکار تنظیم شده است.</li>
+        <li><strong>نحوه کسب امتیاز (XP):</strong> هر بخش آموزشی دارای امتیاز مشخص است (ورود اولیه: ۵ امتیاز، مطالعه آموزش جامع: ۲۰ امتیاز، مرور خلاصه هوشمند: ۱۰ امتیاز، انجام آزمایشگاه مجازی: ۳۰ امتیاز، تکمیل آزمون تستی: ۵۰ امتیاز، تکمیل آزمون تشریحی و نیمه‌تشریحی: ۵۰ امتیاز، بررسی تکالیف: ۱۰ امتیاز).</li>
+        <li><strong>قوانین ضدتقلب و امتیازدهی یک‌بار:</strong> امتیاز هر فعالیت تنها یک مرتبه در حافظه دستگاه ثبت می‌شود. تازه‌سازی صفحه (Refresh) یا ورود مجدد باعث افزایش تکراری امتیاز نخواهد شد.</li>
+        <li><strong>پاسخ‌دهی در آزمون‌های تشریحی:</strong> سامانه مجهز به موتور تصحیح مفهومی است و پاسخ‌های معادل، نمادهای هندسی و روش‌های مختلف نوشتاری صحیح را شناسایی و نمره‌دهی می‌کند.</li>
+        <li><strong>ثبت حضور و ارسال گزارش نهایی:</strong> پس از تکمیل بخش‌ها، حتماً فرم حضور و غیاب را تکمیل کرده و در بخش «ثبت گزارش»، دکمه «ثبت و ارسال گزارش» را بزنید تا نمرات و سوابق مطالعه شما مستقیماً در پایگاه داده ثبت شود. ارسال گزارش نهایی فقط یک بار مجاز است.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== ۲. صفحه ورود (LOGIN SCREEN) ==================== -->
+<div id="login-screen" class="hidden">
+  <div class="login-card glass">
+    <div class="lock-badge">احراز هویت دانش‌آموز</div>
+    <h2 style="font-size: 1.4rem; font-weight: 800; margin-bottom: 6px;">ورود به کلاس درس</h2>
+    <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 20px;">
+      لطفاً نام و نام خانوادگی خود را دقیق وارد کنید تا سوابق آموزشی و نمرات شما ثبت گردد.
+    </p>
+
+    <div class="form-group">
+      <label for="inp-student-name">نام و نام خانوادگی (اجباری) *</label>
+      <input type="text" id="inp-student-name" placeholder="مثال: امیرحسین محمدی" autocomplete="name">
+    </div>
+
+    <div class="form-group">
+      <label>پایه تحصیلی</label>
+      <input type="text" id="inp-grade" readonly>
+    </div>
+
+    <div class="form-group">
+      <label>نام مدرسه</label>
+      <input type="text" id="inp-school" readonly>
+    </div>
+
+    <div class="form-group">
+      <label>نام درس و مبحث</label>
+      <input type="text" id="inp-subject" readonly>
+    </div>
+
+    <div id="login-error" style="color: var(--neon-rose); font-size: 0.88rem; margin-bottom: 12px;"></div>
+
+    <button class="btn btn-primary" style="width: 100%; padding: 14px; font-size: 1rem;" onclick="handleLogin()">
+      تأیید اطلاعات و ورود به داشبورد
+    </button>
+  </div>
+</div>
+
+<!-- ==================== ۳. داشبورد اصلی سامانه ==================== -->
+<div id="app-shell" class="hidden">
+  <!-- نوار وضعیت بالا -->
+  <header class="topbar glass">
+    <div class="brand-area">
+      <div class="brand-icon">ر۷</div>
+      <div>
+        <div id="hdr-subject" style="font-weight: 800; font-size: 1rem;"></div>
+        <div id="hdr-meta" style="font-size: 0.8rem; color: var(--text-muted);"></div>
+      </div>
+    </div>
+
+    <div class="hud-stats">
+      <div class="hud-pill">دانش‌آموز: <span class="val" id="hud-name">-</span></div>
+      <div class="hud-pill">امتیاز کل: <span class="val" id="hud-xp">0</span> XP</div>
+      <div class="hud-pill">سطح: <span class="val" id="hud-level">۱</span></div>
+      <div class="hud-pill">پیشرفت: <span class="val" id="hud-progress">0%</span></div>
+      <button class="btn btn-outline" style="padding: 6px 12px; font-size: 0.8rem;" onclick="toggleSound()" id="sound-btn">صدا: روشن</button>
+    </div>
+  </header>
+
+  <!-- منوی ناوبری واضح در بالای صفحه (فقط بخش‌های فعال نمایش داده می‌شوند) -->
+  <nav class="nav-hub">
+    <div class="nav-grid" id="nav-grid"></div>
+  </nav>
+
+  <!-- محتوای پویا هر بخش -->
+  <main class="main-container" id="main-content"></main>
+</div>
+
+<div id="toast-container"></div>
+
+<script>
+/* ============================================================================
+   تنظیمات متغیرهای پروژه (بخش اختصاصی مدرس - تنها بخش نیازمند ویرایش برای جلسات جدید)
+   ============================================================================ */
+const PROJECT_CONFIG = {
+  schoolName: "مدرسه بهار دانش",
+  grade: "هفتم",
+  subject: "فصل چهارم روابط بین پاره خط ها",
+  teacherName: "برزگری",
+
+  // زمان فعال‌سازی (در این جلسه نیاز به قفل زمانی نبوده و از قبل باز تنظیم شده است)
+  // برای جلسات آینده می‌توانید تاریخ را به آینده تغییر دهید؛ مثلاً "2026-12-05" و "08:00"
+  enableTimeLock: false,
+  startDate: "2026-11-29",
+  startTime: "08:00",
+  endDate: "2027-06-30",
+  endTime: "23:59",
+  teacherSecretCode: "9162",
+
+  // تنظیمات پایگاه داده Supabase
+  supabaseUrl: "https://tpwdrzwfzdbmwqlblntu.supabase.co",
+  supabaseKey: "sb_publishable_ASPIzP1XV1iSweCV43Oy9Q_PCkz5htN",
+  supabaseTable: "Students",
+
+  // لینک جلسه و لینک ثبت حضور
+  sessionLink: "https://www.aparat.com/v/y96ov70",
+  attendanceLink: "https://a.digiform.ir/wb51563e79",
+
+  // فایل‌ها، تکالیف و اطلاعیه‌های جلسه
+  files: [
+    { title: "درس‌نامه جامع روابط بین پاره‌خط‌ها (نکات کلیدی و تعاریف)", type: "جزوه آموزشی داخلی", status: "آماده مطالعه" },
+    { title: "کاربرگ تمرین‌های رسم عمودمنصف و نیمساز با پرگار و خط‌کش", type: "کاربرگ تمرینی", status: "قابل مشاهده" }
+  ],
+  homework: [
+    { id: "hw1", title: "تمرین ۱: رسم دو پاره‌خط مساوی و بررسی شرط هم‌نهشتی دو پاره‌خط", deadline: "تا جلسه آینده" },
+    { id: "hw2", title: "تمرین ۲: رسم عمودمنصف یک پاره‌خط به طول ۶ سانتی‌متر و اندازه‌گیری فاصله نقاط روی آن تا دو سر پاره‌خط", deadline: "تا جلسه آینده" },
+    { id: "hw3", title: "تمرین ۳: تعیین فاصله یک نقطه خارج از خط تا آن خط با رسم پاره خط عمود", deadline: "تا جلسه آینده" }
+  ],
+  announcements: [
+    { date: "اطلاعیه آموزشی", text: "ثبت حضور در سامانه دیجی‌فرم و ارسال گزارش نهایی در همین سامانه برای ثبت نمره مستمر الزامی است." },
+    { date: "نکته مهم آزمون", text: "در بخش آزمون تشریحی، پاسخ‌های خود را با جملات واضح و دقیق بنویسید. سیستم پاسخ‌های معادل را به‌صورت هوشمند بررسی می‌کند." }
+  ],
+
+  // کنترل بخش‌های فعال در داشبورد
+  enabledSections: {
+    comprehensive: true,   // آموزش جامع
+    summary: true,         // خلاصه هوشمند
+    descriptiveTips: true, // نکات تشریحی
+    mcqTips: true,         // نکات تستی
+    traps: true,           // تله‌های طراح سؤال
+    lab: true,             // آزمایشگاه مجازی
+    mcqQuiz: true,         // آزمون تستی
+    descriptiveQuiz: true, // آزمون تشریحی هوشمند
+    semiQuiz: true,        // آزمون نیمه‌تشریحی
+    attendance: true,      // حضور و غیاب
+    sessionLink: true,     // لینک جلسه
+    files: true,           // فایل‌ها
+    homework: true,        // تکالیف
+    announcements: true,   // اطلاعیه‌ها
+    progress: true,        // گزارش پیشرفت و جوایز
+    finalReport: true      // ثبت گزارش نهایی و ارسال به Supabase
+  }
+};
+
+/* ============================================================================
+   موتور صدا (Web Audio API - کاملاً آفلاین بدون فایل خارجی)
+   ============================================================================ */
+const SoundFX = {
+  enabled: true,
+  ctx: null,
+  init() {
+    if (!this.ctx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) this.ctx = new AudioCtx();
+    }
+  },
+  play(type) {
+    if (!this.enabled) return;
+    try {
+      this.init();
+      if (!this.ctx) return;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      const now = this.ctx.currentTime;
+
+      if (type === "xp") {
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(523.25, now);
+        osc.frequency.exponentialRampToValueAtTime(880, now + 0.18);
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+        osc.start(now);
+        osc.stop(now + 0.25);
+      } else if (type === "success") {
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(440, now);
+        osc.frequency.setValueAtTime(554.37, now + 0.1);
+        osc.frequency.setValueAtTime(659.25, now + 0.2);
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+        osc.start(now);
+        osc.stop(now + 0.4);
+      } else if (type === "click") {
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(360, now);
+        gain.gain.setValueAtTime(0.05, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+        osc.start(now);
+        osc.stop(now + 0.06);
+      }
+    } catch (e) {}
+  }
+};
+
+function toggleSound() {
+  SoundFX.enabled = !SoundFX.enabled;
+  document.getElementById("sound-btn").textContent = SoundFX.enabled ? "صدا: روشن" : "صدا: خاموش";
+}
+
+/* ============================================================================
+   انیمیشن پس‌زمینه ذرات (60FPS Canvas)
+   ============================================================================ */
+(function initParticles() {
+  const canvas = document.getElementById("bg-canvas");
+  const ctx = canvas.getContext("2d");
+  let w, h, particles = [];
+
+  function resize() {
+    w = canvas.width = window.innerWidth;
+    h = canvas.height = window.innerHeight;
+  }
+  window.addEventListener("resize", resize);
+  resize();
+
+  const count = Math.min(55, Math.floor((w * h) / 22000));
+  for (let i = 0; i < count; i++) {
+    particles.push({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      vx: (Math.random() - 0.5) * 0.45,
+      vy: (Math.random() - 0.5) * 0.45,
+      r: Math.random() * 2 + 1
+    });
+  }
+
+  function animate() {
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = "rgba(0, 240, 255, 0.45)";
+    ctx.strokeStyle = "rgba(56, 189, 248, 0.09)";
+    ctx.lineWidth = 1;
+
+    for (let i = 0; i < particles.length; i++) {
+      const p = particles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      if (p.x < 0 || p.x > w) p.vx *= -1;
+      if (p.y < 0 || p.y > h) p.vy *= -1;
+
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+
+      for (let j = i + 1; j < particles.length; j++) {
+        const q = particles[j];
+        const dist = Math.hypot(p.x - q.x, p.y - q.y);
+        if (dist < 130) {
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(q.x, q.y);
+          ctx.stroke();
+        }
+      }
+    }
+    requestAnimationFrame(animate);
+  }
+  animate();
+})();
+
+/* ============================================================================
+   مدیریت وضعیت، ضدتقلب و LocalStorage
+   ============================================================================ */
+const STORAGE_KEY = "math7_ch4_sec1_state_v1";
+
+let appState = {
+  unlockedByTeacher: false,
+  studentName: "",
+  loginCount: 0,
+  firstLoginTime: null,
+  lastActiveTime: null,
+  studySeconds: 0,
+  xp: 0,
+  awardedActions: {}, // ضدتقلب: هر کلید فقط یک بار امتیاز می‌گیرد
+  visitedSections: {},
+  mcqResult: null,       // { score, maxScore, percent, level, details, completed: true }
+  descriptiveResult: null, // { score, maxScore, details, completed: true }
+  semiResult: null,      // { score, maxScore, details, completed: true }
+  labExperiments: 0,
+  attendanceClicked: false,
+  sessionLinkClicked: false,
+  dailyChallengeDone: false,
+  mysteryBoxClaimed: false,
+  wheelSpun: false,
+  reportSubmitted: false,
+  reportSubmittedAt: null
+};
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      appState = { ...appState, ...parsed };
+    }
+  } catch (e) {}
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+  } catch (e) {}
+}
+
+function showToast(msg, borderColor = "var(--neon-cyan)") {
+  const container = document.getElementById("toast-container");
+  const el = document.createElement("div");
+  el.className = "toast";
+  el.style.borderRightColor = borderColor;
+  el.textContent = msg;
+  container.appendChild(el);
+  setTimeout(() => {
+    el.style.opacity = "0";
+    el.style.transform = "translateX(-20px)";
+    el.style.transition = "all 0.3s";
+    setTimeout(() => el.remove(), 300);
+  }, 3400);
+}
+
+// تابع امتیازدهی ضدتقلب (هر فعالیت فقط یک بار)
+function grantXP(actionKey, points, label) {
+  if (appState.awardedActions[actionKey]) return false;
+  appState.awardedActions[actionKey] = {
+    points,
+    label,
+    time: new Date().toLocaleTimeString("fa-IR")
+  };
+  appState.xp += points;
+  saveState();
+  updateHUD();
+  SoundFX.play("xp");
+  showToast(`+${points} امتیاز (${label}) دریافت شد!`, "var(--neon-emerald)");
+  return true;
+}
+
+function getBadgesAndAchievements() {
+  const badges = [];
+  const achievements = [];
+
+  if (appState.awardedActions["login"]) badges.push("نشان آغازگر مسیر");
+  if (appState.awardedActions["read_comprehensive"]) badges.push("نشان پژوهشگر هندسه");
+  if (appState.awardedActions["read_summary"]) badges.push("نشان مرورگر هوشمند");
+  if (appState.awardedActions["complete_lab"]) badges.push("نشان مهندس آزمایشگاه");
+  if (appState.mcqResult && appState.mcqResult.percent >= 70) badges.push("نشان تسلط تستی");
+  if (appState.descriptiveResult && appState.descriptiveResult.score >= 15) badges.push("نشان استدلال‌گر برتر");
+
+  if (appState.xp >= 50) achievements.push("کسب ۵۰ امتیاز آموزشی");
+  if (appState.xp >= 120) achievements.push("عبور از مرز ۱۲۰ امتیاز");
+  if (Object.keys(appState.visitedSections).length >= 6) achievements.push("بررسی جامع بخش‌های سامانه");
+  if (appState.mcqResult && appState.descriptiveResult && appState.semiResult) {
+    achievements.push("تکمیل هر سه آزمون استاندارد");
+  }
+
+  return { badges, achievements };
+}
+
+function calcProgressPercent() {
+  const milestones = [
+    !!appState.awardedActions["login"],
+    !!appState.awardedActions["read_comprehensive"],
+    !!appState.awardedActions["read_summary"],
+    !!appState.awardedActions["complete_lab"],
+    !!appState.mcqResult,
+    !!appState.descriptiveResult,
+    !!appState.semiResult,
+    !!appState.awardedActions["read_homework"]
+  ];
+  const done = milestones.filter(Boolean).length;
+  return Math.round((done / milestones.length) * 100);
+}
+
+function updateHUD() {
+  document.getElementById("hud-name").textContent = appState.studentName || "-";
+  document.getElementById("hud-xp").textContent = appState.xp;
+  const level = Math.floor(appState.xp / 40) + 1;
+  document.getElementById("hud-level").textContent = level.toLocaleString("fa-IR");
+  const prog = calcProgressPercent();
+  document.getElementById("hud-progress").textContent = prog + "%";
+}
+
+/* ============================================================================
+   منطق صفحه قفل و کد مخفی دبیر (9162)
+   ============================================================================ */
+let lockInterval = null;
+
+function getTargetStartTimestamp() {
+  return new Date(`${PROJECT_CONFIG.startDate}T${PROJECT_CONFIG.startTime}:00`).getTime();
+}
+
+function isSystemUnlocked() {
+  if (!PROJECT_CONFIG.enableTimeLock) return true;
+  if (appState.unlockedByTeacher) return true;
+  return Date.now() >= getTargetStartTimestamp();
+}
+
+function initLockScreen() {
+  // دکمه مخفی واقعی دبیر (نیاز به کلیک روی ناحیه نامرئی یا فشردن کلید میانبر Ctrl+Shift+L)
+  const trigger = document.getElementById("secret-teacher-trigger");
+  let tapCount = 0;
+  let tapTimer = null;
+  trigger.addEventListener("click", () => {
+    tapCount++;
+    clearTimeout(tapTimer);
+    tapTimer = setTimeout(() => { tapCount = 0; }, 1200);
+    if (tapCount >= 2) {
+      tapCount = 0;
+      openSecretModal();
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.ctrlKey && e.shiftKey && (e.key === "L" || e.key === "l")) {
+      openSecretModal();
+    }
+  });
+
+  function tickLock() {
+    if (isSystemUnlocked()) {
+      document.getElementById("lock-title").textContent = "سامانه آموزشی آماده بهره‌برداری است";
+      document.getElementById("lock-subtitle").textContent = "زمان دسترسی به این جلسه فرا رسیده است. جهت ورود و شروع مطالعه اقدام نمایید.";
+      document.getElementById("countdown-area").classList.add("hidden");
+      document.getElementById("lock-open-action").classList.remove("hidden");
+      clearInterval(lockInterval);
+      return;
+    }
+
+    const diff = getTargetStartTimestamp() - Date.now();
+    const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+    const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
+    const m = Math.floor((diff / 1000 / 60) % 60);
+    const s = Math.floor((diff / 1000) % 60);
+
+    document.getElementById("cd-days").textContent = String(d).padStart(2, "0");
+    document.getElementById("cd-hours").textContent = String(h).padStart(2, "0");
+    document.getElementById("cd-mins").textContent = String(m).padStart(2, "0");
+    document.getElementById("cd-secs").textContent = String(s).padStart(2, "0");
+  }
+
+  tickLock();
+  lockInterval = setInterval(tickLock, 1000);
+}
+
+function openSecretModal() {
+  document.getElementById("secret-code-input").value = "";
+  document.getElementById("secret-msg").textContent = "";
+  document.getElementById("secret-modal").classList.remove("hidden");
+  setTimeout(() => document.getElementById("secret-code-input").focus(), 100);
+}
+
+function closeSecretModal() {
+  document.getElementById("secret-modal").classList.add("hidden");
+}
+
+function verifySecretCode() {
+  const val = document.getElementById("secret-code-input").value.trim();
+  if (val === PROJECT_CONFIG.teacherSecretCode) {
+    appState.unlockedByTeacher = true;
+    saveState();
+    closeSecretModal();
+    showToast("قفل زمانی توسط مدرس بازگشایی شد.", "var(--neon-emerald)");
+    proceedToLogin();
+  } else {
+    document.getElementById("secret-msg").textContent = "کد وارد شده صحیح نیست.";
+  }
+}
+
+function proceedToLogin() {
+  if (!isSystemUnlocked()) return;
+  document.getElementById("lock-screen").classList.add("hidden");
+  document.getElementById("login-screen").classList.remove("hidden");
+
+  document.getElementById("inp-grade").value = PROJECT_CONFIG.grade;
+  document.getElementById("inp-school").value = PROJECT_CONFIG.schoolName;
+  document.getElementById("inp-subject").value = PROJECT_CONFIG.subject;
+  if (appState.studentName) {
+    document.getElementById("inp-student-name").value = appState.studentName;
+  }
+}
+
+/* ============================================================================
+   ورود و راه‌اندازی داشبورد
+   ============================================================================ */
+function handleLogin() {
+  const nameInput = document.getElementById("inp-student-name").value.trim();
+  const errEl = document.getElementById("login-error");
+
+  if (!nameInput || nameInput.length < 3) {
+    errEl.textContent = "لطفاً نام و نام خانوادگی کامل خود را وارد نمایید.";
+    return;
+  }
+  errEl.textContent = "";
+
+  appState.studentName = nameInput;
+  appState.loginCount = (appState.loginCount || 0) + 1;
+  if (!appState.firstLoginTime) {
+    appState.firstLoginTime = new Date().toLocaleString("fa-IR");
+  }
+  appState.lastActiveTime = new Date().toLocaleString("fa-IR");
+
+  grantXP("login", 5, "ورود به سامانه");
+  saveState();
+
+  document.getElementById("login-screen").classList.add("hidden");
+  document.getElementById("app-shell").classList.remove("hidden");
+
+  document.getElementById("hdr-subject").textContent = `${PROJECT_CONFIG.subject} (پایه ${PROJECT_CONFIG.grade})`;
+  document.getElementById("hdr-meta").textContent = `${PROJECT_CONFIG.schoolName} | دبیر: ${PROJECT_CONFIG.teacherName}`;
+
+  updateHUD();
+  buildNavigation();
+  startStudyTimer();
+  switchSection("comprehensive");
+}
+
+function startStudyTimer() {
+  setInterval(() => {
+    if (!document.hidden) {
+      appState.studySeconds += 1;
+      appState.lastActiveTime = new Date().toLocaleString("fa-IR");
+      if (appState.studySeconds % 15 === 0) saveState();
+    }
+  }, 1000);
+}
+
+/* ============================================================================
+   موتور هوشمند تصحیح مفهومی و تشخیص پاسخ‌های معادل فارسی
+   ============================================================================ */
+const SmartGrader = {
+  normalize(str) {
+    if (!str) return "";
+    let s = String(str).trim().toLowerCase();
+    // تبدیل اعداد فارسی و عربی به انگلیسی
+    const persianDigits = ["۰","۱","۲","۳","۴","۵","۶","۷","۸","۹"];
+    const arabicDigits  = ["٠","١","٢","٣","٤","٥","٦","٧","٨","٩"];
+    for (let i = 0; i < 10; i++) {
+      s = s.replaceAll(persianDigits[i], String(i));
+      s = s.replaceAll(arabicDigits[i], String(i));
+    }
+    // یکسان‌سازی حروف عربی و فارسی
+    s = s.replace(/ي/g, "ی").replace(/ك/g, "ک").replace(/ة/g, "ه").replace(/أ|إ|آ/g, "ا");
+    // حذف نیم‌فاصله، علائم نگارشی و فاصله‌های اضافه
+    s = s.replace(/[\u200c\u200b\-\_\.\،\,\؛\:\!\؟\?\(\)\[\]\"\']/g, " ");
+    s = s.replace(/\s+/g, " ").trim();
+    return s;
+  },
+
+  // نرمال‌سازی عبارات و نمادهای هندسی معادل
+  normalizeMathSymbols(str) {
+    let s = this.normalize(str);
+    // معادل‌سازی علامت‌های هندسی
+    s = s.replace(/عمود بر|زاویه ۹۰|زاویه 90|۹۰ درجه|90 درجه|قائمه/g, " عمود ");
+    s = s.replace(/موازی با|موازی هستند|هم راستا|تقاطع ندارند/g, " موازی ");
+    s = s.replace(/نصف می کند|دو قسمت مساوی|منصف|وسط/g, " نصف ");
+    s = s.replace(/مساوی|برابر|هم اندازه|هم نهشت|یکسان/g, " مساوی ");
+    s = s.replace(/پاره خط/g, " پارهخط ");
+    s = s.replace(/\s+/g, " ").trim();
+    return s;
+  },
+
+  // شباهت فازی (فاصله لونشتاین برای تحمل غلط املایی جزئی)
+  similarity(a, b) {
+    if (a === b) return 1;
+    if (!a || !b) return 0;
+    const matrix = Array.from({ length: a.length + 1 }, () => Array(b.length + 1).fill(0));
+    for (let i = 0; i <= a.length; i++) matrix[i][0] = i;
+    for (let j = 0; j <= b.length; j++) matrix[0][j] = j;
+    for (let i = 1; i <= a.length; i++) {
+      for (let j = 1; j <= b.length; j++) {
+        const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+        matrix[i][j] = Math.min(
+          matrix[i - 1][j] + 1,
+          matrix[i][j - 1] + 1,
+          matrix[i - 1][j - 1] + cost
+        );
+      }
+    }
+    const maxLen = Math.max(a.length, b.length);
+    return 1 - matrix[a.length][b.length] / maxLen;
+  },
+
+  // بررسی تطابق با لیست پاسخ‌های معادل (دقیق یا نزدیک)
+  matchEquivalent(userInput, acceptedList) {
+    const uNorm = this.normalizeMathSymbols(userInput);
+    if (!uNorm) return false;
+    for (const acc of acceptedList) {
+      const aNorm = this.normalizeMathSymbols(acc);
+      if (uNorm === aNorm) return true;
+      // پذیرش جابه‌جایی نام دو سر پاره‌خط یا نام دو خط (مثلاً اب و با، یا د۱ و د۲)
+      const uReversed = uNorm.split("").reverse().join("");
+      if (uNorm.length <= 4 && uReversed === aNorm) return true;
+      if (this.similarity(uNorm, aNorm) >= 0.84) return true;
+    }
+    return false;
+  },
+
+  // تصحیح مفهومی چندمعیاره برای سؤالات تشریحی
+  gradeDescriptive(userInput, rubric) {
+    const raw = String(userInput || "").trim();
+    if (!raw) {
+      return {
+        score: 0,
+        maxScore: rubric.maxScore,
+        status: "بدون پاسخ",
+        feedback: "پاسخی وارد نشده است.",
+        suggestion: rubric.modelAnswer
+      };
+    }
+
+    const norm = this.normalizeMathSymbols(raw);
+    const words = norm.split(" ");
+    let earned = 0;
+    const matchedConcepts = [];
+    const missingConcepts = [];
+
+    for (const criterion of rubric.criteria) {
+      let matched = false;
+      for (const kw of criterion.keywords) {
+        const kwNorm = this.normalizeMathSymbols(kw);
+        if (norm.includes(kwNorm)) {
+          matched = true;
+          break;
+        }
+        // بررسی شباهت کلمه‌ای برای تحمل خطای تایپی
+        for (const w of words) {
+          if (w.length >= 3 && this.similarity(w, kwNorm) >= 0.82) {
+            matched = true;
+            break;
+          }
+        }
+        if (matched) break;
+      }
+
+      if (matched) {
+        earned += criterion.weight;
+        matchedConcepts.push(criterion.label);
+      } else {
+        missingConcepts.push(criterion.label);
+      }
+    }
+
+    earned = Math.min(rubric.maxScore, Number(earned.toFixed(2)));
+    let status = "نیاز به تکمیل";
+    if (earned === rubric.maxScore) status = "پاسخ کامل و دقیق";
+    else if (earned > 0) status = "پاسخ نسبی (نمره جزئی تعلق گرفت)";
+
+    let feedback = "";
+    if (matchedConcepts.length > 0) {
+      feedback += `مفاهیم صحیح تشخیص داده‌شده: ${matchedConcepts.join("، ")}. `;
+    }
+    if (missingConcepts.length > 0) {
+      feedback += `موارد تکمیلی مورد انتظار: ${missingConcepts.join("، ")}.`;
+    }
+
+    return {
+      score: earned,
+      maxScore: rubric.maxScore,
+      status,
+      feedback,
+      suggestion: rubric.modelAnswer
+    };
+  }
+};
+
+/* ============================================================================
+   بانک محتوای آموزشی و آزمون‌های استاندارد ریاضی هفتم - فصل ۴ - بخش ۱
+   ============================================================================ */
+const LESSON_DATA = {
+  topics: [
+    {
+      title: "۱. تساوی دو پاره‌خط و شرط هم‌اندازه بودن",
+      tag: "مفهوم پایه",
+      full: "دو پاره‌خط را مساوی می‌گوییم هرگاه طول آن‌ها با یکدیگر برابر باشد. برای نشان دادن تساوی دو پاره‌خط «آ ب» و «ج د» می‌نویسیم: <span class='math-expr'><span class='overline'>آ ب</span> = <span class='overline'>ج د</span></span>. توجه کنید که جهت قرارگیری پاره‌خط (افقی، عمودی یا مایل) تأثیری در تساوی آن‌ها ندارد و تنها معیار، برابر بودن طول آن‌هاست.",
+      short: "دو پاره‌خط مساوی یعنی دو پاره‌خط با طول یکسان؛ جهت و مکان آن‌ها در صفحه اهمیتی ندارد.",
+      goldenTip: "اگر دو پاره‌خط مساوی را طوری روی هم قرار دهیم که یک سر آن‌ها بر هم منطبق شود، سر دیگر آن‌ها نیز دقیقاً بر هم منطبق خواهد شد.",
+      mistake: "بسیاری تصور می‌کنند دو پاره‌خط مساوی حتماً باید هم‌راستا یا موازی باشند؛ در حالی که یک پاره‌خط عمودی ۴ سانتی‌متری با یک پاره‌خط افقی ۴ سانتی‌متری کاملاً مساوی است."
+    },
+    {
+      title: "۲. وضعیت‌های مختلف دو خط و دو پاره‌خط در صفحه",
+      tag: "روابط هندسی",
+      full: "دو خط راست در یک صفحه می‌توانند یکی از سه حالت زیر را داشته باشند:<br>۱) <strong>متقاطع:</strong> یکدیگر را در یک نقطه قطع می‌کنند (مانند علامت ضربدر).<br>۲) <strong>موازی:</strong> هیچ نقطه مشترکی ندارند و در هر نقطه فاصله آن‌ها از هم ثابت است (مانند ریل‌های راه‌آهن).<br>۳) <strong>منطبق:</strong> تمام نقاط آن‌ها مشترک است و در واقع هر دو یک خط هستند.<br><em>نکته مهم درباره پاره‌خط‌ها:</em> دو پاره‌خط ممکن است خودشان یکدیگر را قطع نکنند، اما اگر امتداد آن‌ها یکدیگر را قطع کند، آن دو پاره‌خط متقاطع محسوب می‌شوند (موازی نیستند).",
+      short: "دو خط در صفحه یا متقاطع‌اند، یا موازی و یا منطبق. برای بررسی موازی بودن دو پاره‌خط، باید امتداد آن‌ها را در نظر گرفت.",
+      goldenTip: "دو پاره‌خط را زمانی موازی می‌گوییم که خط‌های حامل (امتداد) آن‌ها موازی باشند و هیچ‌گاه یکدیگر را قطع نکنند.",
+      mistake: "دانش‌آموزان گاهی دو پاره‌خط غیرموازی که هنوز به هم نرسیده‌اند را موازی فرض می‌کنند. حتماً در ذهن خود دو پاره‌خط را از دو طرف امتداد دهید."
+    },
+    {
+      title: "۳. خط‌های عمود بر هم و فاصله نقطه تا خط",
+      tag: "فرمول و رابطه کلیدی",
+      full: "هرگاه دو خط متقاطع زاویه ۹۰ درجه (قائمه) بسازند، می‌گوییم آن دو خط بر هم <strong>عمود</strong> هستند. برای نمایش عمود بودن خط «د۱» بر خط «د۲» از نماد <span class='math-expr'>د۱ ⊥ د۲</span> استفاده می‌کنیم.<br><strong>فاصله یک نقطه تا یک خط:</strong> کوتاه‌ترین مسیر از یک نقطه خارج از خط تا آن خط، طول پاره‌خطی است که از آن نقطه بر خط عمود می‌شود.",
+      short: "دو خط عمود زاویه ۹۰ درجه می‌سازند. کوتاه‌ترین فاصله یک نقطه تا یک خط، طول پاره‌خط عمود از آن نقطه بر خط است.",
+      goldenTip: "بین تمام پاره‌خط‌هایی که از یک نقطه خارج از خط به نقاط مختلف آن خط وصل می‌شوند، «پاره‌خط عمود» از همه کوتاه‌تر است.",
+      mistake: "اندازه‌گیری فاصله نقطه تا خط با پاره‌خط مایل نادرست است؛ فاصله همیشه باید با گونیا و به‌صورت عمود اندازه‌گیری شود."
+    },
+    {
+      title: "۴. عمودمنصف یک پاره‌خط و خاصیت طلایی آن",
+      tag: "نکته طلایی امتحان",
+      full: "خطی که بر یک پاره‌خط <strong>عمود</strong> باشد و از <strong>نقطه وسط</strong> آن بگذرد (آن را به دو قسمت مساوی تقسیم کند)، <strong>عمودمنصف</strong> آن پاره‌خط نام دارد.<br><strong>خاصیت مهم عمودمنصف:</strong> هر نقطه روی عمودمنصف یک پاره‌خط، از دو سر آن پاره‌خط به یک فاصله است. برعکس، هر نقطه‌ای که از دو سر یک پاره‌خط به یک فاصله باشد، حتماً روی عمودمنصف آن قرار دارد.",
+      short: "عمودمنصف هم بر پاره‌خط عمود است (زاویه ۹۰ درجه) و هم آن را نصف می‌کند. هر نقطه روی آن از دو سر پاره‌خط فاصله مساوی دارد.",
+      goldenTip: "اگر نقطه «م» روی عمودمنصف پاره‌خط «آ ب» باشد، آنگاه همیشه داریم: <span class='math-expr'><span class='overline'>م آ</span> = <span class='overline'>م ب</span></span>.",
+      mistake: "خطی که فقط از وسط پاره‌خط بگذرد ولی عمود نباشد، فقط «نصف‌کننده» است نه عمودمنصف! داشتن هر دو شرط (عمود بودن + نصف کردن) الزامی است."
+    }
+  ],
+
+  flashcards: [
+    { q: "شرط مساوی بودن دو پاره‌خط چیست؟", a: "تنها برابر بودن طول آن‌ها کافی است؛ جهت قرارگیری آن‌ها اهمیتی ندارد." },
+    { q: "عمودمنصف پاره‌خط چه دو ویژگی هم‌زمان دارد؟", a: "۱) بر پاره‌خط عمود است (زاویه ۹۰ درجه)  ۲) از نقطه وسط پاره‌خط می‌گذرد." },
+    { q: "خاصیت هر نقطه روی عمودمنصف چیست؟", a: "فاصله آن نقطه تا دو سر پاره‌خط با یکدیگر برابر است." },
+    { q: "کوتاه‌ترین فاصله یک نقطه خارج از خط تا آن خط کدام است؟", a: "طول پاره‌خطی که از آن نقطه بر خط عمود رسم می‌شود." },
+    { q: "چه زمانی دو پاره‌خط را موازی می‌گوییم؟", a: "زمانی که خط‌های حامل (امتداد) آن‌ها یکدیگر را قطع نکنند." },
+    { q: "اگر دو خط بر یک خط سوم عمود باشند، چه رابطه‌ای با هم دارند؟", a: "آن دو خط با یکدیگر موازی هستند." }
+  ],
+
+  mcqBank: [
+    {
+      id: "q1",
+      level: "easy",
+      q: "کدام گزینه تعریف دقیق «عمودمنصف» یک پاره‌خط است؟",
+      options: [
+        "خطی که بر پاره‌خط عمود باشد و از نقطه وسط آن بگذرد",
+        "خطی که فقط پاره‌خط را به دو قسمت مساوی تقسیم کند",
+        "پاره‌خطی که با پاره‌خط اول موازی باشد",
+        "خطی که از یکی از دو سر پاره‌خط عبور کند"
+      ],
+      correct: 0,
+      exp: "عمودمنصف باید هم‌زمان دو شرط عمود بودن (زاویه ۹۰ درجه) و گذشتن از نقطه وسط را داشته باشد."
+    },
+    {
+      id: "q2",
+      level: "easy",
+      q: "کوتاه‌ترین فاصله نقطه «آ» تا خط راست «د» چگونه به دست می‌آید؟",
+      options: [
+        "رسم پاره‌خط عمود از نقطه «آ» بر خط «د»",
+        "وصل کردن نقطه «آ» به نقطه دلخواهی روی خط «د»",
+        "رسم خطی موازی با خط «د» از نقطه «آ»",
+        "اندازه‌گیری طول خط «د» با خط‌کش"
+      ],
+      correct: 0,
+      exp: "فاصله نقطه تا خط همیشه برابر طول پاره‌خط عمود از آن نقطه بر خط است."
+    },
+    {
+      id: "q3",
+      level: "medium",
+      q: "اگر نقطه «م» روی عمودمنصف پاره‌خط «آ ب» قرار داشته باشد و فاصله «م» تا «آ» برابر ۷ سانتی‌متر باشد، فاصله «م» تا «ب» چند سانتی‌متر است؟",
+      options: [
+        "۷ سانتی‌متر",
+        "۳/۵ سانتی‌متر",
+        "۱۴ سانتی‌متر",
+        "قابل تعیین نیست"
+      ],
+      correct: 0,
+      exp: "هر نقطه روی عمودمنصف یک پاره‌خط، از دو سر آن پاره‌خط به یک فاصله است؛ پس فاصله تا «ب» نیز ۷ سانتی‌متر است."
+    },
+    {
+      id: "q4",
+      level: "medium",
+      q: "دو خط «د۱» و «د۲» در یک صفحه هر دو بر خط «د۳» عمود هستند. وضعیت دو خط «د۱» و «د۲» نسبت به هم چگونه است؟",
+      options: [
+        "با هم موازی هستند",
+        "بر هم عمود هستند",
+        "یکدیگر را قطع می‌کنند",
+        "زاویه ۴۵ درجه می‌سازند"
+      ],
+      correct: 0,
+      exp: "در یک صفحه، دو خط عمود بر یک خط سوم، با یکدیگر موازی‌اند."
+    },
+    {
+      id: "q5",
+      level: "hard",
+      q: "یک پاره‌خط افقی به طول ۵ سانتی‌متر و یک پاره‌خط عمودی به طول ۵ سانتی‌متر رسم کرده‌ایم. کدام عبارت صحیح است؟",
+      options: [
+        "این دو پاره‌خط مساوی هستند زیرا طول آن‌ها برابر است",
+        "این دو پاره‌خط مساوی نیستند زیرا جهت آن‌ها متفاوت است",
+        "این دو پاره‌خط حتماً بر هم عمودند",
+        "این دو پاره‌خط با هم موازی هستند"
+      ],
+      correct: 0,
+      exp: "تساوی دو پاره‌خط فقط به برابر بودن طول آن‌ها بستگی دارد و به جهت قرارگیری وابسته نیست."
+    },
+    {
+      id: "q6",
+      level: "hard",
+      q: "خط «د» عمودمنصف پاره‌خط «س ص» به طول ۸ سانتی‌متر است و آن را در نقطه «ک» قطع می‌کند. طول پاره‌خط «س ک» چقدر است؟",
+      options: [
+        "۴ سانتی‌متر",
+        "۸ سانتی‌متر",
+        "۱۶ سانتی‌متر",
+        "۲ سانتی‌متر"
+      ],
+      correct: 0,
+      exp: "عمودمنصف پاره‌خط را به دو قسمت مساوی تقسیم می‌کند؛ پس نصف ۸ سانتی‌متر برابر ۴ سانتی‌متر می‌شود."
+    }
+  ],
+
+  descriptiveBank: [
+    {
+      id: "desc1",
+      question: "تفاوت «نصف‌کننده یک پاره‌خط» با «عمودمنصف یک پاره‌خط» را به‌طور کامل توضیح دهید.",
+      maxScore: 5,
+      modelAnswer: "نصف‌کننده فقط پاره‌خط را به دو قسمت مساوی تقسیم می‌کند و ممکن است بر آن عمود نباشد؛ اما عمودمنصف علاوه بر نصف کردن پاره‌خط، بر آن عمود است و زاویه ۹۰ درجه می‌سازد.",
+      criteria: [
+        { label: "اشاره به تقسیم به دو قسمت مساوی (نصف کردن)", weight: 2, keywords: ["نصف", "دو قسمت مساوی", "وسط", "برابر"] },
+        { label: "اشاره به شرط عمود بودن یا زاویه ۹۰ درجه برای عمودمنصف", weight: 3, keywords: ["عمود", "۹۰ درجه", "90 درجه", "قائمه"] }
+      ]
+    },
+    {
+      id: "desc2",
+      question: "نقطه «پ» روی عمودمنصف پاره‌خط «آ ب» قرار دارد. اگر طول «پ آ» برابر ۶ سانتی‌متر باشد، طول «پ ب» چقدر است؟ دلیل هندسی خود را بنویسید.",
+      maxScore: 5,
+      modelAnswer: "طول «پ ب» برابر ۶ سانتی‌متر است؛ زیرا هر نقطه روی عمودمنصف یک پاره‌خط از دو سر آن پاره‌خط به یک فاصله است.",
+      criteria: [
+        { label: "بیان عدد صحیح ۶ سانتی‌متر", weight: 2, keywords: ["6", "۶", "شش"] },
+        { label: "ذکر خاصیت تساوی فاصله نقاط عمودمنصف تا دو سر پاره‌خط", weight: 3, keywords: ["دو سر", "فاصله مساوی", "فاصله برابر", "عمودمنصف", "یک فاصله"] }
+      ]
+    },
+    {
+      id: "desc3",
+      question: "چگونه کوتاه‌ترین فاصله یک نقطه خارج از خط تا آن خط را پیدا می‌کنیم؟ توضیح دهید.",
+      maxScore: 5,
+      modelAnswer: "از آن نقطه یک پاره‌خط بر خط عمود رسم می‌کنیم. طول این پاره‌خط عمود کوتاه‌ترین فاصله نقطه تا خط است.",
+      criteria: [
+        { label: "رسم پاره‌خط عمود از نقطه بر خط", weight: 3, keywords: ["عمود", "گونیا", "زاویه ۹۰", "زاویه 90"] },
+        { label: "اندازه‌گیری طول پاره‌خط عمود به عنوان کوتاه‌ترین مسیر", weight: 2, keywords: ["طول", "اندازه", "کوتاه"] }
+      ]
+    }
+  ],
+
+  semiBank: [
+    {
+      id: "semi1",
+      type: "fill",
+      prompt: "خطی که بر یک پاره‌خط عمود باشد و از نقطه وسط آن بگذرد، .................. آن پاره‌خط نام دارد.",
+      accepted: ["عمودمنصف", "عمود منصف"],
+      maxScore: 2
+    },
+    {
+      id: "semi2",
+      type: "fill",
+      prompt: "هر نقطه روی عمودمنصف یک پاره‌خط، از .................. آن پاره‌خط به یک فاصله است.",
+      accepted: ["دو سر", "دوسر", "دو سر پاره خط", "انتهاهای"],
+      maxScore: 2
+    },
+    {
+      id: "semi3",
+      type: "fill",
+      prompt: "دو خط عمود بر یک خط در یک صفحه، با یکدیگر .................. هستند.",
+      accepted: ["موازی", "موازی هم"],
+      maxScore: 2
+    },
+    {
+      id: "semi4",
+      type: "fill",
+      prompt: "دو پاره‌خط را زمانی مساوی می‌گوییم که .................. آن‌ها با هم برابر باشد.",
+      accepted: ["طول", "اندازه"],
+      maxScore: 2
+    },
+    {
+      id: "semi5",
+      type: "order",
+      prompt: "مراحل رسم عمودمنصف پاره‌خط «آ ب» با پرگار و خط‌کش را به ترتیب صحیح مرتب کنید (شماره‌ها را به ترتیب بنویسید، مثلاً: ۲-۱-۳):",
+      steps: [
+        "۱) دهانه پرگار را بیش از نصف طول پاره‌خط باز کرده و به مرکز «آ» دو کمان در بالا و پایین پاره‌خط می‌زنیم.",
+        "۲) با همان دهانه پرگار و به مرکز «ب» دو کمان دیگر می‌زنیم تا کمان‌های قبلی را قطع کنند.",
+        "۳) دو نقطه برخورد کمان‌ها را با خط‌کش به هم وصل می‌کنیم تا عمودمنصف به دست آید."
+      ],
+      accepted: ["1-2-3", "۱-۲-۳", "123", "۱۲۳", "1 2 3", "۱ ۲ ۳"],
+      maxScore: 2
+    }
+  ]
+};
+
+/* ============================================================================
+   ساخت منوی داشبورد و مسیریابی بخش‌ها
+   ============================================================================ */
+const SECTIONS_META = [
+  { key: "comprehensive", label: "۱. آموزش جامع" },
+  { key: "summary", label: "۲. خلاصه هوشمند" },
+  { key: "descriptiveTips", label: "۳. نکات تشریحی" },
+  { key: "mcqTips", label: "۴. نکات تستی" },
+  { key: "traps", label: "۵. تله‌های طراح سؤال" },
+  { key: "lab", label: "۶. آزمایشگاه مجازی" },
+  { key: "mcqQuiz", label: "۷. آزمون تستی" },
+  { key: "descriptiveQuiz", label: "۸. آزمون تشریحی" },
+  { key: "semiQuiz", label: "۹. آزمون نیمه‌تشریحی" },
+  { key: "attendance", label: "حضور و غیاب" },
+  { key: "sessionLink", label: "لینک جلسه" },
+  { key: "files", label: "فایل‌های جلسه" },
+  { key: "homework", label: "تکالیف" },
+  { key: "announcements", label: "اطلاعیه‌ها" },
+  { key: "progress", label: "گزارش پیشرفت و جوایز" },
+  { key: "finalReport", label: "ثبت گزارش نهایی" }
+];
+
+let currentSection = "comprehensive";
+
+function buildNavigation() {
+  const grid = document.getElementById("nav-grid");
+  grid.innerHTML = "";
+  SECTIONS_META.forEach(sec => {
+    if (!PROJECT_CONFIG.enabledSections[sec.key]) return;
+    const btn = document.createElement("button");
+    btn.className = "nav-tile" + (sec.key === currentSection ? " active" : "");
+    if (isSectionCompleted(sec.key)) btn.classList.add("completed");
+    btn.dataset.key = sec.key;
+    btn.innerHTML = `<span>${sec.label}</span><span class="done-dot"></span>`;
+    btn.onclick = () => {
+      SoundFX.play("click");
+      switchSection(sec.key);
+    };
+    grid.appendChild(btn);
+  });
+}
+
+function isSectionCompleted(key) {
+  if (key === "comprehensive") return !!appState.awardedActions["read_comprehensive"];
+  if (key === "summary") return !!appState.awardedActions["read_summary"];
+  if (key === "lab") return !!appState.awardedActions["complete_lab"];
+  if (key === "mcqQuiz") return !!appState.mcqResult;
+  if (key === "descriptiveQuiz") return !!appState.descriptiveResult;
+  if (key === "semiQuiz") return !!appState.semiResult;
+  if (key === "homework") return !!appState.awardedActions["read_homework"];
+  if (key === "finalReport") return !!appState.reportSubmitted;
+  return !!appState.visitedSections[key];
+}
+
+function switchSection(key) {
+  currentSection = key;
+  appState.visitedSections[key] = true;
+  saveState();
+  buildNavigation();
+
+  const container = document.getElementById("main-content");
+  container.innerHTML = `<div class="section-view" id="sec-body"></div>`;
+  const body = document.getElementById("sec-body");
+
+  switch (key) {
+    case "comprehensive": renderComprehensive(body); break;
+    case "summary": renderSummary(body); break;
+    case "descriptiveTips": renderDescriptiveTips(body); break;
+    case "mcqTips": renderMcqTips(body); break;
+    case "traps": renderTraps(body); break;
+    case "lab": renderLab(body); break;
+    case "mcqQuiz": renderMcqQuiz(body); break;
+    case "descriptiveQuiz": renderDescriptiveQuiz(body); break;
+    case "semiQuiz": renderSemiQuiz(body); break;
+    case "attendance": renderAttendance(body); break;
+    case "sessionLink": renderSessionLink(body); break;
+    case "files": renderFiles(body); break;
+    case "homework": renderHomework(body); break;
+    case "announcements": renderAnnouncements(body); break;
+    case "progress": renderProgress(body); break;
+    case "finalReport": renderFinalReport(body); break;
+  }
+}
+
+/* ============================================================================
+   رندر بخش‌های محتوایی و تعاملی
+   ============================================================================ */
+
+// ۱. آموزش جامع
+function renderComprehensive(el) {
+  const alreadyAwarded = !!appState.awardedActions["read_comprehensive"];
+  let html = `
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">آموزش جامع: روابط بین پاره‌خط‌ها</h2>
+        <p style="color: var(--text-muted); font-size: 0.9rem;">مطالعه مفهومی همراه با نکات طلایی، مثال‌های حل‌شده و اشتباهات رایج</p>
+      </div>
+      <button class="btn ${alreadyAwarded ? "btn-outline" : "btn-success"}" onclick="claimStudyXP('read_comprehensive', 20, 'مطالعه آموزش جامع')">
+        ${alreadyAwarded ? "امتیاز این بخش ثبت شده است (۲۰ XP)" : "تأیید مطالعه و دریافت ۲۰ امتیاز"}
+      </button>
+    </div>
+
+    <div class="grid-2" style="margin-bottom: 22px;">
+      ${LESSON_DATA.topics.map(t => `
+        <div class="glass-card card-pad">
+          <span class="tag tag-cyan">${t.tag}</span>
+          <h3 style="font-size: 1.12rem; margin-bottom: 10px;">${t.title}</h3>
+          <p style="font-size: 0.94rem; color: #e2e8f0; margin-bottom: 12px;">${t.full}</p>
+          <div style="background: rgba(16, 185, 129, 0.1); border-right: 3px solid var(--neon-emerald); padding: 10px; border-radius: 6px; font-size: 0.88rem; margin-bottom: 10px;">
+            <strong style="color: var(--neon-emerald);">نکته طلایی:</strong> ${t.goldenTip}
+          </div>
+          <div style="background: rgba(244, 63, 94, 0.1); border-right: 3px solid var(--neon-rose); padding: 10px; border-radius: 6px; font-size: 0.88rem;">
+            <strong style="color: var(--neon-rose);">اشتباه رایج:</strong> ${t.mistake}
+          </div>
+        </div>
+      `).join("")}
+    </div>
+
+    <!-- اینفوگرافیک برداری SVG و مثال‌های حل شده -->
+    <div class="glass-card card-pad">
+      <h3 style="color: var(--neon-cyan); margin-bottom: 14px;">نمودار تصویری و مثال‌های حل‌شده استاندارد</h3>
+      <div class="grid-2">
+        <div>
+          <svg viewBox="0 0 420 210" style="width: 100%; background: #040711; border-radius: 12px; border: 1px solid rgba(0,240,255,0.25);">
+            <!-- پاره‌خط افقی آ ب -->
+            <line x1="60" y1="120" x2="360" y2="120" stroke="#00f0ff" stroke-width="4" />
+            <circle cx="60" cy="120" r="5" fill="#fff" />
+            <circle cx="360" cy="120" r="5" fill="#fff" />
+            <text x="55" y="145" fill="#00f0ff" font-size="15" font-weight="bold">آ</text>
+            <text x="355" y="145" fill="#00f0ff" font-size="15" font-weight="bold">ب</text>
+
+            <!-- عمودمنصف -->
+            <line x1="210" y1="20" x2="210" y2="195" stroke="#10b981" stroke-width="3" stroke-dasharray="6,4" />
+            <rect x="210" y="106" width="14" height="14" fill="none" stroke="#f59e0b" stroke-width="2" />
+            <text x="220" y="35" fill="#10b981" font-size="13" font-weight="bold">خط عمودمنصف</text>
+
+            <!-- نقطه م روی عمودمنصف -->
+            <circle cx="210" cy="55" r="5" fill="#f59e0b" />
+            <text x="190" y="55" fill="#f59e0b" font-size="15" font-weight="bold">م</text>
+
+            <!-- فاصله‌های مساوی -->
+            <line x1="210" y1="55" x2="60" y2="120" stroke="#a855f7" stroke-width="2" />
+            <line x1="210" y1="55" x2="360" y2="120" stroke="#a855f7" stroke-width="2" />
+            <text x="110" y="78" fill="#e9d5ff" font-size="12">م آ</text>
+            <text x="295" y="78" fill="#e9d5ff" font-size="12">م ب</text>
+          </svg>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 12px; justify-content: center;">
+          <div style="background: rgba(15,23,42,0.7); padding: 14px; border-radius: 10px;">
+            <span class="tag tag-emerald">مثال حل‌شده ۱</span>
+            <p style="font-size: 0.92rem;"><strong>صورت سؤال:</strong> طول پاره‌خط «آ ب» برابر ۱۰ سانتی‌متر است. خط «د» عمودمنصف آن است و نقطه «م» روی خط «د» قرار دارد. اگر طول «م آ» برابر ۱۳ سانتی‌متر باشد، طول «م ب» و فاصله «آ» تا محل برخورد عمودمنصف چقدر است؟</p>
+            <p style="font-size: 0.9rem; color: #a7f3d0; margin-top: 6px;"><strong>حل:</strong> چون نقطه «م» روی عمودمنصف است، پس <span class="math-expr"><span class="overline">م ب</span> = <span class="overline">م آ</span> = ۱۳</span> سانتی‌متر. همچنین عمودمنصف پاره‌خط را نصف می‌کند، پس فاصله تا وسط پاره‌خط برابر <span class="math-expr">۱۰ ÷ ۲ = ۵</span> سانتی‌متر است.</p>
+          </div>
+          <div style="background: rgba(15,23,42,0.7); padding: 14px; border-radius: 10px;">
+            <span class="tag tag-purple">مثال حل‌شده ۲</span>
+            <p style="font-size: 0.92rem;"><strong>صورت سؤال:</strong> از نقطه «س» خارج از خط «ل»، سه پاره‌خط به طول‌های ۵، ۷ و ۹ سانتی‌متر به خط «ل» وصل کرده‌ایم که یکی از آن‌ها بر خط «ل» عمود است. فاصله نقطه «س» تا خط «ل» چقدر است؟</p>
+            <p style="font-size: 0.9rem; color: #e9d5ff; margin-top: 6px;"><strong>حل:</strong> پاره‌خط عمود همیشه کوتاه‌ترین فاصله نقطه تا خط است؛ بنابراین فاصله نقطه «س» تا خط «ل» برابر <strong>۵ سانتی‌متر</strong> است.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+  el.innerHTML = html;
+}
+
+function claimStudyXP(key, pts, label) {
+  const ok = grantXP(key, pts, label);
+  if (!ok) showToast("امتیاز این بخش قبلاً برای شما ثبت شده است.", "var(--neon-amber)");
+  switchSection(currentSection);
+}
+
+// ۲. خلاصه هوشمند (نقشه ذهنی، فلش‌کارت سه‌بعدی، جدول مقایسه)
+function renderSummary(el) {
+  const alreadyAwarded = !!appState.awardedActions["read_summary"];
+  el.innerHTML = `
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">خلاصه هوشمند و مرور سریع</h2>
+        <p style="color: var(--text-muted); font-size: 0.9rem;">مرور کل درس در چند دقیقه با فلش‌کارت‌های تعاملی و جدول مقایسه</p>
+      </div>
+      <button class="btn ${alreadyAwarded ? "btn-outline" : "btn-success"}" onclick="claimStudyXP('read_summary', 10, 'مطالعه خلاصه هوشمند')">
+        ${alreadyAwarded ? "امتیاز ثبت شده است (۱۰ XP)" : "تأیید مرور و دریافت ۱۰ امتیاز"}
+      </button>
+    </div>
+
+    <!-- درخت مفهومی -->
+    <div class="glass-card card-pad" style="margin-bottom: 20px;">
+      <h3 style="color: var(--neon-cyan); margin-bottom: 12px;">درخت مفهومی روابط بین پاره‌خط‌ها</h3>
+      <div class="grid-3">
+        <div style="padding: 14px; border: 1px solid rgba(0,240,255,0.25); border-radius: 10px; background: rgba(9,13,26,0.6);">
+          <strong style="color: var(--neon-cyan);">شاخه اول: مقایسه طول</strong>
+          <p style="font-size: 0.88rem; margin-top: 6px;">تساوی دو پاره‌خط ⇐ فقط برابر بودن طول (مستقل از جهت و زاویه).</p>
+        </div>
+        <div style="padding: 14px; border: 1px solid rgba(16,185,129,0.25); border-radius: 10px; background: rgba(9,13,26,0.6);">
+          <strong style="color: var(--neon-emerald);">شاخه دوم: وضعیت مکانی</strong>
+          <p style="font-size: 0.88rem; margin-top: 6px;">موازی (عدم برخورد امتدادها) | متقاطع (برخورد در یک نقطه) | عمود (برخورد با زاویه ۹۰ درجه).</p>
+        </div>
+        <div style="padding: 14px; border: 1px solid rgba(168,85,247,0.25); border-radius: 10px; background: rgba(9,13,26,0.6);">
+          <strong style="color: var(--neon-purple);">شاخه سوم: عمودمنصف</strong>
+          <p style="font-size: 0.88rem; margin-top: 6px;">عمود + نصف‌کننده ⇐ هر نقطه روی آن از دو سر پاره‌خط فاصله مساوی دارد.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- فلش کارت‌های تعاملی -->
+    <h3 style="color: var(--neon-cyan); margin-bottom: 12px;">فلش‌کارت‌های مرور (برای مشاهده پاسخ روی کارت کلیک کنید)</h3>
+    <div class="grid-3" style="margin-bottom: 22px;">
+      ${LESSON_DATA.flashcards.map((fc, i) => `
+        <div class="flashcard" onclick="this.classList.toggle('flipped'); SoundFX.play('click');">
+          <div class="flashcard-inner">
+            <div class="flashcard-face flashcard-front">
+              <span class="tag tag-cyan">کارت ${i + 1}</span>
+              <strong style="font-size: 1rem;">${fc.q}</strong>
+            </div>
+            <div class="flashcard-face flashcard-back">
+              <span class="tag tag-emerald">پاسخ کلیدی</span>
+              <p style="font-size: 0.92rem;">${fc.a}</p>
+            </div>
+          </div>
+        </div>
+      `).join("")}
+    </div>
+
+    <!-- جدول مقایسه -->
+    <div class="glass-card card-pad">
+      <h3 style="color: var(--neon-cyan); margin-bottom: 12px;">جدول مقایسه مفاهیم کلیدی فصل</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>مفهوم هندسی</th>
+              <th>شرط لازم</th>
+              <th>نماد یا ویژگی مهم</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>تساوی دو پاره‌خط</strong></td>
+              <td>برابر بودن اندازه طول آن‌ها</td>
+              <td><span class="math-expr"><span class="overline">آ ب</span> = <span class="overline">ج د</span></span></td>
+            </tr>
+            <tr>
+              <td><strong>دو خط موازی</strong></td>
+              <td>نداشتن هیچ نقطه مشترک در امتداد</td>
+              <td>فاصله دو خط در همه نقاط ثابت است</td>
+            </tr>
+            <tr>
+              <td><strong>دو خط عمود</strong></td>
+              <td>تقاطع با زاویه ۹۰ درجه (قائمه)</td>
+              <td><span class="math-expr">د۱ ⊥ د۲</span></td>
+            </tr>
+            <tr>
+              <td><strong>عمودمنصف پاره‌خط</strong></td>
+              <td>عمود بودن + عبور از نقطه وسط</td>
+              <td>فاصله هر نقطه روی آن تا دو سر پاره‌خط مساوی است</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+// ۳. نکات تشریحی
+function renderDescriptiveTips(el) {
+  el.innerHTML = `
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">راهنمای کسب نمره کامل در امتحانات تشریحی</h2>
+        <p style="color: var(--text-muted); font-size: 0.9rem;">ساختار استاندارد پاسخ‌نویسی و کلمات کلیدی مورد انتظار مصحح</p>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="glass-card card-pad">
+        <span class="tag tag-emerald">روش استاندارد پاسخ‌نویسی</span>
+        <h3 style="margin-bottom: 10px;">چگونه در هندسه هفتم نمره کامل بگیریم؟</h3>
+        <ul class="guide-list">
+          <li><strong>نوشتن قضیه یا تعریف قبل از عددگذاری:</strong> ابتدا بنویسید «چون خط د عمودمنصف پاره‌خط آ ب است، پس فاصله هر نقطه روی آن تا دو سر پاره‌خط برابر است» و سپس مقدار عددی را بنویسید.</li>
+          <li><strong>استفاده از علامت خط تیره بالای نام پاره‌خط:</strong> هنگام نوشتن تساوی طول دو پاره‌خط، حتماً از نماد <span class="math-expr"><span class="overline">آ ب</span> = <span class="overline">ج د</span></span> استفاده کنید.</li>
+          <li><strong>رسم تمیز با ابزار هندسی:</strong> در سؤالات رسم عمودمنصف، اثر کمان‌های پرگار را پاک نکنید؛ مصحح از روی کمان‌ها صحت روش رسم شما را بررسی می‌کند.</li>
+        </ul>
+      </div>
+      <div class="glass-card card-pad">
+        <span class="tag tag-cyan">کلمات کلیدی نمره‌آور</span>
+        <h3 style="margin-bottom: 10px;">عبارت‌هایی که مصحح در برگه جست‌وجو می‌کند</h3>
+        <div style="display: flex; flex-direction: column; gap: 10px; font-size: 0.92rem;">
+          <div style="padding: 10px; background: rgba(15,23,42,0.7); border-radius: 8px;">
+            <strong>در سؤالات عمودمنصف:</strong> «زاویه ۹۰ درجه (قائمه)»، «نقطه وسط»، «دو قسمت مساوی»، «فاصله برابر تا دو سر پاره‌خط».
+          </div>
+          <div style="padding: 10px; background: rgba(15,23,42,0.7); border-radius: 8px;">
+            <strong>در سؤالات فاصله نقطه تا خط:</strong> «پاره‌خط عمود»، «کوتاه‌ترین مسیر»، «استفاده از گونیا».
+          </div>
+          <div style="padding: 10px; background: rgba(15,23,42,0.7); border-radius: 8px;">
+            <strong>در سؤالات موازی بودن:</strong> «خطوط حامل»، «عدم تقاطع در امتداد».
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// ۴. نکات تستی
+function renderMcqTips(el) {
+  el.innerHTML = `
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">تکنیک‌های سرعت و مهارت در آزمون‌های تستی</h2>
+        <p style="color: var(--text-muted); font-size: 0.9rem;">روش‌های تشخیص سریع گزینه صحیح و حذف گزینه‌های انحرافی</p>
+      </div>
+    </div>
+    <div class="grid-3">
+      <div class="glass-card card-pad">
+        <span class="tag tag-cyan">تکنیک ۱: حذف گزینه</span>
+        <h3 style="margin-bottom: 8px;">بررسی دو شرط هم‌زمان</h3>
+        <p style="font-size: 0.9rem;">در تست‌های مربوط به عمودمنصف، هر گزینه‌ای که فقط به «نصف کردن» یا فقط به «عمود بودن» اشاره کرده باشد را بلافاصله حذف کنید.</p>
+      </div>
+      <div class="glass-card card-pad">
+        <span class="tag tag-amber">تکنیک ۲: رسم ذهنی امتداد</span>
+        <h3 style="margin-bottom: 8px;">تشخیص پاره‌خط‌های موازی</h3>
+        <p style="font-size: 0.9rem;">در شکل‌های چندضلعی یا شبکه‌ای، دو پاره‌خط را در ذهن خود از دو طرف امتداد دهید؛ اگر حتی در دوردست به هم می‌رسند، موازی نیستند.</p>
+      </div>
+      <div class="glass-card card-pad">
+        <span class="tag tag-purple">تکنیک ۳: مقایسه عددی سریع</span>
+        <h3 style="margin-bottom: 8px;">سؤالات فاصله نقطه تا خط</h3>
+        <p style="font-size: 0.9rem;">اگر چند عدد به عنوان طول پاره‌خط‌های وصل‌شده از یک نقطه به یک خط داده شد و پرسیدند کدام طول پاره‌خط عمود است، همیشه کوچک‌ترین عدد پاسخ صحیح است.</p>
+      </div>
+    </div>
+  `;
+}
+
+// ۵. تله‌های طراح سؤال
+function renderTraps(el) {
+  el.innerHTML = `
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">تله‌های رایج طراحان سؤال</h2>
+        <p style="color: var(--text-muted); font-size: 0.9rem;">شناخت دام‌های آموزشی در امتحانات مدرسه و آزمون‌های تیزهوشان</p>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="glass-card card-pad">
+        <span class="tag tag-rose">تله شماره ۱ (امتحان مدرسه)</span>
+        <h3 style="margin-bottom: 8px;">اشتباه گرفتن طول کل پاره‌خط با نصف آن</h3>
+        <p style="font-size: 0.9rem; margin-bottom: 8px;"><strong>شرح تله:</strong> طراح طول کل پاره‌خط «آ ب» را ۱۲ سانتی‌متر می‌دهد و نقطه «م» را وسط آن معرفی می‌کند، اما در ادامه طول «م ب» را می‌پرسد.</p>
+        <p style="font-size: 0.88rem; color: #a7f3d0;"><strong>روش جلوگیری:</strong> همیشه روی شکل کوچک کنار برگه، مقادیر نصف‌شده را یادداشت کنید تا عدد کل را به جای نصف وارد نکنید.</p>
+      </div>
+      <div class="glass-card card-pad">
+        <span class="tag tag-rose">تله شماره ۲ (آزمون‌های تیزهوشان)</span>
+        <h3 style="margin-bottom: 8px;">پاره‌خط‌های کوتاه غیرموازی</h3>
+        <p style="font-size: 0.9rem; margin-bottom: 8px;"><strong>شرح تله:</strong> دو پاره‌خط کوتاه با زاویه اندک رسم می‌شوند که خودشان برخورد ندارند و دانش‌آموز آن‌ها را موازی انتخاب می‌کند.</p>
+        <p style="font-size: 0.88rem; color: #a7f3d0;"><strong>روش جلوگیری:</strong> تعریف موازی بودن بر اساس «خط‌های حامل» است نه خود پاره‌خط‌ها.</p>
+      </div>
+    </div>
+  `;
+}
+
+// ۶. آزمایشگاه مجازی تعاملی (Canvas با قابلیت جابه‌جایی نقطه روی عمودمنصف)
+function renderLab(el) {
+  const alreadyAwarded = !!appState.awardedActions["complete_lab"];
+  el.innerHTML = `
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">آزمایشگاه مجازی هندسه: بررسی عمودمنصف و فاصله نقطه تا خط</h2>
+        <p style="color: var(--text-muted); font-size: 0.9rem;">نقطه متحرک «م» را روی صفحه بکشید (Drag) و تغییرات لحظه‌ای فاصله‌ها و زاویه را مشاهده کنید</p>
+      </div>
+      <button class="btn ${alreadyAwarded ? "btn-outline" : "btn-success"}" onclick="claimStudyXP('complete_lab', 30, 'انجام آزمایشگاه مجازی')">
+        ${alreadyAwarded ? "امتیاز آزمایشگاه ثبت شده است (۳۰ XP)" : "ثبت نتیجه آزمایش و دریافت ۳۰ امتیاز"}
+      </button>
+    </div>
+
+    <div class="grid-2">
+      <div class="lab-canvas-wrap">
+        <canvas id="geo-lab-canvas"></canvas>
+      </div>
+      <div class="glass-card card-pad" style="display: flex; flex-direction: column; justify-content: space-between;">
+        <div>
+          <span class="tag tag-cyan">اندازه‌گیری لحظه‌ای آزمایشگاه</span>
+          <h3 style="margin-bottom: 12px;">تحلیل داده‌های هندسی</h3>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px;">
+            <div style="background: rgba(9,13,26,0.75); padding: 12px; border-radius: 10px;">
+              <div style="font-size: 0.8rem; color: var(--text-muted);">فاصله م تا آ (م آ)</div>
+              <div id="lab-ma" style="font-size: 1.25rem; font-weight: 800; color: var(--neon-cyan);">-</div>
+            </div>
+            <div style="background: rgba(9,13,26,0.75); padding: 12px; border-radius: 10px;">
+              <div style="font-size: 0.8rem; color: var(--text-muted);">فاصله م تا ب (م ب)</div>
+              <div id="lab-mb" style="font-size: 1.25rem; font-weight: 800; color: var(--neon-purple);">-</div>
+            </div>
+            <div style="background: rgba(9,13,26,0.75); padding: 12px; border-radius: 10px;">
+              <div style="font-size: 0.8rem; color: var(--text-muted);">فاصله عمودی م تا خط</div>
+              <div id="lab-perp" style="font-size: 1.25rem; font-weight: 800; color: var(--neon-emerald);">-</div>
+            </div>
+            <div style="background: rgba(9,13,26,0.75); padding: 12px; border-radius: 10px;">
+              <div style="font-size: 0.8rem; color: var(--text-muted);">وضعیت نسبت به عمودمنصف</div>
+              <div id="lab-status" style="font-size: 0.95rem; font-weight: 800; color: var(--neon-amber);">-</div>
+            </div>
+          </div>
+          <p id="lab-analysis" style="font-size: 0.9rem; color: #cbd5e1; background: rgba(15,23,42,0.65); padding: 12px; border-radius: 8px;"></p>
+        </div>
+        <div style="display: flex; gap: 10px; margin-top: 14px;">
+          <button class="btn btn-primary" onclick="snapToBisector()">قرار دادن دقیق نقطه «م» روی عمودمنصف</button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  initGeoLabCanvas();
+}
+
+let labPoint = { x: 240, y: 95 };
+function snapToBisector() {
+  const canvas = document.getElementById("geo-lab-canvas");
+  if (!canvas) return;
+  labPoint.x = canvas.width / 2;
+  labPoint.y = 85;
+  SoundFX.play("xp");
+}
+
+function initGeoLabCanvas() {
+  const canvas = document.getElementById("geo-lab-canvas");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+
+  function resizeLab() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    canvas.width = rect.width || 500;
+    canvas.height = 360;
+    labPoint.x = canvas.width / 2;
+  }
+  resizeLab();
+
+  let dragging = false;
+
+  function getPos(e) {
+    const rect = canvas.getBoundingClientRect();
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+    return {
+      x: Math.max(25, Math.min(canvas.width - 25, clientX - rect.left)),
+      y: Math.max(25, Math.min(canvas.height - 25, clientY - rect.top))
+    };
+  }
+
+  canvas.addEventListener("mousedown", () => { dragging = true; });
+  canvas.addEventListener("touchstart", () => { dragging = true; }, { passive: true });
+  window.addEventListener("mouseup", () => { dragging = false; });
+  window.addEventListener("touchend", () => { dragging = false; });
+
+  canvas.addEventListener("mousemove", (e) => {
+    if (!dragging) return;
+    labPoint = getPos(e);
+    appState.labExperiments++;
+  });
+  canvas.addEventListener("touchmove", (e) => {
+    if (!dragging) return;
+    labPoint = getPos(e);
+    appState.labExperiments++;
+  }, { passive: true });
+
+  function drawLab() {
+    if (!document.getElementById("geo-lab-canvas")) return;
+    const w = canvas.width;
+    const h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+
+    const midX = w / 2;
+    const lineY = h - 75;
+    const ax = midX - 130;
+    const bx = midX + 130;
+
+    // خط عمودمنصف مرجع
+    ctx.save();
+    ctx.strokeStyle = "rgba(16, 185, 129, 0.5)";
+    ctx.setLineDash([6, 5]);
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(midX, 15);
+    ctx.lineTo(midX, h - 20);
+    ctx.stroke();
+    ctx.restore();
+
+    // پاره‌خط آ ب
+    ctx.strokeStyle = "#00f0ff";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(ax, lineY);
+    ctx.lineTo(bx, lineY);
+    ctx.stroke();
+
+    // علامت زاویه قائمه در وسط
+    ctx.strokeStyle = "#f59e0b";
+    ctx.lineWidth = 1.8;
+    ctx.strokeRect(midX, lineY - 14, 14, 14);
+
+    // نقاط آ و ب
+    ctx.fillStyle = "#fff";
+    ctx.beginPath(); ctx.arc(ax, lineY, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(bx, lineY, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.font = "bold 14px Tahoma";
+    ctx.fillText("آ", ax - 5, lineY + 24);
+    ctx.fillText("ب", bx - 5, lineY + 24);
+    ctx.fillStyle = "#10b981";
+    ctx.fillText("عمودمنصف", midX + 8, 28);
+
+    // اسنپ ملایم نزدیک عمودمنصف
+    if (Math.abs(labPoint.x - midX) < 7) labPoint.x = midX;
+
+    // خطوط از نقطه م به آ و ب و عمود بر خط
+    ctx.strokeStyle = "#a855f7";
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(labPoint.x, labPoint.y); ctx.lineTo(ax, lineY); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(labPoint.x, labPoint.y); ctx.lineTo(bx, lineY); ctx.stroke();
+
+    // خط عمود از م به خط
+    ctx.save();
+    ctx.strokeStyle = "#10b981";
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(labPoint.x, labPoint.y); ctx.lineTo(labPoint.x, lineY); ctx.stroke();
+    ctx.restore();
+
+    // نقطه م
+    ctx.fillStyle = "#f59e0b";
+    ctx.beginPath();
+    ctx.arc(labPoint.x, labPoint.y, 8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#fff";
+    ctx.fillText("نقطه م", labPoint.x - 18, labPoint.y - 14);
+
+    // محاسبه فاصله‌ها به سانتی‌متر شبیه‌سازی‌شده
+    const scale = 26;
+    const distMA = (Math.hypot(labPoint.x - ax, labPoint.y - lineY) / scale).toFixed(1);
+    const distMB = (Math.hypot(labPoint.x - bx, labPoint.y - lineY) / scale).toFixed(1);
+    const distPerp = (Math.abs(labPoint.y - lineY) / scale).toFixed(1);
+    const onBisector = Math.abs(labPoint.x - midX) < 2;
+
+    const elMA = document.getElementById("lab-ma");
+    if (elMA) {
+      elMA.textContent = distMA + " cm";
+      document.getElementById("lab-mb").textContent = distMB + " cm";
+      document.getElementById("lab-perp").textContent = distPerp + " cm";
+      document.getElementById("lab-status").textContent = onBisector ? "دقیقاً روی عمودمنصف" : "خارج از عمودمنصف";
+      document.getElementById("lab-analysis").textContent = onBisector
+        ? `آفرین! نقطه «م» روی عمودمنصف قرار دارد و فاصله آن تا دو سر پاره‌خط کاملاً مساوی (${distMA} سانتی‌متر) است. همچنین کوتاه‌ترین فاصله تا خط برابر ${distPerp} سانتی‌متر است.`
+        : `نقطه «م» خارج از عمودمنصف است؛ بنابراین فاصله تا «آ» (${distMA} cm) و فاصله تا «ب» (${distMB} cm) با هم برابر نیستند.`;
+    }
+
+    requestAnimationFrame(drawLab);
+  }
+  drawLab();
+}
+
+// ۷. آزمون تستی (زمان‌دار، سطح‌بندی شده، تصادفی، ضدتکرار)
+let mcqTimer = null;
+let activeMcqQuestions = [];
+let userMcqAnswers = {};
+
+function renderMcqQuiz(el) {
+  if (appState.mcqResult && appState.mcqResult.completed) {
+    const r = appState.mcqResult;
+    el.innerHTML = `
+      <div class="section-header">
+        <h2 class="section-title">نتیجه نهایی آزمون تستی</h2>
+      </div>
+      <div class="glass-card card-pad">
+        <span class="tag tag-emerald">آزمون ثبت نهایی شده است</span>
+        <h3 style="margin-bottom: 10px;">عملکرد شما در آزمون تستی</h3>
+        <p style="font-size: 1rem; margin-bottom: 14px;">نمره کسب‌شده: <strong>${r.score} از ${r.maxScore}</strong> (${r.percent}٪)</p>
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+          ${r.review.map((item, idx) => `
+            <div style="padding: 12px; border-radius: 8px; background: rgba(15,23,42,0.75); border-right: 4px solid ${item.isCorrect ? "var(--neon-emerald)" : "var(--neon-rose)"};">
+              <strong>سؤال ${idx + 1}: ${item.q}</strong>
+              <div style="font-size: 0.88rem; margin-top: 4px;">پاسخ شما: ${item.userAns || "بدون پاسخ"} | پاسخ صحیح: ${item.correctAns}</div>
+              <div style="font-size: 0.84rem; color: var(--text-muted); margin-top: 4px;">تحلیل: ${item.exp}</div>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  el.innerHTML = `
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">آزمون تستی استاندارد (زمان‌دار و تصادفی)</h2>
+        <p style="color: var(--text-muted); font-size: 0.9rem;">توجه: پس از ثبت نهایی، امکان شرکت مجدد در آزمون وجود نخواهد داشت.</p>
+      </div>
+      <div id="mcq-timer-box" class="hud-pill" style="font-size: 1rem;">زمان باقی‌مانده: <span class="val" id="mcq-clock">05:00</span></div>
+    </div>
+
+    <div id="mcq-start-panel" class="glass-card card-pad">
+      <h3 style="margin-bottom: 10px;">انتخاب سطح دشواری و شروع آزمون</h3>
+      <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 14px;">سؤالات و ترتیب گزینه‌ها برای هر دانش‌آموز به‌صورت تصادفی چیده می‌شود.</p>
+      <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+        <button class="btn btn-primary" onclick="startMcq('all')">شروع آزمون جامع (۶ سؤال - ۵ دقیقه)</button>
+        <button class="btn btn-outline" onclick="startMcq('easy')">سطح آسان</button>
+        <button class="btn btn-outline" onclick="startMcq('medium')">سطح متوسط</button>
+        <button class="btn btn-outline" onclick="startMcq('hard')">سطح پیشرفته</button>
+      </div>
+    </div>
+
+    <div id="mcq-questions-area" class="hidden"></div>
+  `;
+}
+
+function startMcq(level) {
+  let pool = LESSON_DATA.mcqBank;
+  if (level !== "all") {
+    const filtered = pool.filter(q => q.level === level);
+    if (filtered.length > 0) pool = filtered;
+  }
+  // تصادفی‌سازی ترتیب سؤالات و گزینه‌ها
+  activeMcqQuestions = [...pool].sort(() => Math.random() - 0.5).map(q => {
+    const indexedOpts = q.options.map((text, idx) => ({ text, isRight: idx === q.correct }));
+    indexedOpts.sort(() => Math.random() - 0.5);
+    return { ...q, shuffledOptions: indexedOpts };
+  });
+  userMcqAnswers = {};
+
+  document.getElementById("mcq-start-panel").classList.add("hidden");
+  const area = document.getElementById("mcq-questions-area");
+  area.classList.remove("hidden");
+
+  area.innerHTML = activeMcqQuestions.map((q, qIdx) => `
+    <div class="glass-card card-pad" style="margin-bottom: 14px;">
+      <div style="font-weight: 800; margin-bottom: 10px;">${qIdx + 1}. ${q.q}</div>
+      ${q.shuffledOptions.map((opt, oIdx) => `
+        <div class="quiz-option" id="opt-${qIdx}-${oIdx}" onclick="selectMcqOpt(${qIdx}, ${oIdx})">
+          <span style="font-weight: 800; color: var(--neon-cyan);">${oIdx + 1})</span>
+          <span>${opt.text}</span>
+        </div>
+      `).join("")}
+    </div>
+  `).join("") + `
+    <button class="btn btn-success" style="width: 100%; padding: 14px; font-size: 1.05rem;" onclick="submitMcq()">
+      ثبت نهایی آزمون تستی و دریافت نمره
+    </button>
+  `;
+
+  let remaining = 300;
+  clearInterval(mcqTimer);
+  mcqTimer = setInterval(() => {
+    remaining--;
+    const m = String(Math.floor(remaining / 60)).padStart(2, "0");
+    const s = String(remaining % 60).padStart(2, "0");
+    const clock = document.getElementById("mcq-clock");
+    if (clock) clock.textContent = `${m}:${s}`;
+    if (remaining <= 0) {
+      clearInterval(mcqTimer);
+      submitMcq();
+    }
+  }, 1000);
+}
+
+function selectMcqOpt(qIdx, oIdx) {
+  userMcqAnswers[qIdx] = oIdx;
+  SoundFX.play("click");
+  activeMcqQuestions[qIdx].shuffledOptions.forEach((_, idx) => {
+    const el = document.getElementById(`opt-${qIdx}-${idx}`);
+    if (el) el.classList.toggle("selected", idx === oIdx);
+  });
+}
+
+function submitMcq() {
+  clearInterval(mcqTimer);
+  let correctCount = 0;
+  const review = activeMcqQuestions.map((q, idx) => {
+    const chosenIdx = userMcqAnswers[idx];
+    const chosenObj = chosenIdx !== undefined ? q.shuffledOptions[chosenIdx] : null;
+    const correctObj = q.shuffledOptions.find(o => o.isRight);
+    const isCorrect = !!(chosenObj && chosenObj.isRight);
+    if (isCorrect) correctCount++;
+    return {
+      q: q.q,
+      userAns: chosenObj ? chosenObj.text : "پاسخ داده نشد",
+      correctAns: correctObj.text,
+      isCorrect,
+      exp: q.exp
+    };
+  });
+
+  const maxScore = activeMcqQuestions.length;
+  const percent = Math.round((correctCount / maxScore) * 100);
+  appState.mcqResult = {
+    score: correctCount,
+    maxScore,
+    percent,
+    completed: true,
+    review
+  };
+  grantXP("complete_mcq", 50, "تکمیل آزمون تستی");
+  saveState();
+  switchSection("mcqQuiz");
+}
+
+// ۸. آزمون تشریحی هوشمند (با کیبورد کامل متنی و عددی گوشی و تصحیح مفهومی)
+function renderDescriptiveQuiz(el) {
+  if (appState.descriptiveResult && appState.descriptiveResult.completed) {
+    const r = appState.descriptiveResult;
+    el.innerHTML = `
+      <div class="section-header">
+        <h2 class="section-title">کارنامه تصحیح هوشمند آزمون تشریحی</h2>
+      </div>
+      <div class="glass-card card-pad">
+        <span class="tag tag-emerald">تصحیح مفهومی انجام شد</span>
+        <h3 style="margin-bottom: 12px;">نمره تشریحی شما: ${r.score} از ${r.maxScore}</h3>
+        <div style="display: flex; flex-direction: column; gap: 14px;">
+          ${r.items.map((it, i) => `
+            <div style="padding: 14px; border-radius: 10px; background: rgba(15,23,42,0.75); border-right: 4px solid var(--neon-cyan);">
+              <div style="font-weight: 800; margin-bottom: 6px;">سؤال ${i + 1}: ${it.question}</div>
+              <div style="font-size: 0.9rem; color: #e2e8f0; margin-bottom: 6px;"><strong>پاسخ شما:</strong> ${it.userAnswer}</div>
+              <div style="font-size: 0.88rem; color: var(--neon-cyan);"><strong>نمره:</strong> ${it.grade.score} از ${it.grade.maxScore} (${it.grade.status})</div>
+              <div style="font-size: 0.86rem; color: var(--text-muted); margin-top: 4px;">${it.grade.feedback}</div>
+              <div style="font-size: 0.86rem; color: #a7f3d0; margin-top: 6px;"><strong>پاسخ نمونه استاندارد:</strong> ${it.grade.suggestion}</div>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  el.innerHTML = `
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">آزمون تشریحی هوشمند (پشتیبانی از پاسخ‌های معادل)</h2>
+        <p style="color: var(--text-muted); font-size: 0.9rem;">پاسخ خود را به زبان فارسی روان بنویسید. سیستم مفاهیم، نمادها و عبارات معادل را تشخیص می‌دهد.</p>
+      </div>
+    </div>
+
+    ${LESSON_DATA.descriptiveBank.map((item, idx) => `
+      <div class="glass-card card-pad" style="margin-bottom: 14px;">
+        <div style="font-weight: 800; margin-bottom: 8px;">سؤال ${idx + 1} (${item.maxScore} نمره): ${item.question}</div>
+        <textarea id="desc-ans-${idx}" rows="3" inputmode="text" placeholder="پاسخ تشریحی خود را اینجا بنویسید..."></textarea>
+      </div>
+    `).join("")}
+
+    <button class="btn btn-success" style="width: 100%; padding: 14px; font-size: 1.05rem;" onclick="submitDescriptive()">
+      ارسال برای تصحیح هوشمند و ثبت نهایی نمره
+    </button>
+  `;
+}
+
+function submitDescriptive() {
+  let totalScore = 0;
+  let totalMax = 0;
+  const items = LESSON_DATA.descriptiveBank.map((item, idx) => {
+    const val = document.getElementById(`desc-ans-${idx}`).value;
+    const grade = SmartGrader.gradeDescriptive(val, item);
+    totalScore += grade.score;
+    totalMax += item.maxScore;
+    return {
+      question: item.question,
+      userAnswer: val.trim() || "بدون پاسخ",
+      grade
+    };
+  });
+
+  appState.descriptiveResult = {
+    score: Number(totalScore.toFixed(2)),
+    maxScore: totalMax,
+    completed: true,
+    items
+  };
+  grantXP("complete_descriptive", 30, "تکمیل آزمون تشریحی هوشمند");
+  saveState();
+  switchSection("descriptiveQuiz");
+}
+
+// ۹. آزمون نیمه‌تشریحی (جای خالی و ترتیب مراحل با پذیرش پاسخ‌های معادل و کیبورد کامل)
+function renderSemiQuiz(el) {
+  if (appState.semiResult && appState.semiResult.completed) {
+    const r = appState.semiResult;
+    el.innerHTML = `
+      <div class="section-header">
+        <h2 class="section-title">نتیجه آزمون نیمه‌تشریحی</h2>
+      </div>
+      <div class="glass-card card-pad">
+        <span class="tag tag-emerald">ثبت نهایی انجام شد</span>
+        <h3 style="margin-bottom: 12px;">نمره کسب‌شده: ${r.score} از ${r.maxScore}</h3>
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+          ${r.items.map((it, i) => `
+            <div style="padding: 12px; border-radius: 8px; background: rgba(15,23,42,0.75); border-right: 4px solid ${it.correct ? "var(--neon-emerald)" : "var(--neon-rose)"};">
+              <div><strong>سؤال ${i + 1}:</strong> ${it.prompt}</div>
+              <div style="font-size: 0.88rem; margin-top: 4px;">پاسخ شما: <strong>${it.userAns || "بدون پاسخ"}</strong> | پاسخ مورد قبول: <strong>${it.expected}</strong></div>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  el.innerHTML = `
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">آزمون نیمه‌تشریحی (جای خالی و ترتیب مراحل)</h2>
+        <p style="color: var(--text-muted); font-size: 0.9rem;">کیبورد کامل متنی و عددی فعال است و پاسخ‌های معادل نیز صحیح محاسبه می‌شوند.</p>
+      </div>
+    </div>
+
+    ${LESSON_DATA.semiBank.map((item, idx) => `
+      <div class="glass-card card-pad" style="margin-bottom: 14px;">
+        <div style="font-weight: 700; margin-bottom: 8px;">${idx + 1}. ${item.prompt}</div>
+        ${item.steps ? `<div style="font-size: 0.88rem; color: #cbd5e1; margin-bottom: 10px; background: rgba(9,13,26,0.6); padding: 10px; border-radius: 8px;">${item.steps.join("<br>")}</div>` : ""}
+        <input type="text" id="semi-ans-${idx}" inputmode="text" placeholder="پاسخ خود را وارد نمایید...">
+      </div>
+    `).join("")}
+
+    <button class="btn btn-success" style="width: 100%; padding: 14px; font-size: 1.05rem;" onclick="submitSemi()">
+      ثبت نهایی آزمون نیمه‌تشریحی
+    </button>
+  `;
+}
+
+function submitSemi() {
+  let score = 0;
+  let maxScore = 0;
+  const items = LESSON_DATA.semiBank.map((item, idx) => {
+    const val = document.getElementById(`semi-ans-${idx}`).value.trim();
+    const isOk = SmartGrader.matchEquivalent(val, item.accepted);
+    if (isOk) score += item.maxScore;
+    maxScore += item.maxScore;
+    return {
+      prompt: item.prompt,
+      userAns: val,
+      expected: item.accepted[0],
+      correct: isOk
+    };
+  });
+
+  appState.semiResult = { score, maxScore, completed: true, items };
+  grantXP("complete_semi", 20, "تکمیل آزمون نیمه‌تشریحی");
+  saveState();
+  switchSection("semiQuiz");
+}
+
+// حضور و غیاب
+function renderAttendance(el) {
+  el.innerHTML = `
+    <div class="section-header">
+      <h2 class="section-title">ثبت حضور و غیاب کلاس</h2>
+    </div>
+    <div class="glass-card card-pad">
+      <p style="margin-bottom: 14px;">جهت ثبت رسمی حضور در جلسه «${PROJECT_CONFIG.subject}»، بر روی دکمه زیر کلیک کرده و فرم مربوطه را تکمیل نمایید.</p>
+      <a href="${PROJECT_CONFIG.attendanceLink}" target="_blank" rel="noopener" class="btn btn-primary" onclick="appState.attendanceClicked = true; grantXP('attendance_click', 10, 'ثبت حضور در کلاس'); saveState();">
+        ورود به سامانه ثبت حضور و غیاب
+      </a>
+    </div>
+  `;
+}
+
+// لینک جلسه
+function renderSessionLink(el) {
+  el.innerHTML = `
+    <div class="section-header">
+      <h2 class="section-title">لینک محتوای آموزشی جلسه</h2>
+    </div>
+    <div class="glass-card card-pad">
+      <p style="margin-bottom: 14px;">برای مشاهده محتوای تکمیلی این جلسه آموزشی از طریق پیوند زیر اقدام نمایید:</p>
+      <a href="${PROJECT_CONFIG.sessionLink}" target="_blank" rel="noopener" class="btn btn-primary" onclick="appState.sessionLinkClicked = true; grantXP('session_link_click', 10, 'مشاهده محتوای جلسه'); saveState();">
+        باز کردن لینک آموزشی جلسه
+      </a>
+    </div>
+  `;
+}
+
+// فایل‌های جلسه
+function renderFiles(el) {
+  el.innerHTML = `
+    <div class="section-header">
+      <h2 class="section-title">فایل‌ها و منابع آموزشی جلسه</h2>
+    </div>
+    <div class="grid-2">
+      ${PROJECT_CONFIG.files.map(f => `
+        <div class="glass-card card-pad">
+          <span class="tag tag-cyan">${f.type}</span>
+          <h3 style="margin-bottom: 6px;">${f.title}</h3>
+          <p style="font-size: 0.88rem; color: var(--neon-emerald);">وضعیت: ${f.status}</p>
+        </div>
+      `).join("")}
+    </div>
+  `;
+}
+
+// تکالیف
+function renderHomework(el) {
+  const alreadyAwarded = !!appState.awardedActions["read_homework"];
+  el.innerHTML = `
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">تکالیف جلسه</h2>
+        <p style="color: var(--text-muted); font-size: 0.9rem;">تکالیف زیر را در دفتر ریاضی خود حل کرده و برای جلسه آینده آماده نمایید.</p>
+      </div>
+      <button class="btn ${alreadyAwarded ? "btn-outline" : "btn-success"}" onclick="claimStudyXP('read_homework', 10, 'بررسی تکالیف جلسه')">
+        ${alreadyAwarded ? "امتیاز تکالیف ثبت شده است (۱۰ XP)" : "تأیید مشاهده تکالیف و دریافت ۱۰ امتیاز"}
+      </button>
+    </div>
+    <div class="grid-2">
+      ${PROJECT_CONFIG.homework.map(hw => `
+        <div class="glass-card card-pad">
+          <span class="tag tag-amber">${hw.deadline}</span>
+          <p style="font-weight: 700;">${hw.title}</p>
+        </div>
+      `).join("")}
+    </div>
+  `;
+}
+
+// اطلاعیه‌ها
+function renderAnnouncements(el) {
+  el.innerHTML = `
+    <div class="section-header">
+      <h2 class="section-title">اطلاعیه‌های آموزشی مدرس</h2>
+    </div>
+    <div class="grid-2">
+      ${PROJECT_CONFIG.announcements.map(a => `
+        <div class="glass-card card-pad">
+          <span class="tag tag-purple">${a.date}</span>
+          <p style="font-size: 0.95rem;">${a.text}</p>
+        </div>
+      `).join("")}
+    </div>
+  `;
+}
+
+// گزارش پیشرفت، نشان‌ها و بخش‌های انگیزشی
+function renderProgress(el) {
+  const { badges, achievements } = getBadgesAndAchievements();
+  const prog = calcProgressPercent();
+  const mins = Math.floor(appState.studySeconds / 60);
+  const secs = appState.studySeconds % 60;
+
+  el.innerHTML = `
+    <div class="section-header">
+      <h2 class="section-title">گزارش پیشرفت فردی و نشان‌های افتخار</h2>
+    </div>
+
+    <div class="grid-3" style="margin-bottom: 20px;">
+      <div class="glass-card card-pad">
+        <div style="color: var(--text-muted); font-size: 0.85rem;">درصد پیشرفت کل</div>
+        <div style="font-size: 1.8rem; font-weight: 900; color: var(--neon-cyan); margin: 6px 0;">${prog}%</div>
+        <div class="progress-track"><div class="progress-fill" style="width: ${prog}%"></div></div>
+      </div>
+      <div class="glass-card card-pad">
+        <div style="color: var(--text-muted); font-size: 0.85rem;">مجموع امتیاز کسب‌شده</div>
+        <div style="font-size: 1.8rem; font-weight: 900; color: var(--neon-emerald); margin: 6px 0;">${appState.xp} XP</div>
+        <div style="font-size: 0.85rem; color: #cbd5e1;">سطح علمی فعلی: ${Math.floor(appState.xp / 40) + 1}</div>
+      </div>
+      <div class="glass-card card-pad">
+        <div style="color: var(--text-muted); font-size: 0.85rem;">مدت مطالعه فعال</div>
+        <div style="font-size: 1.8rem; font-weight: 900; color: var(--neon-purple); margin: 6px 0;">${mins} دقیقه و ${secs} ثانیه</div>
+        <div style="font-size: 0.85rem; color: #cbd5e1;">تعداد دفعات ورود: ${appState.loginCount}</div>
+      </div>
+    </div>
+
+    <!-- چالش روزانه و گردونه امتیاز -->
+    <div class="grid-2" style="margin-bottom: 20px;">
+      <div class="glass-card card-pad">
+        <span class="tag tag-amber">چالش روزانه هندسه</span>
+        <h3 style="margin-bottom: 8px;">پرسش سرعتی روز</h3>
+        <p style="font-size: 0.9rem; margin-bottom: 10px;">اگر طول پاره‌خط «آ ب» برابر ۱۸ سانتی‌متر باشد، عمودمنصف آن، این پاره‌خط را به دو قطعه چند سانتی‌متری تقسیم می‌کند؟</p>
+        <div style="display: flex; gap: 8px;">
+          <input type="text" id="daily-chal-inp" inputmode="text" placeholder="پاسخ..." ${appState.dailyChallengeDone ? "disabled" : ""}>
+          <button class="btn btn-primary" onclick="checkDailyChallenge()" ${appState.dailyChallengeDone ? "disabled" : ""}>
+            ${appState.dailyChallengeDone ? "انجام شد" : "بررسی"}
+          </button>
+        </div>
+      </div>
+
+      <div class="glass-card card-pad">
+        <span class="tag tag-purple">صندوقچه امتیاز جلسه</span>
+        <h3 style="margin-bottom: 8px;">دریافت پاداش مطالعه منظم</h3>
+        <p style="font-size: 0.9rem; margin-bottom: 12px;">پس از بررسی حداقل ۳ بخش آموزشی، می‌توانید پاداش ویژه این جلسه را دریافت کنید.</p>
+        <button class="btn btn-purple" onclick="claimMysteryBox()" ${appState.mysteryBoxClaimed ? "disabled" : ""}>
+          ${appState.mysteryBoxClaimed ? "پاداش دریافت شده است" : "باز کردن صندوقچه امتیاز"}
+        </button>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="glass-card card-pad">
+        <h3 style="color: var(--neon-cyan); margin-bottom: 10px;">نشان‌های کسب‌شده (${badges.length})</h3>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+          ${badges.length ? badges.map(b => `<span class="tag tag-emerald">${b}</span>`).join("") : "<span style='color:var(--text-muted);font-size:0.9rem;'>هنوز نشانی کسب نشده است.</span>"}
+        </div>
+      </div>
+      <div class="glass-card card-pad">
+        <h3 style="color: var(--neon-purple); margin-bottom: 10px;">دستاوردها (${achievements.length})</h3>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+          ${achievements.length ? achievements.map(a => `<span class="tag tag-purple">${a}</span>`).join("") : "<span style='color:var(--text-muted);font-size:0.9rem;'>با تکمیل آزمون‌ها دستاوردهای جدید باز می‌شوند.</span>"}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function checkDailyChallenge() {
+  const val = document.getElementById("daily-chal-inp").value.trim();
+  if (SmartGrader.matchEquivalent(val, ["9", "۹", "9 سانتی متر", "۹ سانتی متر", "نه"])) {
+    appState.dailyChallengeDone = true;
+    grantXP("daily_challenge", 15, "پاسخ صحیح به چالش روزانه");
+    saveState();
+    switchSection("progress");
+  } else {
+    showToast("پاسخ نادرست است؛ نصف ۱۸ را محاسبه کنید.", "var(--neon-rose)");
+  }
+}
+
+function claimMysteryBox() {
+  if (Object.keys(appState.visitedSections).length < 3) {
+    showToast("ابتدا حداقل ۳ بخش مختلف سامانه را مطالعه نمایید.", "var(--neon-amber)");
+    return;
+  }
+  appState.mysteryBoxClaimed = true;
+  grantXP("mystery_box", 15, "پاداش صندوقچه مطالعه منظم");
+  saveState();
+  switchSection("progress");
+}
+
+/* ============================================================================
+   ثبت گزارش نهایی و ارسال مستقیم به جدول Students در Supabase
+   ============================================================================ */
+function buildReportSummaryData() {
+  const { badges, achievements } = getBadgesAndAchievements();
+  const prog = calcProgressPercent();
+  const mins = Math.floor(appState.studySeconds / 60);
+  const secs = appState.studySeconds % 60;
+  const studyDurationStr = `${mins} دقیقه و ${secs} ثانیه`;
+
+  const visitedList = Object.keys(appState.visitedSections)
+    .map(k => (SECTIONS_META.find(s => s.key === k) || {}).label || k)
+    .join("، ");
+
+  const completedExams = [];
+  if (appState.mcqResult) completedExams.push(`آزمون تستی (${appState.mcqResult.score}/${appState.mcqResult.maxScore})`);
+  if (appState.descriptiveResult) completedExams.push(`آزمون تشریحی (${appState.descriptiveResult.score}/${appState.descriptiveResult.maxScore})`);
+  if (appState.semiResult) completedExams.push(`آزمون نیمه‌تشریحی (${appState.semiResult.score}/${appState.semiResult.maxScore})`);
+
+  // محاسبه مجموع نمره کسب‌شده و کل نمره قابل کسب برای ستون‌های Score و Total_score
+  const mcqPts = appState.mcqResult ? appState.mcqResult.score : 0;
+  const mcqMax = appState.mcqResult ? appState.mcqResult.maxScore : 6;
+  const descPts = appState.descriptiveResult ? appState.descriptiveResult.score : 0;
+  const descMax = appState.descriptiveResult ? appState.descriptiveResult.maxScore : 15;
+  const semiPts = appState.semiResult ? appState.semiResult.score : 0;
+  const semiMax = appState.semiResult ? appState.semiResult.maxScore : 10;
+
+  const totalExamScore = Number((mcqPts + descPts + semiPts).toFixed(2));
+  const totalExamMax = Math.round(mcqMax + descMax + semiMax);
+
+  const sectionScoresText = Object.values(appState.awardedActions)
+    .map(a => `${a.label}: ${a.points} XP`)
+    .join(" | ");
+
+  const submitTimestamp = new Date().toLocaleString("fa-IR");
+
+  const detailsText = [
+    `نام دانش‌آموز: ${appState.studentName}`,
+    `پایه و مدرسه: پایه ${PROJECT_CONFIG.grade} - ${PROJECT_CONFIG.schoolName}`,
+    `دبیر: ${PROJECT_CONFIG.teacherName}`,
+    `زمان ورود: ${appState.firstLoginTime || submitTimestamp}`,
+    `زمان خروج / ثبت نهایی: ${submitTimestamp}`,
+    `مدت حضور و مطالعه: ${studyDurationStr}`,
+    `تعداد دفعات ورود: ${appState.loginCount}`,
+    `آموزش‌های مشاهده‌شده: ${appState.awardedActions["read_comprehensive"] ? "آموزش جامع مطالعه شد" : "تکمیل نشده"}`,
+    `خلاصه‌های مطالعه‌شده: ${appState.awardedActions["read_summary"] ? "خلاصه هوشمند مطالعه شد" : "تکمیل نشده"}`,
+    `آزمایشگاه‌های انجام‌شده: ${appState.awardedActions["complete_lab"] ? "انجام شد" : "تکمیل نشده"} (تعداد تعامل: ${appState.labExperiments})`,
+    `آزمون‌های تستی: ${appState.mcqResult ? `${appState.mcqResult.score} از ${appState.mcqResult.maxScore} (${appState.mcqResult.percent}%)` : "انجام نشده"}`,
+    `آزمون‌های تشریحی: ${appState.descriptiveResult ? `${appState.descriptiveResult.score} از ${appState.descriptiveResult.maxScore}` : "انجام نشده"}`,
+    `آزمون نیمه‌تشریحی: ${appState.semiResult ? `${appState.semiResult.score} از ${appState.semiResult.maxScore}` : "انجام نشده"}`,
+    `بخش‌های مشاهده‌شده: ${visitedList || "-"}`,
+    `امتیاز هر بخش: ${sectionScoresText || "-"}`,
+    `XP کل: ${appState.xp}`,
+    `درصد پیشرفت: ${prog}%`,
+    `تعداد Badge: ${badges.length} (${badges.join("، ") || "ندارد"})`,
+    `تعداد Achievement: ${achievements.length} (${achievements.join("، ") || "ندارد"})`,
+    `زمان ثبت گزارش: ${submitTimestamp}`
+  ].join("\n");
+
+  return {
+    prog,
+    studyDurationStr,
+    visitedList,
+    completedExams,
+    totalExamScore,
+    totalExamMax,
+    detailsText
+  };
+}
+
+function renderFinalReport(el) {
+  const info = buildReportSummaryData();
+
+  el.innerHTML = `
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">ثبت گزارش نهایی عملکرد دانش‌آموز</h2>
+        <p style="color: var(--text-muted); font-size: 0.9rem;">پس از اطمینان از تکمیل بخش‌ها و آزمون‌ها، گزارش خود را ارسال نمایید (ارسال فقط یک بار مجاز است).</p>
+      </div>
+    </div>
+
+    <div class="glass-card card-pad" style="margin-bottom: 18px;">
+      <div class="grid-2" style="margin-bottom: 16px;">
+        <div><strong>نام دانش‌آموز:</strong> ${appState.studentName}</div>
+        <div><strong>پایه و مدرسه:</strong> پایه ${PROJECT_CONFIG.grade} - ${PROJECT_CONFIG.schoolName}</div>
+        <div><strong>مجموع XP کسب‌شده:</strong> <span style="color: var(--neon-cyan); font-weight: 800;">${appState.xp} XP</span></div>
+        <div><strong>درصد پیشرفت:</strong> <span style="color: var(--neon-emerald); font-weight: 800;">${info.prog}%</span></div>
+        <div><strong>زمان مطالعه و حضور:</strong> ${info.studyDurationStr}</div>
+        <div><strong>نمره آزمون‌ها:</strong> ${info.totalExamScore} از ${info.totalExamMax}</div>
+        <div style="grid-column: 1 / -1;"><strong>بخش‌های مشاهده‌شده:</strong> ${info.visitedList || "-"}</div>
+        <div style="grid-column: 1 / -1;"><strong>آزمون‌های انجام‌شده:</strong> ${info.completedExams.join(" | ") || "هنوز آزمونی ثبت نشده است"}</div>
+      </div>
+
+      ${appState.reportSubmitted ? `
+        <div style="padding: 16px; border-radius: 10px; background: rgba(16, 185, 129, 0.16); border: 1px solid var(--neon-emerald); color: #a7f3d0; font-weight: 700; text-align: center;">
+          گزارش نهایی شما در تاریخ ${appState.reportSubmittedAt} با موفقیت در پایگاه داده ثبت شده است و امکان ارسال مجدد وجود ندارد.
+        </div>
+      ` : `
+        <button id="btn-submit-supabase" class="btn btn-success" style="width: 100%; padding: 16px; font-size: 1.1rem;" onclick="submitReportToSupabase()">
+          ثبت و ارسال گزارش
+        </button>
+        <div id="supabase-status" style="margin-top: 12px; font-size: 0.92rem; text-align: center;"></div>
+      `}
+    </div>
+  `;
+}
+
+async function submitReportToSupabase() {
+  if (appState.reportSubmitted) {
+    showToast("گزارش شما قبلاً ارسال شده است.", "var(--neon-amber)");
+    return;
+  }
+
+  const btn = document.getElementById("btn-submit-supabase");
+  const statusEl = document.getElementById("supabase-status");
+  btn.disabled = true;
+  btn.textContent = "در حال ارسال اطلاعات به پایگاه داده...";
+  statusEl.textContent = "";
+
+  const info = buildReportSummaryData();
+
+  // ساختار دقیق ستون‌های جدول Students در Supabase
+  const payload = {
+    Student_name: appState.studentName,
+    School_name: `پایه ${PROJECT_CONFIG.grade} - ${PROJECT_CONFIG.schoolName}`,
+    Subject: PROJECT_CONFIG.subject,
+    Score: Number(info.totalExamScore),
+    Total_score: Number(info.totalExamMax),
+    Details: info.detailsText
+  };
+
+  try {
+    const endpoint = `${PROJECT_CONFIG.supabaseUrl}/rest/v1/${PROJECT_CONFIG.supabaseTable}`;
+    const response = await fetch(endpoint, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": PROJECT_CONFIG.supabaseKey,
+        "Authorization": `Bearer ${PROJECT_CONFIG.supabaseKey}`,
+        "Prefer": "return=minimal"
+      },
+      body: JSON.stringify(payload)
+    });
+
+    if (!response.ok) {
+      const errText = await response.text();
+      throw new Error(`خطای سرور (${response.status}): ${errText}`);
+    }
+
+    appState.reportSubmitted = true;
+    appState.reportSubmittedAt = new Date().toLocaleString("fa-IR");
+    saveState();
+    SoundFX.play("success");
+    showToast("گزارش شما با موفقیت در Supabase ثبت شد!", "var(--neon-emerald)");
+    switchSection("finalReport");
+  } catch (err) {
+    btn.disabled = false;
+    btn.textContent = "ثبت و ارسال گزارش";
+    statusEl.style.color = "var(--neon-rose)";
+    statusEl.textContent = "خطا در اتصال به اینترنت یا پایگاه داده. لطفاً اتصال اینترنت خود را بررسی کرده و دوباره دکمه ثبت را بزنید. (" + err.message + ")";
+  }
+}
+
+/* ============================================================================
+   نقطه شروع برنامه
+   ============================================================================ */
+window.addEventListener("DOMContentLoaded", () => {
+  loadState();
+  initLockScreen();
+});
+</script>
+</body>
+</html>
