@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>سامانه آزمون آنلاین | قرآن نهم درس 3 و 4</title>
+<style>
+  :root {
+    --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f766e 100%);
+    --card-bg: rgba(255, 255, 255, 0.92);
+    --card-border: rgba(255, 255, 255, 0.4);
+    --text-main: #0f172a;
+    --text-muted: #475569;
+    --primary: #0d9488;
+    --primary-hover: #0f766e;
+    --secondary: #3b82f6;
+    --danger: #e11d48;
+    --warning: #d97706;
+    --success: #059669;
+    --input-bg: #f8fafc;
+    --input-border: #cbd5e1;
+    --header-bg: rgba(255, 255, 255, 0.88);
+    --shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.15);
+    --radius: 16px;
+  }
+
+  [data-theme="dark"] {
+    --bg-gradient: linear-gradient(135deg, #020617 0%, #0f172a 55%, #134e4a 100%);
+    --card-bg: rgba(30, 41, 59, 0.85);
+    --card-border: rgba(148, 163, 184, 0.18);
+    --text-main: #f1f5f9;
+    --text-muted: #94a3b8;
+    --primary: #14b8a6;
+    --primary-hover: #2dd4bf;
+    --input-bg: rgba(15, 23, 42, 0.7);
+    --input-border: #334155;
+    --header-bg: rgba(15, 23, 42, 0.88);
+    --shadow: 0 12px 32px -5px rgba(0, 0, 0, 0.45);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Vazirmatn', 'IRANSans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Tahoma, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg-gradient);
+    background-attachment: fixed;
+    color: var(--text-main);
+    min-height: 100vh;
+    line-height: 1.7;
+    transition: background 0.4s ease, color 0.3s ease;
+    padding-bottom: 70px;
+  }
+
+  .glass {
+    background: var(--card-bg);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--card-border);
+    box-shadow: var(--shadow);
+  }
+
+  .sticky-header {
+    position: sticky;
+    top: 0;
+    z-index: 900;
+    background: var(--header-bg);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--card-border);
+    padding: 8px 16px;
+  }
+
+  .header-inner {
+    max-width: 860px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .header-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+  }
+
+  .header-title {
+    font-weight: 800;
+    font-size: 0.95rem;
+    color: var(--primary);
+    user-select: none;
+    cursor: pointer;
+  }
+
+  .badge {
+    background: rgba(13, 148, 136, 0.14);
+    color: var(--primary);
+    padding: 2px 8px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.78rem;
+  }
+
+  .header-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .timer-pill {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(225, 29, 72, 0.12);
+    color: var(--danger);
+    padding: 4px 10px;
+    border-radius: 99px;
+    font-weight: 800;
+    font-size: 0.88rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .timer-pill.safe {
+    background: rgba(13, 148, 136, 0.12);
+    color: var(--primary);
+  }
+
+  .progress-wrap {
+    width: 100%;
+    max-width: 860px;
+    margin: 6px auto 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .progress-track {
+    flex: 1;
+    height: 5px;
+    background: rgba(148, 163, 184, 0.25);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--primary), var(--secondary));
+    border-radius: 99px;
+    transition: width 0.35s ease;
+  }
+
+  .progress-text {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    min-width: 38px;
+    text-align: left;
+  }
+
+  .icon-btn {
+    background: var(--input-bg);
+    border: 1px solid var(--input-border);
+    color: var(--text-main);
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.2s;
+  }
+
+  .icon-btn:hover { transform: scale(1.06); }
+
+  .container {
+    max-width: 820px;
+    margin: 24px auto;
+    padding: 0 16px;
+  }
+
+  .login-card {
+    border-radius: var(--radius);
+    padding: 32px 26px;
+    margin-top: 20px;
+    animation: fadeUp 0.5s ease;
+  }
+
+  .school-banner {
+    text-align: center;
+    border-bottom: 1px dashed var(--input-border);
+    padding-bottom: 18px;
+    margin-bottom: 22px;
+  }
+
+  .school-banner h1 {
+    font-size: 1.45rem;
+    font-weight: 800;
+    color: var(--primary);
+    margin-bottom: 4px;
+  }
+
+  .school-banner p {
+    font-size: 0.92rem;
+    color: var(--text-muted);
+  }
+
+  .meta-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .meta-box {
+    background: var(--input-bg);
+    border: 1px solid var(--input-border);
+    border-radius: 12px;
+    padding: 10px 14px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .meta-label { font-size: 0.76rem; color: var(--text-muted); }
+  .meta-value { font-size: 0.95rem; font-weight: 700; margin-top: 2px; }
+
+  .form-group { margin-bottom: 18px; }
+  .form-group label { display: block; font-weight: 700; font-size: 0.92rem; margin-bottom: 6px; }
+
+  .form-control {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1.5px solid var(--input-border);
+    background: var(--input-bg);
+    color: var(--text-main);
+    font-size: 0.98rem;
+    transition: border-color 0.25s, box-shadow 0.25s;
+  }
+
+  .form-control:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.2);
+  }
+
+  .btn {
+    position: relative;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 13px 24px;
+    border: none;
+    border-radius: 12px;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.2s, background 0.25s, opacity 0.25s;
+  }
+
+  .btn:active { transform: scale(0.98); }
+  .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+  .btn-primary { background: var(--primary); color: #fff; width: 100%; }
+  .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-secondary { background: var(--secondary); color: #fff; }
+  .btn-warning { background: var(--warning); color: #fff; }
+  .btn-outline { background: transparent; border: 1.5px solid var(--input-border); color: var(--text-main); }
+
+  .ripple {
+    position: absolute;
+    border-radius: 50%;
+    transform: scale(0);
+    animation: rippleAnim 0.6s linear;
+    background-color: rgba(255, 255, 255, 0.45);
+    pointer-events: none;
+  }
+
+  @keyframes rippleAnim {
+    to { transform: scale(4); opacity: 0; }
+  }
+
+  .lock-banner {
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 20px;
+    text-align: center;
+    font-weight: 700;
+    display: none;
+  }
+
+  .lock-banner.locked {
+    display: block;
+    background: rgba(225, 29, 72, 0.12);
+    border: 1px solid rgba(225, 29, 72, 0.35);
+    color: var(--danger);
+  }
+
+  .lock-banner.waiting {
+    display: block;
+    background: rgba(217, 119, 6, 0.12);
+    border: 1px solid rgba(217, 119, 6, 0.35);
+    color: var(--warning);
+  }
+
+  .countdown-big {
+    font-size: 1.4rem;
+    font-weight: 900;
+    margin-top: 6px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .question-card {
+    border-radius: var(--radius);
+    padding: 22px;
+    margin-bottom: 18px;
+    transition: transform 0.25s ease;
+    animation: fadeUp 0.4s ease;
+  }
+
+  .question-card:hover { transform: translateY(-2px); }
+
+  .q-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    gap: 8px;
+  }
+
+  .q-num {
+    background: var(--primary);
+    color: #fff;
+    padding: 3px 11px;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    font-weight: 700;
+  }
+
+  .q-score { font-size: 0.8rem; color: var(--text-muted); font-weight: 600; }
+  .q-text { font-size: 1.04rem; font-weight: 700; margin-bottom: 16px; line-height: 1.85; }
+
+  .arabic-text {
+    font-family: 'Traditional Arabic', 'Scheherazade New', 'Amiri', serif;
+    font-size: 1.38rem;
+    color: var(--primary);
+    font-weight: 700;
+    padding: 2px 6px;
+    display: inline-block;
+  }
+
+  .options-list { display: flex; flex-direction: column; gap: 10px; }
+
+  .option-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 15px;
+    border-radius: 12px;
+    background: var(--input-bg);
+    border: 1.5px solid var(--input-border);
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .option-item:hover { border-color: var(--primary); background: rgba(13, 148, 136, 0.06); }
+  .option-item.selected { border-color: var(--primary); background: rgba(13, 148, 136, 0.14); font-weight: 700; }
+  .option-item input[type="radio"] { accent-color: var(--primary); width: 18px; height: 18px; cursor: pointer; }
+
+  .match-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 10px;
+    background: var(--input-bg);
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--input-border);
+  }
+
+  .teacher-key-box {
+    margin-top: 12px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: rgba(59, 130, 246, 0.12);
+    border: 1px dashed var(--secondary);
+    font-size: 0.85rem;
+    color: var(--secondary);
+    display: none;
+  }
+
+  .result-card {
+    border-radius: var(--radius);
+    padding: 28px 22px;
+    text-align: center;
+    animation: fadeUp 0.5s ease;
+  }
+
+  .score-circle {
+    width: 130px;
+    height: 130px;
+    border-radius: 50%;
+    margin: 16px auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    color: #fff;
+    box-shadow: 0 10px 25px rgba(13, 148, 136, 0.35);
+  }
+
+  .score-circle .big { font-size: 1.9rem; font-weight: 900; line-height: 1.1; }
+  .score-circle .small { font-size: 0.82rem; opacity: 0.9; }
+
+  .sync-box {
+    margin: 14px auto 20px;
+    padding: 14px;
+    border-radius: 12px;
+    max-width: 540px;
+    font-size: 0.88rem;
+    font-weight: 700;
+  }
+
+  .sync-box.pending {
+    background: rgba(217, 119, 6, 0.14);
+    border: 1px solid rgba(217, 119, 6, 0.4);
+    color: var(--warning);
+  }
+
+  .sync-box.synced {
+    background: rgba(5, 150, 105, 0.14);
+    border: 1px solid rgba(5, 150, 105, 0.4);
+    color: var(--success);
+  }
+
+  .review-item {
+    text-align: right;
+    padding: 14px;
+    border-radius: 12px;
+    margin-top: 12px;
+    background: var(--input-bg);
+    border-right: 4px solid var(--primary);
+    font-size: 0.9rem;
+  }
+
+  .review-item.wrong { border-right-color: var(--danger); }
+  .review-item.partial { border-right-color: var(--warning); }
+
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.75);
+    backdrop-filter: blur(8px);
+    z-index: 2000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .modal-box {
+    width: 100%;
+    max-width: 540px;
+    max-height: 90vh;
+    overflow-y: auto;
+    border-radius: var(--radius);
+    padding: 24px;
+  }
+
+  .teacher-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 14px;
+  }
+
+  .teacher-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #1e3a8a;
+    color: #fff;
+    padding: 8px 16px;
+    font-size: 0.82rem;
+    display: none;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 1500;
+  }
+
+  .hidden { display: none !important; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 600px) {
+    .header-info .hide-mobile { display: none; }
+    .teacher-grid { grid-template-columns: 1fr; }
+    .match-row { grid-template-columns: 1fr; }
+    .question-card { padding: 18px 15px; }
+  }
+</style>
+</head>
+<body>
+
+  <header class="sticky-header">
+    <div class="header-inner">
+      <div class="header-info">
+        <span class="header-title" id="hdr-subject">قرآن نهم درس 3 و 4</span>
+        <span class="badge hide-mobile" id="hdr-school">مدرسه</span>
+        <span class="hide-mobile">دبیر: <strong id="hdr-teacher">برزگری</strong></span>
+      </div>
+      <div class="header-controls">
+        <div class="timer-pill safe" id="hdr-timer-box">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <span id="hdr-timer">باز</span>
+        </div>
+        <button class="icon-btn" id="theme-toggle" title="تغییر تم روشن/تاریک" aria-label="تغییر تم">
+          <svg id="theme-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="progress-wrap" id="hdr-progress-wrap" style="display:none;">
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+      <span class="progress-text" id="progress-text">0%</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="login-screen" class="glass login-card">
+      <div class="school-banner">
+        <h1 id="login-subject">قرآن نهم درس 3 و 4</h1>
+        <p id="login-topic">درس ۳ و ۴ قرآن پایه نهم</p>
+      </div>
+
+      <div class="meta-grid">
+        <div class="meta-box">
+          <span class="meta-label">نام آموزشگاه</span>
+          <span class="meta-value" id="login-school">حاج علی نژاد باسعیدو</span>
+        </div>
+        <div class="meta-box">
+          <span class="meta-label">دبیر مربوطه</span>
+          <span class="meta-value" id="login-teacher">برزگری</span>
+        </div>
+        <div class="meta-box">
+          <span class="meta-label">زمان برگزاری</span>
+          <span class="meta-value" id="login-schedule">۹ آذر | بدون محدودیت زمانی</span>
+        </div>
+        <div class="meta-box">
+          <span class="meta-label">مدت پاسخ‌گویی</span>
+          <span class="meta-value" id="login-duration">نامحدود</span>
+        </div>
+      </div>
+
+      <div id="lock-status-banner" class="lock-banner">
+        <div id="lock-status-msg"></div>
+        <div id="lock-countdown" class="countdown-big"></div>
+      </div>
+
+      <form id="login-form" novalidate>
+        <div class="form-group">
+          <label for="student-name">نام و نام خانوادگی دانش‌آموز <span style="color:var(--danger)">*</span></label>
+          <input type="text" id="student-name" class="form-control" placeholder="مثال: علی محمدی" required autocomplete="off">
+        </div>
+
+        <div class="form-group">
+          <label for="student-grade">پایه تحصیلی <span style="color:var(--danger)">*</span></label>
+          <select id="student-grade" class="form-control" required>
+            <option value="">-- انتخاب پایه تحصیلی --</option>
+            <option value="هفتم">هفتم</option>
+            <option value="هشتم">هشتم</option>
+            <option value="نهم" selected>نهم</option>
+          </select>
+        </div>
+
+        <button type="submit" id="start-btn" class="btn btn-primary">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          شروع آزمون
+        </button>
+      </form>
+    </section>
+
+    <section id="exam-screen" class="hidden">
+      <div id="questions-container"></div>
+
+      <div class="glass question-card" style="text-align:center;">
+        <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:14px;">
+          پاسخ‌های شما به‌صورت خودکار ذخیره می‌شوند. پس از اطمینان از پاسخ‌ها، دکمه ثبت نهایی را بزنید.
+        </p>
+        <button type="button" id="submit-exam-btn" class="btn btn-primary">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+          ثبت نهایی و پایان آزمون
+        </button>
+      </div>
+    </section>
+
+    <section id="result-screen" class="glass result-card hidden">
+      <h2 id="res-main-title" style="font-weight:800; color:var(--primary);">وضعیت ثبت آزمون</h2>
+      <p id="res-student-info" style="color:var(--text-muted); margin-top:4px;"></p>
+
+      <div class="score-circle">
+        <span class="big" id="res-score">0</span>
+        <span class="small" id="res-total">از 20 نمره</span>
+      </div>
+
+      <div style="font-weight:700; font-size:1.05rem; margin-bottom:8px;">
+        درصد کسب‌شده: <span id="res-percent" style="color:var(--primary);">0%</span>
+      </div>
+
+      <div id="sync-status-box" class="sync-box pending">
+        <div id="supabase-status">در حال بررسی وضعیت ارسال...</div>
+        <button type="button" id="retry-send-btn" class="btn btn-warning hidden" style="margin-top:10px; padding:9px 18px; font-size:0.9rem;" onclick="retrySendToSupabase()">
+          🔄 تلاش مجدد برای ارسال به سوپابیس
+        </button>
+      </div>
+
+      <div id="detailed-review" style="text-align:right; margin-top:20px;"></div>
+    </section>
+  </main>
+
+  <div id="teacher-active-bar" class="teacher-bar">
+    <span>🛠 حالت تست دبیر فعال است (بدون محدودیت زمانی)</span>
+    <div style="display:flex; gap:8px;">
+      <button class="btn btn-outline" style="padding:4px 10px; font-size:0.78rem; color:#fff; border-color:#fff;" onclick="toggleTeacherKeys()">نمایش/مخفی کلید</button>
+      <button class="btn btn-outline" style="padding:4px 10px; font-size:0.78rem; color:#fff; border-color:#fff;" onclick="openTeacherPanel()">پنل دبیر</button>
+    </div>
+  </div>
+
+  <div id="teacher-auth-modal" class="modal-overlay">
+    <div class="glass modal-box" style="max-width:360px; text-align:center;">
+      <h3 style="margin-bottom:12px;">ورود به بخش مدیریت</h3>
+      <input type="password" id="teacher-pass-input" class="form-control" placeholder="رمز عبور را وارد کنید" style="text-align:center; letter-spacing:4px;">
+      <div style="display:flex; gap:8px; margin-top:14px;">
+        <button class="btn btn-primary" onclick="verifyTeacherPass()">ورود</button>
+        <button class="btn btn-outline" onclick="closeModals()">انصراف</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="teacher-panel-modal" class="modal-overlay">
+    <div class="glass modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <h3 style="color:var(--primary);">پنل مدیریت و تست دبیر</h3>
+        <button class="icon-btn" onclick="closeModals()">✕</button>
+      </div>
+
+      <div class="meta-box" style="margin-bottom:12px; font-size:0.84rem;">
+        <strong>وضعیت ذخیره‌سازی (LocalStorage):</strong>
+        <span id="ls-status-text" style="margin-top:4px; color:var(--text-muted);">در حال بررسی...</span>
+      </div>
+
+      <div class="teacher-grid">
+        <button class="btn btn-secondary" onclick="activateTeacherTestMode()">🧪 ورود سریع (حالت تست دبیر)</button>
+        <button class="btn btn-outline" onclick="toggleTeacherKeys()">🔑 نمایش پاسخ‌های صحیح</button>
+        <button class="btn btn-outline" onclick="reopenExam()">🔓 باز کردن مجدد آزمون</button>
+        <button class="btn btn-danger" style="grid-column: 1 / -1;" onclick="fullResetExam()">🗑 ریست کامل آزمون و پاک کردن LocalStorage</button>
+      </div>
+
+      <div style="margin-top:18px; padding-top:14px; border-top:1px dashed var(--input-border);">
+        <h4 style="font-size:0.92rem; margin-bottom:8px;">تست موتور تصحیح هوشمند:</h4>
+        <select id="test-q-select" class="form-control" style="margin-bottom:8px; font-size:0.85rem;"></select>
+        <input type="text" id="test-ans-input" class="form-control" placeholder="پاسخ آزمایشی دانش‌آموز را بنویسید..." style="margin-bottom:8px; font-size:0.85rem;">
+        <button class="btn btn-primary" style="padding:8px;" onclick="runSmartGradeTest()">بررسی نمره هوشمند</button>
+        <div id="test-grade-result" style="margin-top:8px; font-size:0.85rem; font-weight:700;"></div>
+      </div>
+    </div>
+  </div>
+
+<script>
+const EXAM_CONFIG = {
+  subjectName: "قرآن نهم درس 3 و 4",
+  topicOrChapter: "درس ۳ و ۴ قرآن پایه نهم",
+  schoolName: "حاج علی نژاد باسعیدو",
+  teacherName: "برزگری",
+  defaultGrade: "نهم",
+
+  examDateShamsi: "۹ آذر",
+  examStartISO: null,
+  examEndISO: null,
+  durationMinutes: null,
+
+  gradingStrictness: "Standard",
+
+  supabase: {
+    enabled: true,
+    url: "https://tpwdrzwfzdbmwqlblntu.supabase.co",
+    key: "sb_publishable_ASPIzP1XV1iSweCV43Oy9Q_PCkz5htN",
+    tableName: "Students"
+  }
+};
+
+const QUESTIONS = [
+  { id: "q1", type: "mcq", score: 1, text: "معنای دقیق واژه قرآنی <span class='arabic-text'>«سَکینَه»</span> چیست؟", options: ["آرامش", "لشگریان", "برادران", "جاودان"], correctAnswer: "آرامش" },
+  { id: "q2", type: "mcq", score: 1, text: "معنای عبارت مشهور <span class='arabic-text'>«یَدُ اللهِ فَوقَ اَیدیِهِم»</span> کدام گزینه است؟", options: ["دست خدا بالای دست‌های آن‌ها است.", "آن‌ها اهل بهشت هستند.", "و تقوای خدا را پیشه کنید.", "دانای حکیم است."], correctAnswer: "دست خدا بالای دست‌های آن‌ها است." },
+  { id: "q3", type: "mcq", score: 1, text: "واژه قرآنی <span class='arabic-text'>«جُنود»</span> (جمع جُند) به چه معناست؟", options: ["زنان", "لشگریان", "بشارت‌دهندگان", "اندوهگینان"], correctAnswer: "لشگریان" },
+  { id: "q4", type: "true_false", score: 1, text: "واژه‌های <span class='arabic-text'>«نُزِّلَ»</span> و <span class='arabic-text'>«اُنزِلَ»</span> در قرآن به معنای «نازل شد» هستند.", options: ["صحیح", "غلط"], correctAnswer: "صحیح" },
+  { id: "q5", type: "true_false", score: 1, text: "ترجمه عبارت <span class='arabic-text'>«وَاَضَلَّ اَعمالَهُم»</span> به معنای «و بهشت را برای آن‌ها قرار داد» است.", options: ["صحیح", "غلط"], correctAnswer: "غلط" },
+  { id: "q6", type: "fill_blank", score: 1.5, text: "ترجمه عبارت قرآنی زیر را کامل کنید:<br><span class='arabic-text'>«اِنَّمَا المُؤمِنونَ اِخوَةٌ»</span> ← فقط مؤمنان باهم ............ .", correctAnswer: "برادرند", alternatives: ["برادر هستند", "برادر اند", "برادر می باشند"], keywords: [{ word: "برادر", weight: 1.0, synonyms: ["برادرند", "برادران"] }] },
+  { id: "q7", type: "fill_blank", score: 1.5, text: "ترجمه ترکیب قرآنی زیر را کامل کنید:<br><span class='arabic-text'>«خالِدینَ فیها»</span> ← ............ در آن هستند.", correctAnswer: "جاودان", alternatives: ["جاویدان", "همیشگی", "جاودانه"], keywords: [{ word: "جاودان", weight: 1.0, synonyms: ["جاویدان", "همیشگی"] }] },
+  { id: "q8", type: "short_answer", score: 1.5, text: "معنای دو واژه <span class='arabic-text'>«اَصلِحوا»</span> و <span class='arabic-text'>«عَسی»</span> را بنویسید. (پاسخ کوتاه)", correctAnswer: "اصلاح کنید، شاید", alternatives: ["اصلاح کنید و شاید", "آشتی دهید، شاید", "اصلاح نمایید، شاید"], keywords: [{ word: "اصلاح", weight: 0.5, synonyms: ["آشتی", "درست"] }, { word: "شاید", weight: 0.5, synonyms: ["امید است", "بشود"] }] },
+  { id: "q9", type: "short_answer", score: 1.5, text: "معنای واژه <span class='arabic-text'>«صَدّوا»</span> و ترکیب <span class='arabic-text'>«عَلَیمًا حَکیمًا»</span> چیست؟ (پاسخ کوتاه)", correctAnswer: "مانع شدند، دانای حکیم", alternatives: ["مانع شدند و دانای حکیم", "جلوگیری کردند، دانای حکیم", "مانع شدند دانای حکیم"], keywords: [{ word: "مانع", weight: 0.5, synonyms: ["جلوگیری", "بازداشتند"] }, { word: "دانا", weight: 0.25, synonyms: ["دانای", "عالم"] }, { word: "حکیم", weight: 0.25, synonyms: ["فرزانه"] }] },
+  { id: "q10", type: "sentence_completion", score: 2, text: "ترجمه جمله قرآنی <span class='arabic-text'>«لَعَلَّکُم تُرحَمونَ»</span> را کامل کنید:<br>شاید شما ........................ .", correctAnswer: "مورد رحمت قرار گیرید", alternatives: ["مورد رحمت قرار بگیرید", "رحمت شوید", "مورد رحمت قرار می گیرید"], keywords: [{ word: "رحمت", weight: 0.6, synonyms: ["مهربانی"] }, { word: "قرار", weight: 0.4, synonyms: ["گیرید", "بگیرید", "شوید"] }] },
+  { id: "q11", type: "sentence_completion", score: 2, text: "ترجمه عبارت <span class='arabic-text'>«اُولئِکَ اَصحابُ الجَنَّةِ»</span> را کامل کنید:<br>آن‌ها ........................ .", correctAnswer: "اهل بهشت هستند", alternatives: ["اهل بهشتند", "بهشتیان هستند", "صاحبان بهشت هستند"], keywords: [{ word: "اهل", weight: 0.5, synonyms: ["صاحبان", "بهشتیان"] }, { word: "بهشت", weight: 0.5, synonyms: ["جنت"] }] },
+  { id: "q12", type: "short_descriptive", score: 2, text: "عبارت قرآنی <span class='arabic-text'>«فَلَا خَوفٌ عَلَیهِم وَ لَا هُم یَحزَنونَ»</span> را به فارسی روان ترجمه کنید. (حداکثر یک خط)", correctAnswer: "پس ترسی بر آن‌ها نیست و آن‌ها اندوهگین نمی‌شوند.", alternatives: ["پس نه ترسی بر آن‌هاست و نه غمگین می‌شوند", "پس بیمی بر آن‌ها نیست و اندوهگین نمی‌گردند"], keywords: [{ word: "ترس", weight: 0.45, synonyms: ["ترسی", "بیم", "نگرانی"] }, { word: "آنها", weight: 0.2, synonyms: ["آن‌ها"] }, { word: "اندوهگین", weight: 0.35, synonyms: ["غمگین", "اندوه", "محزون"] }] },
+  { id: "q13", type: "short_descriptive", score: 2, text: "عبارت قرآنی <span class='arabic-text'>«لِیَزدادوا ایمانًا مَعَ ایمانِهِم»</span> را ترجمه کنید. (حداکثر یک خط)", correctAnswer: "تا بیفزایند ایمانی بر ایمانشان.", alternatives: ["تا بر ایمانشان ایمانی بیفزایند", "تا ایمانشان همراه با ایمانشان زیاد شود"], keywords: [{ word: "بیفزایند", weight: 0.5, synonyms: ["زیاد", "اضافه", "افزوده"] }, { word: "ایمان", weight: 0.5, synonyms: ["ایمانی", "ایمانشان"] }] },
+  { id: "q14", type: "matching", score: 1, text: "معنای صحیح هر عبارت قرآنی را از فهرست روبه‌رو انتخاب کنید:", pairs: [{ term: "بِما نُزِّلَ عَلَی مُحَمَّدٍ", correct: "به آنچه نازل شد بر محمد" }, { term: "اَلَّذینَ کَفَروا", correct: "کسانی که کافر شدند" }, { term: "قالوا رَبُّنَا اللهُ", correct: "گفتند پروردگار ما الله است" }, { term: "جَزاءً بِما کانوا یَعمَلونَ", correct: "پاداشی به خاطر آنچه انجام می‌دادند" }], distractors: ["به آنچه نازل شد بر محمد", "کسانی که کافر شدند", "گفتند پروردگار ما الله است", "پاداشی به خاطر آنچه انجام می‌دادند"] }
+];
+
+const STORAGE_KEY = "quran9_d3_d4_barzegari_14_15_v3";
+const TEACHER_PIN = "9162";
+
+let state = {
+  started: false,
+  submitted: false,
+  serverSynced: false,
+  teacherTestMode: false,
+  showKeys: false,
+  studentName: "",
+  studentGrade: EXAM_CONFIG.defaultGrade,
+  remainingSeconds: null,
+  answers: {},
+  result: null
+};
+
+function loadState() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) state = { ...state, ...JSON.parse(saved) };
+  } catch (e) {}
+}
+
+function saveState() {
+  if (state.teacherTestMode) return;
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {}
+}
+
+function normalizePersian(str) {
+  if (!str) return "";
+  return String(str)
+    .trim()
+    .replace(/ي/g, "ی").replace(/ى/g, "ی").replace(/ك/g, "ک").replace(/ة/g, "ه").replace(/ؤ/g, "و").replace(/إ|أ|آ/g, "ا")
+    .replace(/[\u064B-\u065F\u0670]/g, "")
+    .replace(/\u200C/g, " ")
+    .replace(/[.,،؛:!؟«»()\[\]\-ـ_\/\\؟]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function levenshtein(a, b) {
+  if (!a.length) return b.length;
+  if (!b.length) return a.length;
+  const matrix = Array.from({ length: b.length + 1 }, (_, i) => [i]);
+  for (let j = 0; j <= a.length; j++) matrix[0][j] = j;
+  for (let i = 1; i <= b.length; i++) {
+    for (let j = 1; j <= a.length; j++) {
+      const cost = b.charAt(i - 1) === a.charAt(j - 1) ? 0 : 1;
+      matrix[i][j] = Math.min(matrix[i - 1][j] + 1, matrix[i][j - 1] + 1, matrix[i - 1][j - 1] + cost);
+    }
+  }
+  return matrix[b.length][a.length];
+}
+
+function isWordSimilar(studentWord, targetWord, strictness) {
+  const s = normalizePersian(studentWord);
+  const t = normalizePersian(targetWord);
+  if (!s || !t) return false;
+  if (s === t) return true;
+  if (strictness === "Strict") return false;
+  if (t.length >= 4 && (s.includes(t) || t.includes(s))) return true;
+  const dist = levenshtein(s, t);
+  const maxDist = strictness === "Flexible" ? (t.length >= 5 ? 2 : 1) : (t.length >= 5 ? 1 : 0);
+  return dist <= maxDist;
+}
+
+function gradeQuestion(q, userAnswer) {
+  const maxScore = q.score;
+  const strictness = EXAM_CONFIG.gradingStrictness;
+  if (!userAnswer || (typeof userAnswer === "string" && !userAnswer.trim())) {
+    return { earned: 0, status: "wrong", feedback: "پاسخی ثبت نشده است." };
+  }
+  if (q.type === "mcq" || q.type === "true_false") {
+    const isCorrect = normalizePersian(userAnswer) === normalizePersian(q.correctAnswer);
+    return { earned: isCorrect ? maxScore : 0, status: isCorrect ? "correct" : "wrong", feedback: isCorrect ? "پاسخ صحیح است." : `پاسخ صحیح: ${q.correctAnswer}` };
+  }
+  if (q.type === "matching") {
+    if (typeof userAnswer !== "object") return { earned: 0, status: "wrong", feedback: "پاسخ ناقص است." };
+    let correctCount = 0;
+    q.pairs.forEach((p, idx) => { if (normalizePersian(userAnswer[idx]) === normalizePersian(p.correct)) correctCount++; });
+    const ratio = correctCount / q.pairs.length;
+    const earned = Number((maxScore * ratio).toFixed(2));
+    return { earned, status: ratio === 1 ? "correct" : (ratio > 0 ? "partial" : "wrong"), feedback: `${correctCount} مورد از ${q.pairs.length} مورد صحیح بود.` };
+  }
+  const normUser = normalizePersian(userAnswer);
+  const normMain = normalizePersian(q.correctAnswer);
+  const allValid = [normMain, ...(q.alternatives || []).map(normalizePersian)];
+  for (const valid of allValid) {
+    if (normUser === valid || (normUser.includes(valid) && valid.length >= 4)) {
+      return { earned: maxScore, status: "correct", feedback: "پاسخ صحیح است." };
+    }
+  }
+  const fullDist = levenshtein(normUser, normMain);
+  const allowedFullDist = strictness === "Flexible" ? 3 : (strictness === "Standard" ? 2 : 0);
+  if (fullDist <= allowedFullDist && normMain.length >= 5) {
+    return { earned: maxScore, status: "correct", feedback: "پاسخ صحیح است (با اغماض املایی جزئی)." };
+  }
+  if (q.keywords && q.keywords.length > 0) {
+    const userWords = normUser.split(" ");
+    let matchedWeight = 0;
+    q.keywords.forEach(kw => {
+      const candidates = [kw.word, ...(kw.synonyms || [])];
+      let found = false;
+      for (const cand of candidates) {
+        const normCand = normalizePersian(cand);
+        if (normUser.includes(normCand)) { found = true; break; }
+        for (const uw of userWords) { if (isWordSimilar(uw, normCand, strictness)) { found = true; break; } }
+        if (found) break;
+      }
+      if (found) matchedWeight += kw.weight;
+    });
+    if (strictness === "Flexible" && matchedWeight >= 0.85) matchedWeight = 1.0;
+    const earned = Number((maxScore * Math.min(1, matchedWeight)).toFixed(2));
+    if (earned >= maxScore) return { earned: maxScore, status: "correct", feedback: "مفهوم پاسخ کاملاً صحیح است." };
+    if (earned > 0) return { earned, status: "partial", feedback: `نمره جزئی کسب شد. پاسخ نمونه: ${q.correctAnswer}` };
+  }
+  return { earned: 0, status: "wrong", feedback: `پاسخ نمونه: ${q.correctAnswer}` };
+}
+
+function checkExamTimeStatus() {
+  return { status: "open" };
+}
+
+function updateLockUI() {
+  const banner = document.getElementById("lock-status-banner");
+  const msgEl = document.getElementById("lock-status-msg");
+  const cdEl = document.getElementById("lock-countdown");
+  const startBtn = document.getElementById("start-btn");
+
+  if (state.submitted && state.serverSynced && !state.teacherTestMode) {
+    banner.className = "lock-banner locked";
+    msgEl.textContent = "آزمون شما قبلاً با موفقیت در سرور ثبت شده است.";
+    cdEl.textContent = "";
+    startBtn.disabled = true;
+    return;
+  }
+
+  banner.className = "lock-banner";
+  banner.style.display = "none";
+  startBtn.disabled = false;
+}
+
+function initUI() {
+  document.getElementById("hdr-subject").textContent = EXAM_CONFIG.subjectName;
+  document.getElementById("hdr-school").textContent = EXAM_CONFIG.schoolName;
+  document.getElementById("hdr-teacher").textContent = EXAM_CONFIG.teacherName;
+  document.getElementById("login-subject").textContent = EXAM_CONFIG.subjectName;
+  document.getElementById("login-topic").textContent = EXAM_CONFIG.topicOrChapter;
+  document.getElementById("login-school").textContent = EXAM_CONFIG.schoolName;
+  document.getElementById("login-teacher").textContent = EXAM_CONFIG.teacherName;
+  document.getElementById("login-duration").textContent = "نامحدود";
+  document.getElementById("login-schedule").textContent = `${EXAM_CONFIG.examDateShamsi} | بدون محدودیت زمانی`;
+
+  const testSelect = document.getElementById("test-q-select");
+  QUESTIONS.forEach((q, idx) => {
+    if (q.type !== "mcq" && q.type !== "true_false" && q.type !== "matching") {
+      const opt = document.createElement("option");
+      opt.value = q.id;
+      opt.textContent = `سوال ${idx + 1}: ${q.correctAnswer}`;
+      testSelect.appendChild(opt);
+    }
+  });
+
+  if (state.submitted && state.result) {
+    showResultScreen();
+    if (!state.serverSynced && !state.teacherTestMode) sendToSupabase(state.result);
+  } else if (state.started) {
+    enterExamView();
+  } else {
+    updateLockUI();
+  }
+}
+
+function renderQuestions() {
+  const container = document.getElementById("questions-container");
+  container.innerHTML = "";
+  QUESTIONS.forEach((q, index) => {
+    const card = document.createElement("div");
+    card.className = "glass question-card";
+    let inputHTML = "";
+    const savedVal = state.answers[q.id];
+
+    if (q.type === "mcq" || q.type === "true_false") {
+      inputHTML = `<div class="options-list">`;
+      q.options.forEach(opt => {
+        const isChecked = savedVal === opt;
+        inputHTML += `<label class="option-item ${isChecked ? "selected" : ""}"><input type="radio" name="${q.id}" value="${opt}" ${isChecked ? "checked" : ""} onchange="handleAnswerChange('${q.id}', this.value, this)"><span>${opt}</span></label>`;
+      });
+      inputHTML += `</div>`;
+    } else if (q.type === "matching") {
+      const currentMap = (typeof savedVal === "object" && savedVal !== null) ? savedVal : {};
+      q.pairs.forEach((pair, pIdx) => {
+        inputHTML += `<div class="match-row"><div style="font-weight:700;"><span class="arabic-text">${pair.term}</span></div><select class="form-control" onchange="handleMatchChange('${q.id}', ${pIdx}, this.value)"><option value="">-- انتخاب معنا --</option>${q.distractors.map(d => `<option value="${d}" ${currentMap[pIdx] === d ? "selected" : ""}>${d}</option>`).join("")}</select></div>`;
+      });
+    } else {
+      inputHTML = `<input type="text" class="form-control" value="${savedVal || ""}" placeholder="پاسخ خود را اینجا بنویسید..." oninput="handleAnswerChange('${q.id}', this.value)">`;
+    }
+
+    const keyText = q.type === "matching" ? q.pairs.map(p => `${p.term}: ${p.correct}`).join(" | ") : q.correctAnswer;
+    card.innerHTML = `<div class="q-header"><span class="q-num">سوال ${index + 1}</span><span class="q-score">بارم: ${q.score} نمره</span></div><div class="q-text">${q.text}</div>${inputHTML}<div class="teacher-key-box" style="display:${state.showKeys ? "block" : "none"};"><strong>🔑 کلید پاسخ صحیح:</strong> ${keyText}</div>`;
+    container.appendChild(card);
+  });
+  updateProgress();
+}
+
+function handleAnswerChange(qId, value, radioEl = null) {
+  if (state.submitted) return;
+  state.answers[qId] = value;
+  if (radioEl) {
+    const parent = radioEl.closest(".options-list");
+    parent.querySelectorAll(".option-item").forEach(el => el.classList.remove("selected"));
+    radioEl.closest(".option-item").classList.add("selected");
+  }
+  saveState();
+  updateProgress();
+}
+
+function handleMatchChange(qId, pairIndex, value) {
+  if (state.submitted) return;
+  if (typeof state.answers[qId] !== "object" || state.answers[qId] === null) state.answers[qId] = {};
+  state.answers[qId][pairIndex] = value;
+  saveState();
+  updateProgress();
+}
+
+function updateProgress() {
+  let answeredCount = 0;
+  QUESTIONS.forEach(q => {
+    const ans = state.answers[q.id];
+    if (q.type === "matching") {
+      if (ans && Object.keys(ans).filter(k => ans[k]).length === q.pairs.length) answeredCount++;
+    } else if (ans && String(ans).trim() !== "") answeredCount++;
+  });
+  const percent = Math.round((answeredCount / QUESTIONS.length) * 100);
+  document.getElementById("progress-fill").style.width = `${percent}%`;
+  document.getElementById("progress-text").textContent = `${percent}%`;
+}
+
+document.getElementById("login-form").addEventListener("submit", function (e) {
+  e.preventDefault();
+  const nameInput = document.getElementById("student-name").value.trim();
+  const gradeInput = document.getElementById("student-grade").value;
+  if (!nameInput || !gradeInput) { alert("لطفاً نام و نام خانوادگی و پایه تحصیلی خود را وارد کنید."); return; }
+  state.studentName = nameInput;
+  state.studentGrade = gradeInput;
+  state.started = true;
+  saveState();
+  enterExamView();
+});
+
+function enterExamView() {
+  document.getElementById("login-screen").classList.add("hidden");
+  document.getElementById("result-screen").classList.add("hidden");
+  document.getElementById("exam-screen").classList.remove("hidden");
+  document.getElementById("hdr-progress-wrap").style.display = "flex";
+  renderQuestions();
+  updateTimerDisplay();
+}
+
+function updateTimerDisplay() {
+  const timerEl = document.getElementById("hdr-timer");
+  const pillEl = document.getElementById("hdr-timer-box");
+  timerEl.textContent = "باز";
+  pillEl.classList.add("safe");
+}
+
+document.getElementById("submit-exam-btn").addEventListener("click", () => {
+  if (confirm("آیا از ثبت نهایی آزمون اطمینان دارید؟ پس از ثبت امکان تغییر پاسخ‌ها وجود ندارد.")) submitExam(false);
+});
+
+async function submitExam(isAutoTimeout = false) {
+  if (state.submitted && !state.teacherTestMode) return;
+
+  let totalEarned = 0;
+  let totalMax = 0;
+  const detailsArray = [];
+  const detailsLines = [];
+
+  QUESTIONS.forEach((q, idx) => {
+    totalMax += q.score;
+    const userAns = state.answers[q.id];
+    const graded = gradeQuestion(q, userAns);
+    totalEarned += graded.earned;
+    const ansStr = typeof userAns === "object" ? JSON.stringify(userAns) : (userAns || "بدون پاسخ");
+
+    detailsArray.push({ question_number: idx + 1, question_id: q.id, user_answer: userAns || "", earned_score: graded.earned, max_score: q.score, status: graded.status, feedback: graded.feedback });
+    detailsLines.push(`س${idx + 1}: ${ansStr} (${graded.earned}/${q.score})`);
+  });
+
+  totalEarned = Number(totalEarned.toFixed(2));
+  const percentage = Math.round((totalEarned / totalMax) * 100);
+  const now = new Date();
+
+  const payload = {
+    Student_name: state.studentName || "برزگری (تست)",
+    School_name: EXAM_CONFIG.schoolName,
+    Grade: state.studentGrade,
+    Subject: EXAM_CONFIG.subjectName,
+    Score: parseFloat(totalEarned),
+    Total_score: parseFloat(totalMax),
+    Percentage: percentage,
+    Details: detailsLines.join(" | "),
+    DetailsJson: detailsArray,
+    Date: now.toLocaleDateString("fa-IR"),
+    Time: now.toLocaleTimeString("fa-IR", { hour: "2-digit", minute: "2-digit" })
+  };
+
+  state.submitted = true;
+  state.result = payload;
+  saveState();
+  showResultScreen(isAutoTimeout);
+
+  if (!state.teacherTestMode) {
+    await sendToSupabase(payload);
+  } else {
+    updateSyncUI(false, "حالت تست دبیر فعال است: برای ثبت واقعی در سوپابیس، از حالت تست خارج شده و به‌عنوان دانش‌آموز وارد شوید.");
+  }
+}
+
+function showResultScreen(isAutoTimeout = false) {
+  document.getElementById("login-screen").classList.add("hidden");
+  document.getElementById("exam-screen").classList.add("hidden");
+  document.getElementById("result-screen").classList.remove("hidden");
+  document.getElementById("hdr-progress-wrap").style.display = "none";
+
+  const res = state.result;
+  document.getElementById("res-student-info").textContent = `${res.Student_name} | پایه ${res.Grade} | پایان پاسخ‌گویی`;
+  document.getElementById("res-score").textContent = res.Score;
+  document.getElementById("res-total").textContent = `از ${res.Total_score} نمره`;
+  document.getElementById("res-percent").textContent = `${res.Percentage}%`;
+
+  const reviewEl = document.getElementById("detailed-review");
+  reviewEl.innerHTML = `<h3 style="margin-bottom:10px; font-size:1.05rem;">کارنامه تفکیکی و تصحیح هوشمند:</h3>`;
+  (res.DetailsJson || []).forEach(item => {
+    const displayAns = typeof item.user_answer === "object" ? Object.values(item.user_answer).join(" ، ") : (item.user_answer || "بدون پاسخ");
+    reviewEl.innerHTML += `<div class="review-item ${item.status === "wrong" ? "wrong" : (item.status === "partial" ? "partial" : "")}"><div style="display:flex; justify-content:space-between; font-weight:700;"><span>سوال ${item.question_number}</span><span>نمره: ${item.earned_score} از ${item.max_score}</span></div><div style="margin-top:4px; color:var(--text-muted);">پاسخ شما: <strong>${displayAns}</strong></div><div style="margin-top:4px; font-size:0.84rem;">${item.feedback}</div></div>`;
+  });
+}
+
+function updateSyncUI(isSuccess, messageText) {
+  const box = document.getElementById("sync-status-box");
+  const statusEl = document.getElementById("supabase-status");
+  const retryBtn = document.getElementById("retry-send-btn");
+  const mainTitle = document.getElementById("res-main-title");
+
+  statusEl.textContent = messageText;
+  if (isSuccess) {
+    box.className = "sync-box synced";
+    mainTitle.textContent = "آزمون با موفقیت در سرور ثبت شد";
+    mainTitle.style.color = "var(--success)";
+    retryBtn.classList.add("hidden");
+  } else {
+    box.className = "sync-box pending";
+    mainTitle.textContent = "هنوز در سرور ثبت نشده است (نیاز به ارسال)";
+    mainTitle.style.color = "var(--warning)";
+    if (!state.teacherTestMode) retryBtn.classList.remove("hidden");
+    else retryBtn.classList.add("hidden");
+  }
+}
+
+async function retrySendToSupabase() {
+  if (!state.result) return;
+  const retryBtn = document.getElementById("retry-send-btn");
+  retryBtn.disabled = true;
+  retryBtn.textContent = "در حال ارسال مجدد...";
+  await sendToSupabase(state.result);
+  retryBtn.disabled = false;
+  retryBtn.textContent = "🔄 تلاش مجدد برای ارسال به سوپابیس";
+}
+
+async function sendToSupabase(payload) {
+  updateSyncUI(false, "در حال ارسال کارنامه به جدول Students در Supabase...");
+  const dbPayload = {
+    Student_name: payload.Student_name,
+    School_name: payload.School_name,
+    Subject: payload.Subject,
+    Score: parseFloat(payload.Score),
+    Total_score: parseFloat(payload.Total_score),
+    Details: payload.Details
+  };
+
+  try {
+    const response = await fetch(`${EXAM_CONFIG.supabase.url}/rest/v1/${EXAM_CONFIG.supabase.tableName}`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": EXAM_CONFIG.supabase.key,
+        "Authorization": `Bearer ${EXAM_CONFIG.supabase.key}`,
+        "Prefer": "return=minimal"
+      },
+      body: JSON.stringify(dbPayload)
+    });
+
+    if (!response.ok) throw new Error(`خطای سرور: ${response.status}`);
+    state.serverSynced = true;
+    saveState();
+    updateSyncUI(true, "✅ کارنامه با موفقیت در جدول Students ثبت و تأیید شد.");
+  } catch (err) {
+    state.serverSynced = false;
+    saveState();
+    updateSyncUI(false, `❌ ارسال انجام نشد (${err.message || "خطای شبکه"}). تا زمان ارسال موفق، آزمون تأیید نشده است. اینترنت را بررسی کرده و دکمه تلاش مجدد را بزنید.`);
+  }
+}
+
+let secretBuffer = "";
+let titleClickCount = 0;
+let titleClickTimer = null;
+
+document.addEventListener("keydown", (e) => {
+  if (e.ctrlKey && e.shiftKey && (e.key === "L" || e.key === "l")) { openTeacherAuth(); return; }
+  const tag = document.activeElement.tagName.toLowerCase();
+  if (tag === "input" || tag === "textarea" || tag === "select") return;
+  secretBuffer += e.key;
+  if (secretBuffer.length > 10) secretBuffer = secretBuffer.slice(-10);
+  if (secretBuffer.endsWith(TEACHER_PIN)) { secretBuffer = ""; openTeacherPanel(); }
+});
+
+document.getElementById("hdr-subject").addEventListener("click", () => {
+  titleClickCount++;
+  clearTimeout(titleClickTimer);
+  titleClickTimer = setTimeout(() => { titleClickCount = 0; }, 1500);
+  if (titleClickCount >= 5) { titleClickCount = 0; openTeacherAuth(); }
+});
+
+function openTeacherAuth() {
+  document.getElementById("teacher-pass-input").value = "";
+  document.getElementById("teacher-auth-modal").style.display = "flex";
+  setTimeout(() => document.getElementById("teacher-pass-input").focus(), 100);
+}
+
+function verifyTeacherPass() {
+  if (document.getElementById("teacher-pass-input").value.trim() === TEACHER_PIN) { closeModals(); openTeacherPanel(); }
+  else alert("رمز عبور اشتباه است.");
+}
+
+function openTeacherPanel() {
+  const raw = localStorage.getItem(STORAGE_KEY);
+  document.getElementById("ls-status-text").textContent = raw ? `داده موجود است (${raw.length} بایت) - وضعیت ارسال سرور: ${state.serverSynced ? "ارسال‌شده" : "ارسال‌نشده"}` : "حافظه LocalStorage خالی است.";
+  document.getElementById("teacher-panel-modal").style.display = "flex";
+}
+
+function closeModals() {
+  document.getElementById("teacher-auth-modal").style.display = "none";
+  document.getElementById("teacher-panel-modal").style.display = "none";
+}
+
+function activateTeacherTestMode() {
+  state.teacherTestMode = true; state.showKeys = true; state.submitted = false; state.serverSynced = false; state.started = true; state.studentName = "برزگری (تست)";
+  document.getElementById("teacher-active-bar").style.display = "flex";
+  closeModals(); enterExamView();
+}
+
+function toggleTeacherKeys() {
+  state.showKeys = !state.showKeys;
+  document.querySelectorAll(".teacher-key-box").forEach(el => { el.style.display = state.showKeys ? "block" : "none"; });
+}
+
+function reopenExam() { state.submitted = false; state.serverSynced = false; state.started = true; saveState(); closeModals(); enterExamView(); }
+function fullResetExam() { if (!confirm("تمام پاسخ‌ها و وضعیت آزمون از حافظه پاک شود؟")) return; localStorage.removeItem(STORAGE_KEY); location.reload(); }
+
+function runSmartGradeTest() {
+  const qId = document.getElementById("test-q-select").value;
+  const ans = document.getElementById("test-ans-input").value;
+  const qObj = QUESTIONS.find(q => q.id === qId);
+  if (!qObj) return;
+  const res = gradeQuestion(qObj, ans);
+  const resEl = document.getElementById("test-grade-result");
+  resEl.textContent = `نمره: ${res.earned} از ${qObj.score} | وضعیت: ${res.feedback}`;
+  resEl.style.color = res.status === "correct" ? "var(--success)" : (res.status === "partial" ? "var(--warning)" : "var(--danger)");
+}
+
+document.getElementById("theme-toggle").addEventListener("click", () => {
+  const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+  document.documentElement.setAttribute("data-theme", isDark ? "light" : "dark");
+});
+
+document.addEventListener("click", function (e) {
+  const btn = e.target.closest(".btn");
+  if (!btn || btn.disabled) return;
+  const circle = document.createElement("span");
+  const diameter = Math.max(btn.clientWidth, btn.clientHeight);
+  const radius = diameter / 2;
+  const rect = btn.getBoundingClientRect();
+  circle.style.width = circle.style.height = `${diameter}px`;
+  circle.style.left = `${e.clientX - rect.left - radius}px`;
+  circle.style.top = `${e.clientY - rect.top - radius}px`;
+  circle.classList.add("ripple");
+  const existing = btn.querySelector(".ripple");
+  if (existing) existing.remove();
+  btn.appendChild(circle);
+});
+
+loadState();
+initUI();
+</script>
+</body>
+</html>
