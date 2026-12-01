@@ -1,0 +1,2406 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>سامانه یکپارچه آموزش و ارزشیابی الکترونیکی - جلسه دوم</title>
+    <style>
+        :root {
+            --bg-dark: #070b19;
+            --bg-card: rgba(17, 25, 48, 0.78);
+            --bg-glass: rgba(255, 255, 255, 0.05);
+            --border-glass: rgba(255, 255, 255, 0.12);
+            --neon-cyan: #00f2fe;
+            --neon-blue: #4facfe;
+            --neon-purple: #a855f7;
+            --neon-green: #10b981;
+            --neon-amber: #f59e0b;
+            --neon-red: #ef4444;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --font-main: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        input, textarea {
+            user-select: text !important;
+            font-family: var(--font-main);
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: var(--font-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+            line-height: 1.6;
+            position: relative;
+        }
+
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #070b19; }
+        ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 4px; border: 1px solid rgba(0, 242, 254, 0.3); }
+        ::-webkit-scrollbar-thumb:hover { background: var(--neon-blue); }
+
+        /* Containers & Screens */
+        .screen {
+            position: relative;
+            z-index: 10;
+            min-height: 100vh;
+            width: 100%;
+            display: none;
+            padding: 24px 16px 60px;
+            overflow-y: auto;
+        }
+
+        .screen.active {
+            display: block;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .max-w-md { max-width: 680px; margin: 0 auto; }
+        .max-w-lg { max-width: 1140px; margin: 0 auto; }
+
+        /* Glassmorphism Cards */
+        .glass-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border-glass);
+            border-radius: 18px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .glass-card:hover {
+            border-color: rgba(0, 242, 254, 0.3);
+        }
+
+        .header-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding: 16px 22px;
+            background: rgba(15, 23, 42, 0.88);
+            border: 1px solid var(--border-glass);
+            border-radius: 16px;
+            margin-bottom: 24px;
+            position: sticky;
+            top: 10px;
+            z-index: 50;
+            backdrop-filter: blur(14px);
+        }
+
+        /* Typography */
+        h1, h2, h3, h4 {
+            color: #ffffff;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .title-gradient {
+            background: linear-gradient(90deg, var(--neon-cyan), var(--neon-blue), var(--neon-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .ltr {
+            direction: ltr;
+            text-align: left;
+            font-family: 'Consolas', 'Courier New', monospace, sans-serif;
+        }
+
+        .formula-box {
+            background: rgba(0, 242, 254, 0.07);
+            border-right: 4px solid var(--neon-cyan);
+            border-radius: 10px;
+            padding: 14px 18px;
+            margin: 14px 0;
+            font-weight: 600;
+            color: #e2e8f0;
+        }
+
+        .formula-ltr {
+            background: rgba(168, 85, 247, 0.09);
+            border-left: 4px solid var(--neon-purple);
+            border-radius: 10px;
+            padding: 14px 18px;
+            margin: 14px 0;
+            direction: ltr;
+            text-align: left;
+            font-weight: 700;
+            font-size: 1.05rem;
+            color: #f8fafc;
+        }
+
+        /* Countdown Timer */
+        .timer-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin: 22px 0;
+            direction: ltr;
+        }
+
+        .timer-box {
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid rgba(0, 242, 254, 0.35);
+            border-radius: 14px;
+            padding: 16px 8px;
+            text-align: center;
+            box-shadow: 0 0 20px rgba(0, 242, 254, 0.12);
+        }
+
+        .timer-num {
+            font-size: 1.9rem;
+            font-weight: 800;
+            color: var(--neon-cyan);
+            display: block;
+            line-height: 1.2;
+        }
+
+        .timer-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+            display: block;
+        }
+
+        /* Buttons & Inputs */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 22px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 0.96rem;
+            cursor: pointer;
+            border: none;
+            transition: all 0.25s ease;
+            text-decoration: none;
+            color: #fff;
+            background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
+            box-shadow: 0 4px 15px rgba(79, 172, 254, 0.35);
+        }
+
+        .btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 242, 254, 0.5);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #059669, #10b981);
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.35);
+        }
+
+        .btn-amber {
+            background: linear-gradient(135deg, #d97706, #f59e0b);
+            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.35);
+        }
+
+        .btn-outline {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: none;
+        }
+
+        .btn-outline:hover {
+            background: rgba(0, 242, 254, 0.12);
+            border-color: var(--neon-cyan);
+        }
+
+        .btn-block {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.05rem;
+        }
+
+        .input-group {
+            margin-bottom: 16px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 0.92rem;
+            color: #cbd5e1;
+            font-weight: 600;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 13px 16px;
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 12px;
+            color: #fff;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .form-control:focus {
+            border-color: var(--neon-cyan);
+            box-shadow: 0 0 12px rgba(0, 242, 254, 0.25);
+        }
+
+        .form-control[readonly] {
+            background: rgba(15, 23, 42, 0.45);
+            color: #94a3b8;
+            border-color: rgba(255, 255, 255, 0.08);
+        }
+
+        /* Dashboard Grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 18px;
+            margin-top: 16px;
+        }
+
+        .module-card {
+            background: rgba(17, 25, 48, 0.85);
+            border: 1px solid var(--border-glass);
+            border-radius: 16px;
+            padding: 22px;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.28s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 150px;
+        }
+
+        .module-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--neon-cyan);
+            box-shadow: 0 12px 28px rgba(0, 242, 254, 0.18);
+        }
+
+        .module-card.completed {
+            border-color: rgba(16, 185, 129, 0.5);
+        }
+
+        .module-badge {
+            display: inline-block;
+            font-size: 0.78rem;
+            padding: 4px 10px;
+            border-radius: 20px;
+            background: rgba(0, 242, 254, 0.12);
+            color: var(--neon-cyan);
+            border: 1px solid rgba(0, 242, 254, 0.3);
+            font-weight: 700;
+        }
+
+        .module-card.completed .module-badge {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--neon-green);
+            border-color: rgba(16, 185, 129, 0.4);
+        }
+
+        /* Badges & Stats */
+        .stat-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .stat-pill {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 0.86rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .xp-pill {
+            color: var(--neon-cyan);
+            border-color: rgba(0, 242, 254, 0.4);
+            background: rgba(0, 242, 254, 0.08);
+        }
+
+        /* Tables */
+        .table-wrap {
+            overflow-x: auto;
+            margin: 14px 0;
+            border-radius: 12px;
+            border: 1px solid var(--border-glass);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: right;
+        }
+
+        th, td {
+            padding: 12px 14px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        th {
+            background: rgba(0, 242, 254, 0.1);
+            color: var(--neon-cyan);
+            font-weight: 700;
+        }
+
+        /* Flashcards */
+        .flashcard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+            gap: 14px;
+            margin: 16px 0;
+        }
+
+        .flashcard {
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid rgba(79, 172, 254, 0.35);
+            border-radius: 14px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            min-height: 130px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            transition: all 0.25s;
+        }
+
+        .flashcard:hover {
+            border-color: var(--neon-cyan);
+            transform: scale(1.02);
+        }
+
+        .flashcard .en {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: var(--neon-cyan);
+            direction: ltr;
+        }
+
+        .flashcard .fa {
+            font-size: 1rem;
+            color: #f8fafc;
+            margin-top: 8px;
+            display: none;
+        }
+
+        .flashcard.flipped .fa {
+            display: block;
+        }
+
+        /* Quiz & Exam */
+        .question-box {
+            background: rgba(15, 23, 42, 0.75);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 14px;
+            padding: 18px;
+            margin-bottom: 16px;
+        }
+
+        .options-list {
+            display: grid;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .option-btn {
+            text-align: right;
+            padding: 12px 16px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: #e2e8f0;
+            cursor: pointer;
+            font-size: 0.96rem;
+            transition: all 0.2s;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background: rgba(0, 242, 254, 0.1);
+            border-color: var(--neon-cyan);
+        }
+
+        .option-btn.selected {
+            background: rgba(79, 172, 254, 0.25);
+            border-color: var(--neon-cyan);
+            color: #fff;
+            font-weight: 700;
+        }
+
+        .option-btn.correct {
+            background: rgba(16, 185, 129, 0.25);
+            border-color: var(--neon-green);
+        }
+
+        .option-btn.wrong {
+            background: rgba(239, 68, 68, 0.25);
+            border-color: var(--neon-red);
+        }
+
+        /* Virtual Lab */
+        .word-bank {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 14px;
+            background: rgba(15, 23, 42, 0.8);
+            border-radius: 12px;
+            border: 1px dashed rgba(0, 242, 254, 0.4);
+            min-height: 62px;
+            margin: 12px 0;
+            direction: ltr;
+        }
+
+        .word-chip {
+            padding: 8px 15px;
+            background: linear-gradient(135deg, #1e293b, #334155);
+            border: 1px solid var(--neon-cyan);
+            color: #fff;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 700;
+            direction: ltr;
+            transition: transform 0.15s;
+        }
+
+        .word-chip:hover {
+            transform: scale(1.05);
+            background: rgba(0, 242, 254, 0.2);
+        }
+
+        /* Modal & Notification */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 24px;
+            background: rgba(15, 23, 42, 0.95);
+            border: 1px solid var(--neon-cyan);
+            color: #fff;
+            padding: 14px 20px;
+            border-radius: 12px;
+            z-index: 9999;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+            display: none;
+            font-weight: 600;
+        }
+
+        .progress-bar-outer {
+            width: 100%;
+            height: 10px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 999px;
+            overflow: hidden;
+            margin: 8px 0;
+        }
+
+        .progress-bar-inner {
+            height: 100%;
+            background: linear-gradient(90deg, var(--neon-cyan), var(--neon-purple));
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        .list-clean {
+            padding-right: 20px;
+            margin: 10px 0;
+        }
+
+        .list-clean li {
+            margin-bottom: 8px;
+        }
+
+        @media (max-width: 640px) {
+            .timer-num { font-size: 1.4rem; }
+            .glass-card { padding: 18px; }
+            .header-bar { padding: 12px 16px; }
+        }
+    </style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+<div id="toast" class="toast"></div>
+
+<!-- ==================== 1. LOCK SCREEN ==================== -->
+<section id="screen-lock" class="screen active">
+    <div class="max-w-md">
+        <div class="glass-card" style="text-align: center; border-top: 3px solid var(--neon-cyan);">
+            <h2 class="title-gradient" style="font-size: 1.5rem;">سامانه آموزش و ارزشیابی الکترونیکی</h2>
+            <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 16px;">
+                دسترسی به محتوای آموزشی، آزمایشگاه تعاملی و آزمون‌ها در زمان مقرر فعال می‌گردد.
+            </p>
+
+            <div style="background: rgba(255,255,255,0.03); border-radius: 12px; padding: 14px; margin-bottom: 18px; text-align: right; border: 1px solid rgba(255,255,255,0.08);">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; font-size: 0.92rem;">
+                    <div><span style="color: var(--text-muted);">مدرسه:</span> <strong id="lock-school"></strong></div>
+                    <div><span style="color: var(--text-muted);">پایه:</span> <strong id="lock-grade"></strong></div>
+                    <div><span style="color: var(--text-muted);">عنوان:</span> <strong id="lock-subject"></strong></div>
+                    <div><span style="color: var(--text-muted);">دبیر:</span> <strong id="lock-teacher" style="cursor: pointer;"></strong></div>
+                </div>
+            </div>
+
+            <div style="margin: 14px 0;">
+                <div style="font-size: 0.9rem; color: var(--neon-amber); font-weight: 600;" id="lock-target-text"></div>
+                <div class="timer-grid" id="countdown-box">
+                    <div class="timer-box"><span class="timer-num" id="cd-days">00</span><span class="timer-label">روز</span></div>
+                    <div class="timer-box"><span class="timer-num" id="cd-hours">00</span><span class="timer-label">ساعت</span></div>
+                    <div class="timer-box"><span class="timer-num" id="cd-mins">00</span><span class="timer-label">دقیقه</span></div>
+                    <div class="timer-box"><span class="timer-num" id="cd-secs">00</span><span class="timer-label">ثانیه</span></div>
+                </div>
+            </div>
+
+            <div id="lock-status-msg" style="padding: 12px; border-radius: 10px; background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.35); color: #fca5a5; font-size: 0.92rem; margin-bottom: 18px;">
+                سامانه در حال حاضر قفل است. پس از پایان شمارش معکوس، دکمه ورود به صورت خودکار فعال خواهد شد.
+            </div>
+
+            <button id="btn-enter-login" class="btn btn-success btn-block" style="display: none;" onclick="App.goToLogin()">
+                ورود به سامانه آموزشی
+            </button>
+        </div>
+
+        <!-- Attendance Box on Lock Screen -->
+        <div class="glass-card" style="border-right: 4px solid var(--neon-green);">
+            <h3>ثبت حضور و غیاب جلسه</h3>
+            <p style="font-size: 0.93rem; color: #cbd5e1; margin-bottom: 14px;">
+                جهت ثبت حضور زبان هشتم وارد دیجی فرم زیر شوید:
+            </p>
+            <a id="lock-digiform-link" href="https://a.digiform.ir/w6ef2db343" target="_blank" rel="noopener noreferrer" class="btn btn-success btn-block ltr">
+                https://a.digiform.ir/w6ef2db343
+            </a>
+        </div>
+
+        <!-- Formal System Guide on Lock Screen -->
+        <div class="glass-card">
+            <h3 style="color: var(--neon-cyan);">راهنمای کار با سامانه، کسب امتیاز و ارسال گزارش نهایی</h3>
+            <ul class="list-clean" style="font-size: 0.92rem; color: #cbd5e1;">
+                <li><strong>مرحله اول (ثبت حضور):</strong> ابتدا از طریق لینک دیجی‌فرم درج‌شده در همین صفحه، حضور خود را در جلسه ثبت نمایید.</li>
+                <li><strong>مرحله دوم (ورود به سامانه):</strong> پس از فرا رسیدن زمان مقرر و باز شدن قفل، نام و نام خانوادگی کامل خود را وارد کرده و وارد داشبورد شوید.</li>
+                <li><strong>مرحله سوم (مطالعه و کسب امتیاز XP):</strong> هر بخش آموزشی، خلاصه، آزمایشگاه و آزمون دارای امتیاز مشخصی (XP) است. هر فعالیت تنها یک بار امتیاز دارد و رفرش کردن صفحه امتیاز اضافی ایجاد نمی‌کند:
+                    <div class="formula-box" style="font-size: 0.88rem; margin-top: 8px;">
+                        ورود به سامانه = ۵ XP | مشاهده آموزش = ۲۰ XP | مشاهده خلاصه = ۱۰ XP | نکات تشریحی و تستی = ۲۰ XP | آزمایشگاه تعاملی = ۳۰ XP | آزمون تستی = ۵۰ XP | آزمون نیمه‌تشریحی = ۳۰ XP | آزمون تشریحی هوشمند = ۵۰ XP | مشاهده تکالیف = ۱۰ XP
+                    </div>
+                </li>
+                <li><strong>مرحله چهارم (ثبت و ارسال نهایی):</strong> پس از تکمیل تمامی بخش‌ها و آزمون‌ها، در داشبورد وارد بخش <strong>«ثبت گزارش»</strong> شوید و دکمه <strong>«ثبت و ارسال گزارش»</strong> را فشار دهید تا عملکرد و نمره شما مستقیماً در پایگاه داده ثبت گردد. توجه داشته باشید که ارسال گزارش نهایی تنها یک بار امکان‌پذیر است.</li>
+            </ul>
+        </div>
+    </div>
+</section>
+
+<!-- ==================== 2. LOGIN SCREEN ==================== -->
+<section id="screen-login" class="screen">
+    <div class="max-w-md">
+        <div class="glass-card" style="border-top: 3px solid var(--neon-blue);">
+            <h2 class="title-gradient">احراز هویت و ورود به جلسه</h2>
+            <p style="color: var(--text-muted); font-size: 0.92rem; margin-bottom: 20px;">
+                اطلاعات زیر را بررسی نموده و نام و نام خانوادگی خود را به صورت کامل وارد نمایید.
+            </p>
+
+            <div class="input-group">
+                <label for="student-name-input">نام و نام خانوادگی (اجباری):</label>
+                <input type="text" id="student-name-input" class="form-control" placeholder="نام و نام خانوادگی کامل خود را بنویسید..." autocomplete="name" inputmode="text">
+            </div>
+
+            <div class="input-group">
+                <label>پایه تحصیلی:</label>
+                <input type="text" id="login-grade" class="form-control" readonly>
+            </div>
+
+            <div class="input-group">
+                <label>نام مدرسه:</label>
+                <input type="text" id="login-school" class="form-control" readonly>
+            </div>
+
+            <div class="input-group">
+                <label>عنوان درس و جلسه:</label>
+                <input type="text" id="login-subject" class="form-control" readonly>
+            </div>
+
+            <button class="btn btn-block" onclick="App.submitLogin()">ثبت اطلاعات و ورود به داشبورد</button>
+        </div>
+    </div>
+</section>
+
+<!-- ==================== 3. MAIN DASHBOARD ==================== -->
+<section id="screen-dashboard" class="screen">
+    <div class="max-w-lg">
+        <!-- Top Header -->
+        <div class="header-bar">
+            <div>
+                <div style="font-weight: 800; font-size: 1.08rem; color: #fff;" id="dash-student-name"></div>
+                <div style="font-size: 0.82rem; color: var(--text-muted);" id="dash-meta-info"></div>
+            </div>
+            <div class="stat-pills">
+                <div class="stat-pill xp-pill">امتیاز: <span id="dash-xp">0</span> XP</div>
+                <div class="stat-pill">سطح: <span id="dash-level">1</span></div>
+                <div class="stat-pill">پیشرفت: <span id="dash-progress">0</span>%</div>
+                <div class="stat-pill">مدت حضور: <span id="dash-timer">00:00</span></div>
+                <button class="btn btn-outline" style="padding: 6px 12px; font-size: 0.82rem;" onclick="SoundFX.toggle()" id="btn-sound-toggle">صدا: فعال</button>
+            </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="glass-card" style="padding: 16px 22px;">
+            <div style="display: flex; justify-content: space-between; font-size: 0.9rem; margin-bottom: 6px;">
+                <span>درصد تکمیل فعالیت‌های جلسه دوم</span>
+                <span id="dash-progress-label" style="color: var(--neon-cyan); font-weight: 700;">0%</span>
+            </div>
+            <div class="progress-bar-outer">
+                <div class="progress-bar-inner" id="dash-progress-bar"></div>
+            </div>
+        </div>
+
+        <!-- Modules Grid (Only titles shown on Dashboard) -->
+        <h3 style="margin: 10px 0 14px;">بخش‌های فعال جلسه</h3>
+        <div class="dashboard-grid" id="dashboard-modules-container"></div>
+    </div>
+</section>
+
+<!-- ==================== 4. MODULE CONTENT VIEWER ==================== -->
+<section id="screen-module" class="screen">
+    <div class="max-w-lg">
+        <div class="header-bar">
+            <h3 id="module-view-title" style="margin: 0; color: var(--neon-cyan);"></h3>
+            <div style="display: flex; gap: 10px; align-items: center;">
+                <span class="stat-pill xp-pill"><span id="module-view-xp">0</span> XP</span>
+                <button class="btn btn-outline" style="padding: 8px 16px;" onclick="App.backToDashboard()">بازگشت به داشبورد</button>
+            </div>
+        </div>
+        <div id="module-view-body"></div>
+    </div>
+</section>
+
+<script>
+/**
+ * ============================================================================
+ * ۱. تنظیمات متغیرهای پروژه (قابل ویرایش توسط دبیر)
+ * ============================================================================
+ */
+const PROJECT_CONFIG = {
+    schoolName: "مدرسه حکمت گوری",
+    grade: "هشتم",
+    subject: "زبان انگلیسی هشتم - درس سوم (جلسه دوم)",
+    teacherName: "برزگری",
+    
+    // تاریخ شروع: ۱۰ آذر ساعت ۱۰:۰۰ صبح (معادل 1 دسامبر 2026 ساعت 10:00 به وقت ایران)
+    startDate: "1405/09/10",
+    startTime: "10:00",
+    targetStartISO: "2026-12-01T10:00:00+03:30",
+    
+    endDate: "1405/09/17",
+    endTime: "23:59",
+    
+    secretResetCode: "9162",
+    
+    supabaseUrl: "https://tpwdrzwfzdbmwqlblntu.supabase.co",
+    supabaseKey: "sb_publishable_ASPIzP1XV1iSweCV43Oy9Q_PCkz5htN",
+    
+    attendanceLink: "https://a.digiform.ir/w6ef2db343",
+    sessionLink: "https://a.digiform.ir/w6ef2db343",
+    
+    sessionFiles: [
+        { title: "جزوه تکمیلی درس سوم (جلسه دوم): جملات مرکب با but و سؤالات Wh-", desc: "آموزش نحوه ترکیب توانایی و عدم توانایی، سؤالات What/Who با can و نکات تلفظی" },
+        { title: "بانک واژگان مهارت‌ها و توانایی‌ها (Abilities - Part 2)", desc: "شامل واژگان تکمیلی نیمه دوم درس سوم (سرودن شعر، تلاوت قرآن، تعمیر دوچرخه، شطرنج و...)" }
+    ],
+    
+    homeworkList: [
+        "نوشتن ۵ جمله ترکیبی درباره خود یا اعضای خانواده با استفاده از الگوی: Subject + can + ... , but + Subject + can't + ...",
+        "طراحی ۴ سؤال با کلمات پرسشی What و Who همراه با فعل کمکی can و نوشتن پاسخ کامل برای هر کدام.",
+        "تمرین املای صحیح عبارات جدید جلسه دوم (tell a story, write a poem, recite the Holy Quran, act in a play, fix a bike, do puzzles).",
+        "مرور کامل مطالب جلسه اول و جلسه دوم جهت آمادگی برای آزمون جامع درس سوم."
+    ],
+    
+    announcements: [
+        "این برنامه مربوط به جلسه دوم (پایانی) از درس سوم زبان انگلیسی هشتم (مبحث Abilities) است.",
+        "پس از اتمام این جلسه و تکمیل تکالیف، آزمون جامع درس سوم برگزار خواهد شد.",
+        "حتماً پس از پایان مطالعه و انجام آزمون‌ها، در بخش «ثبت گزارش» دکمه «ثبت و ارسال گزارش» را بزنید تا امتیاز و عملکرد جلسه دوم شما در سرور ثبت شود."
+    ],
+
+    // بخش‌های فعال داشبورد
+    enabledModules: [
+        { id: "attendance", title: "حضور و غیاب", xp: 10 },
+        { id: "teaching", title: "آموزش جلسه", xp: 20 },
+        { id: "summary", title: "خلاصه هوشمند", xp: 10 },
+        { id: "exam_tips", title: "نکات تشریحی، تستی و تله‌های طراح", xp: 20 },
+        { id: "lab", title: "آزمایشگاه تعاملی جمله‌سازی", xp: 30 },
+        { id: "quiz_mc", title: "آزمون تستی (سه سطحی)", xp: 50 },
+        { id: "quiz_semi", title: "آزمون نیمه‌تشریحی", xp: 30 },
+        { id: "quiz_desc", title: "آزمون تشریحی هوشمند", xp: 50 },
+        { id: "homework", title: "تکالیف", xp: 10 },
+        { id: "files", title: "فایل‌ها و لینک جلسه", xp: 5 },
+        { id: "announcements", title: "اطلاعیه‌ها", xp: 5 },
+        { id: "progress", title: "گزارش پیشرفت و دستاوردها", xp: 0 },
+        { id: "final_report", title: "ثبت گزارش", xp: 0 }
+    ]
+};
+
+/**
+ * ============================================================================
+ * ۲. سیستم صوتی Web Audio API (بدون نیاز به فایل خارجی)
+ * ============================================================================
+ */
+const SoundFX = {
+    enabled: true,
+    ctx: null,
+    init() {
+        if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+        }
+    },
+    play(type) {
+        if (!this.enabled) return;
+        try {
+            this.init();
+            if (!this.ctx) return;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            const now = this.ctx.currentTime;
+
+            if (type === 'click') {
+                osc.frequency.setValueAtTime(520, now);
+                gain.gain.setValueAtTime(0.06, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+                osc.start(now);
+                osc.stop(now + 0.08);
+            } else if (type === 'success') {
+                osc.frequency.setValueAtTime(587.33, now);
+                osc.frequency.setValueAtTime(880, now + 0.1);
+                gain.gain.setValueAtTime(0.1, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+                osc.start(now);
+                osc.stop(now + 0.3);
+            } else if (type === 'error') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(220, now);
+                gain.gain.setValueAtTime(0.08, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+                osc.start(now);
+                osc.stop(now + 0.25);
+            }
+        } catch (e) {}
+    },
+    toggle() {
+        this.enabled = !this.enabled;
+        const btn = document.getElementById('btn-sound-toggle');
+        if (btn) btn.textContent = `صدا: ${this.enabled ? 'فعال' : 'غیرفعال'}`;
+    }
+};
+
+/**
+ * ============================================================================
+ * ۳. مدیریت وضعیت، ذخیره‌سازی و سیستم ضدتقلب (State Management - Session 2)
+ * ============================================================================
+ */
+const STORAGE_KEY = "HEKMAT_G8_L3_S2_STATE_V1";
+
+const State = {
+    data: {
+        unlockedByTeacher: false,
+        studentName: "",
+        firstEnterTime: null,
+        lastActiveTime: null,
+        loginCount: 0,
+        studySeconds: 0,
+        xp: 0,
+        awardedActivities: {}, // ضدتقلب: هر فعالیت فقط یک بار
+        viewedModules: [],
+        labCompleted: false,
+        mcExam: { completed: false, score: 0, total: 9, details: [] },
+        semiExam: { completed: false, score: 0, total: 6, details: [] },
+        descExam: { completed: false, score: 0, total: 10, details: [] },
+        badges: [],
+        reportSent: false,
+        reportSentTime: null
+    },
+
+    load() {
+        try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (raw) {
+                const parsed = JSON.parse(raw);
+                this.data = Object.assign({}, this.data, parsed);
+            }
+        } catch (e) {}
+    },
+
+    save() {
+        try {
+            this.data.lastActiveTime = new Date().toLocaleString('fa-IR');
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(this.data));
+        } catch (e) {}
+    },
+
+    awardXP(activityKey, amount, label) {
+        if (this.data.awardedActivities[activityKey]) return false;
+        this.data.awardedActivities[activityKey] = {
+            xp: amount,
+            time: new Date().toLocaleTimeString('fa-IR')
+        };
+        this.data.xp += amount;
+        this.checkBadges();
+        this.save();
+        App.updateDashboardHeader();
+        SoundFX.play('success');
+        App.showToast(`+${amount} XP بابت «${label}» دریافت شد.`);
+        return true;
+    },
+
+    checkBadges() {
+        const b = this.data.badges;
+        if (this.data.xp >= 30 && !b.includes("شروع پرقدرت جلسه دوم")) b.push("شروع پرقدرت جلسه دوم");
+        if (this.data.labCompleted && !b.includes("استاد جملات مرکب")) b.push("استاد جملات مرکب");
+        if (this.data.mcExam.completed && !b.includes("تکمیل آزمون تستی جلسه دوم")) b.push("تکمیل آزمون تستی جلسه دوم");
+        if (this.data.descExam.completed && !b.includes("تکمیل آزمون تشریحی جلسه دوم")) b.push("تکمیل آزمون تشریحی جلسه دوم");
+        if (this.data.xp >= 150 && !b.includes("آماده آزمون جامع درس سوم")) b.push("آماده آزمون جامع درس سوم");
+    },
+
+    getMaxPossibleXP() {
+        // ۵ امتیاز ورود + مجموع امتیاز بخش‌ها (۲۴۰) = ۲۴۵
+        return 245;
+    },
+
+    getProgressPercent() {
+        const trackable = ["login", "attendance", "teaching", "summary", "exam_tips", "lab", "quiz_mc", "quiz_semi", "quiz_desc", "homework"];
+        let done = 0;
+        trackable.forEach(k => {
+            if (this.data.awardedActivities[k]) done++;
+        });
+        return Math.min(100, Math.round((done / trackable.length) * 100));
+    }
+};
+
+/**
+ * ============================================================================
+ * ۴. محتوای آموزشی و بانک سؤالات جلسه دوم درس سوم زبان هشتم (Abilities - Part 2)
+ * ============================================================================
+ */
+const CONTENT_DATA = {
+    vocabulary: [
+        { en: "tell a story", fa: "داستان تعریف کردن / قصه گفتن" },
+        { en: "write a poem", fa: "شعر سرودن / شعر نوشتن" },
+        { en: "recite the Holy Quran", fa: "تلاوت کردن قرآن کریم" },
+        { en: "act in a play", fa: "در تئاتر (نمایش) بازی کردن" },
+        { en: "make a kite", fa: "بادبادک درست کردن" },
+        { en: "fix a bike (bicycle)", fa: "تعمیر کردن دوچرخه" },
+        { en: "do puzzles", fa: "پازل (معما) حل کردن" },
+        { en: "use a computer", fa: "استفاده کردن از رایانه" },
+        { en: "play chess", fa: "شطرنج بازی کردن" },
+        { en: "roller-skate", fa: "اسکیت بازی کردن" },
+        { en: "but", fa: "اما / ولی (حرف ربط تضاد)" },
+        { en: "and", fa: "و (حرف ربط هم‌راستا)" },
+        { en: "really", fa: "واقعاً" },
+        { en: "well", fa: "به‌خوبی (قید)" }
+    ],
+
+    labSentences: [
+        {
+            fa: "من می‌توانم دوچرخه‌سواری کنم، اما نمی‌توانم رانندگی کنم.",
+            words: ["ride", "I", "a", "can", "bike,", "but", "I", "can't", "drive."],
+            target: "I can ride a bike, but I can't drive."
+        },
+        {
+            fa: "تو چه کاری می‌توانی انجام دهی؟",
+            words: ["do?", "What", "you", "can"],
+            target: "What can you do?"
+        },
+        {
+            fa: "چه کسی می‌تواند قرآن کریم را تلاوت کند؟",
+            words: ["the", "recite", "Who", "can", "Holy", "Quran?"],
+            target: "Who can recite the Holy Quran?"
+        },
+        {
+            fa: "پدربزرگم می‌تواند داستان‌های زیبایی تعریف کند.",
+            words: ["nice", "My", "tell", "can", "grandfather", "stories."],
+            target: "My grandfather can tell nice stories."
+        }
+    ],
+
+    mcQuestions: [
+        // سطح آسان
+        {
+            level: "آسان",
+            q: "1. My grandmother can ________ nice stories for us.",
+            options: ["tell", "ride", "fix", "recite"],
+            ans: 0,
+            exp: "هم‌نشین استاندارد کلمه story (داستان)، فعل tell است: tell a story (داستان تعریف کردن)."
+        },
+        {
+            level: "آسان",
+            q: "2. Hamed can ________ the Holy Quran very beautifully.",
+            options: ["make", "recite", "act", "draw"],
+            ans: 1,
+            exp: "برای تلاوت کردن قرآن کریم از فعل recite استفاده می‌شود: recite the Holy Quran."
+        },
+        {
+            level: "آسان",
+            q: "3. Which verb goes with 'puzzles'? (کدام فعل با کلمه puzzles به کار می‌رود؟)",
+            options: ["do", "play", "ride", "speak"],
+            ans: 0,
+            exp: "برای حل کردن پازل یا معما از عبارت do puzzles استفاده می‌شود."
+        },
+        // سطح متوسط
+        {
+            level: "متوسط",
+            q: "4. Sina can play football, ________ he can't play basketball.",
+            options: ["and", "but", "or", "because"],
+            ans: 1,
+            exp: "وقتی جمله اول مثبت (can) و جمله دوم منفی (can't) است و تضاد وجود دارد، از حرف ربط but (اما) استفاده می‌شود."
+        },
+        {
+            level: "متوسط",
+            q: "5. A: ________ can you do?  B: I can make a kite and write a poem.",
+            options: ["Who", "Where", "What", "When"],
+            ans: 2,
+            exp: "در پاسخ از کارهایی که شخص می‌تواند انجام دهد صحبت شده است؛ بنابراین سؤال با What (چه کاری) پرسیده شده است."
+        },
+        {
+            level: "متوسط",
+            q: "6. My bike is broken. My father can ________ it for me.",
+            options: ["recite", "tell", "fix", "write"],
+            ans: 2,
+            exp: "با توجه به کلمه broken (خراب)، فعل مناسب fix (تعمیر کردن) است."
+        },
+        // سطح سخت
+        {
+            level: "سخت",
+            q: "7. Maryam can cook food ________ she can make a cake, too.",
+            options: ["but", "and", "or", "who"],
+            ans: 1,
+            exp: "هر دو جمله مثبت هستند و در انتهای جمله دوم کلمه too (هم/نیز) آمده است؛ بنابراین حرف ربط هم‌راستا (and) صحیح است."
+        },
+        {
+            level: "سخت",
+            q: "8. A: Who can act in a play?  B: ________________.",
+            options: [
+                "Yes, I can.",
+                "In the school.",
+                "Ali and Reza can.",
+                "No, they can't."
+            ],
+            ans: 2,
+            exp: "سؤال با Who (چه کسی) شروع شده و به پاسخ کوتاه Yes/No نیاز ندارد، بلکه باید نام شخص یا اشخاص بیان شود."
+        },
+        {
+            level: "سخت",
+            q: "9. In which sentence does the word 'can/can't' have a STRONG stress in pronunciation? (در کدام جمله تلفظ فعل کمکی دارای تکیه قوی‌تر و کشیده‌تر است؟)",
+            options: [
+                "I can swim in the river.",
+                "She can use a computer.",
+                "We can play chess.",
+                "He can't roller-skate."
+            ],
+            ans: 3,
+            exp: "در جملات مثبت، can با صدای کوتاه و ضعیف /kən/ تلفظ می‌شود؛ اما در جملات منفی، can't با تکیه قوی و صدای کشیده تلفظ می‌گردد."
+        }
+    ],
+
+    semiQuestions: [
+        {
+            id: "s1",
+            title: "۱. حرف ربط مناسب (and یا but) را در جای خالی بنویسید:",
+            prompt: "I can play chess, __________ I can't roller-skate.",
+            expected: ["but"],
+            hint: "جمله اول مثبت (can) و جمله دوم منفی (can't) است."
+        },
+        {
+            id: "s2",
+            title: "۲. فعل مناسب برای عبارت «سرودن شعر» را بنویسید (tell / write / fix):",
+            prompt: "Ferdowsi could __________ great poems.",
+            expected: ["write"],
+            hint: "عبارت استاندارد write a poem است."
+        },
+        {
+            id: "s3",
+            title: "۳. کلمه پرسشی مناسب (What یا Who) را در جای خالی بنویسید:",
+            prompt: "A: __________ can fix the computer?  B: Mr. Amini.",
+            expected: ["who"],
+            hint: "در پاسخ نام یک شخص (Mr. Amini) آمده است."
+        },
+        {
+            id: "s4",
+            title: "۴. عبارت «بازی کردن در تئاتر/نمایش» را کامل کنید:",
+            prompt: "act in a __________",
+            expected: ["play", "theater", "theatre"],
+            hint: "کلمه چهار حرفی که علاوه بر بازی کردن، به معنی نمایش/تئاتر نیز هست."
+        },
+        {
+            id: "s5",
+            title: "۵. فعل هم‌نشین مناسب برای عبارت «بادبادک درست کردن» را بنویسید:",
+            prompt: "My brother can __________ a kite.",
+            expected: ["make"],
+            hint: "برای ساختن و درست کردن کیک یا بادبادک از این فعل استفاده می‌شود."
+        },
+        {
+            id: "s6",
+            title: "۶. کلمه پرسشی مناسب را بنویسید:",
+            prompt: "A: __________ can you do?  B: I can recite the Holy Quran.",
+            expected: ["what"],
+            hint: "برای پرسیدن «تو چه کاری می‌توانی انجام دهی؟» به کار می‌رود."
+        }
+    ],
+
+    descQuestions: [
+        {
+            id: "d1",
+            score: 2,
+            q: "۱. دو جمله زیر را با استفاده از حرف ربط «but» به یک جمله مرکب تبدیل کنید:\n«Ali can play football. He can't swim.»",
+            acceptedSentences: [
+                "ali can play football but he can't swim",
+                "ali can play football but he cannot swim",
+                "ali can play football but can't swim"
+            ],
+            requiredKeywords: ["ali", "can", "play", "football", "but", "swim"],
+            mustContainOneOf: ["can't", "cannot", "can not", "cant"],
+            modelAnswer: "Ali can play football, but he can't swim.",
+            explanation: "جمله مثبت اول را می‌نویسیم، سپس ویرگول و کلمه but را قرار داده و جمله منفی دوم را بعد از آن می‌آوریم."
+        },
+        {
+            id: "d2",
+            score: 2,
+            q: "۲. برای پاسخ زیر یک سؤال مناسب با کلمه پرسشی «What» بنویسید:\n«B: I can write a poem.»",
+            acceptedSentences: [
+                "what can you do",
+                "what can you write"
+            ],
+            requiredKeywords: ["what", "can", "you"],
+            startsWith: "what",
+            mustContainOneOf: ["do", "write"],
+            modelAnswer: "What can you do? (یا What can you write?)",
+            explanation: "فرمول سؤال Wh-: کلمه پرسشی What + فعل کمکی can + فاعل you + فعل ساده do."
+        },
+        {
+            id: "d3",
+            score: 2,
+            q: "۳. برای پاسخ زیر یک سؤال مناسب با کلمه پرسشی «Who» بنویسید:\n«B: Mina can tell a story.»",
+            acceptedSentences: [
+                "who can tell a story",
+                "who can tell stories"
+            ],
+            requiredKeywords: ["who", "can", "tell"],
+            startsWith: "who",
+            mustContainOneOf: ["story", "stories"],
+            modelAnswer: "Who can tell a story?",
+            explanation: "برای پرسیدن درباره فاعل انسانی، کافی است نام شخص (Mina) را برداشته و به جای آن در ابتدای جمله Who قرار دهیم."
+        },
+        {
+            id: "d4",
+            score: 2,
+            q: "۴. جمله زیر را به انگلیسی ترجمه کنید:\n«من می‌توانم قرآن تلاوت کنم.»",
+            acceptedSentences: [
+                "i can recite the holy quran",
+                "i can recite the quran",
+                "i can recite quran",
+                "i can recite holy quran"
+            ],
+            requiredKeywords: ["i", "can", "recite", "quran"],
+            modelAnswer: "I can recite the Holy Quran.",
+            explanation: "فاعل (I) + فعل کمکی (can) + فعل ساده تلاوت کردن (recite) + مفعول (the Holy Quran)."
+        },
+        {
+            id: "d5",
+            score: 2,
+            q: "۵. خطای معنایی/ربطی جمله زیر را پیدا کرده و شکل صحیح جمله را کامل بنویسید:\n«Sara can use a computer, and she can't fix it.»",
+            acceptedSentences: [
+                "sara can use a computer but she can't fix it",
+                "sara can use a computer but she cannot fix it"
+            ],
+            requiredKeywords: ["sara", "can", "use", "computer", "but", "fix"],
+            forbiddenTokens: [" and "],
+            mustContainOneOf: ["can't", "cannot", "cant"],
+            modelAnswer: "Sara can use a computer, but she can't fix it.",
+            explanation: "چون بخش اول مثبت (can) و بخش دوم منفی (can't) است، به جای and باید از حرف ربط تضاد یعنی but استفاده شود."
+        }
+    ]
+};
+
+/**
+ * ============================================================================
+ * ۵. موتور تصحیح هوشمند تشریحی (Smart Conceptual Grading Engine)
+ * ============================================================================
+ */
+const SmartGrader = {
+    normalize(str) {
+        if (!str) return "";
+        return str
+            .toLowerCase()
+            .replace(/[\u200B-\u200D\uFEFF\u200C]/g, " ")
+            .replace(/[’‘`]/g, "'")
+            .replace(/[.,!?;:"]/g, " ")
+            .replace(/\s+/g, " ")
+            .trim();
+    },
+
+    levenshtein(a, b) {
+        const matrix = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+        for (let j = 1; j <= b.length; j++) matrix[0][j] = j;
+        for (let i = 1; i <= a.length; i++) {
+            for (let j = 1; j <= b.length; j++) {
+                const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+                matrix[i][j] = Math.min(
+                    matrix[i - 1][j] + 1,
+                    matrix[i][j - 1] + 1,
+                    matrix[i - 1][j - 1] + cost
+                );
+            }
+        }
+        return matrix[a.length][b.length];
+    },
+
+    hasWordFuzzy(textWords, targetWord) {
+        for (const w of textWords) {
+            if (w === targetWord) return true;
+            if (targetWord.length >= 4 && this.levenshtein(w, targetWord) <= 1) return true;
+        }
+        return false;
+    },
+
+    evaluateDescriptive(qObj, rawAnswer) {
+        const clean = this.normalize(rawAnswer);
+        if (!clean) {
+            return {
+                earned: 0,
+                max: qObj.score,
+                status: "بدون پاسخ",
+                feedback: `پاسخی وارد نشده است. پاسخ استاندارد: ${qObj.modelAnswer}`
+            };
+        }
+
+        // ۱. بررسی معادل‌های مستقیم
+        for (const acc of qObj.acceptedSentences) {
+            if (clean === acc || this.levenshtein(clean, acc) <= 2) {
+                return {
+                    earned: qObj.score,
+                    max: qObj.score,
+                    status: "کاملاً صحیح",
+                    feedback: `آفرین! ساختار و مفهوم جمله کاملاً استاندارد است. (${qObj.modelAnswer})`
+                };
+            }
+        }
+
+        // ۲. بررسی توکن‌های ممنوعه
+        if (qObj.forbiddenTokens) {
+            const padded = ` ${clean} `;
+            for (const bad of qObj.forbiddenTokens) {
+                if (padded.includes(bad)) {
+                    return {
+                        earned: 0.5,
+                        max: qObj.score,
+                        status: "نیاز به اصلاح ساختار",
+                        feedback: `شما جمله را نوشته‌اید اما خطای «${bad.trim()}» همچنان در جمله وجود دارد. ${qObj.explanation} | پاسخ صحیح: ${qObj.modelAnswer}`
+                    };
+                }
+            }
+        }
+
+        // ۳. بررسی شروع جمله در سؤالات پرسشی
+        if (qObj.startsWith && !clean.startsWith(qObj.startsWith)) {
+            return {
+                earned: 1,
+                max: qObj.score,
+                status: "نمره جزئی (ترتیب کلمات)",
+                feedback: `این جمله پرسشی باید با کلمه پرسشی «${qObj.startsWith}» شروع شود. پاسخ استاندارد: ${qObj.modelAnswer}`
+            };
+        }
+
+        // ۴. بررسی وجود عبارات الزامی معادل
+        if (qObj.mustContainOneOf) {
+            const matchedOne = qObj.mustContainOneOf.some(item => clean.includes(item));
+            if (!matchedOne) {
+                return {
+                    earned: 0.5,
+                    max: qObj.score,
+                    status: "نمره جزئی",
+                    feedback: `بخش کلیدی جمله رعایت نشده است. ${qObj.explanation} | نمونه صحیح: ${qObj.modelAnswer}`
+                };
+            }
+        }
+
+        // ۵. بررسی کلمات کلیدی با تحمل خطای املایی جزئی
+        const words = clean.split(" ");
+        let matchedCount = 0;
+        for (const kw of qObj.requiredKeywords) {
+            if (this.hasWordFuzzy(words, kw)) matchedCount++;
+        }
+
+        const ratio = matchedCount / qObj.requiredKeywords.length;
+        if (ratio === 1) {
+            return {
+                earned: qObj.score,
+                max: qObj.score,
+                status: "صحیح (پذیرش مفهومی)",
+                feedback: `پاسخ شما از نظر مفهومی و ساختاری صحیح است. فرم استاندارد: ${qObj.modelAnswer}`
+            };
+        } else if (ratio >= 0.5) {
+            const partial = Math.round(qObj.score * ratio * 2) / 2;
+            return {
+                earned: partial,
+                max: qObj.score,
+                status: "پاسخ ناقص (نمره مرحله‌ای)",
+                feedback: `بخشی از ساختار را درست نوشته‌اید و نمره مرحله‌ای دریافت کردید. پاسخ کامل: ${qObj.modelAnswer}`
+            };
+        }
+
+        return {
+            earned: 0,
+            max: qObj.score,
+            status: "نادرست",
+            feedback: `${qObj.explanation} | پاسخ استاندارد: ${qObj.modelAnswer}`
+        };
+    }
+};
+
+/**
+ * ============================================================================
+ * ۶. کنترل‌کننده اصلی برنامه و رندر صفحات (App Controller)
+ * ============================================================================
+ */
+const App = {
+    secretBuffer: "",
+    teacherTapCount: 0,
+    studyInterval: null,
+    labState: { currentIndex: 0, selectedWords: [] },
+
+    init() {
+        State.load();
+        this.populateLockScreen();
+        this.setupSecretUnlockListeners();
+        this.startLockTimer();
+        this.startStudyTimer();
+        initCanvasParticles();
+    },
+
+    populateLockScreen() {
+        document.getElementById("lock-school").textContent = PROJECT_CONFIG.schoolName;
+        document.getElementById("lock-grade").textContent = PROJECT_CONFIG.grade;
+        document.getElementById("lock-subject").textContent = "زبان انگلیسی هشتم";
+        document.getElementById("lock-teacher").textContent = PROJECT_CONFIG.teacherName;
+        document.getElementById("lock-target-text").textContent =
+            `زمان فعال‌سازی: ${PROJECT_CONFIG.startDate} ساعت ${PROJECT_CONFIG.startTime} صبح`;
+        document.getElementById("lock-digiform-link").href = PROJECT_CONFIG.attendanceLink;
+        document.getElementById("lock-digiform-link").textContent = PROJECT_CONFIG.attendanceLink;
+
+        document.getElementById("login-grade").value = PROJECT_CONFIG.grade;
+        document.getElementById("login-school").value = PROJECT_CONFIG.schoolName;
+        document.getElementById("login-subject").value = PROJECT_CONFIG.subject;
+        if (State.data.studentName) {
+            document.getElementById("student-name-input").value = State.data.studentName;
+        }
+    },
+
+    // سیستم رمز مخفی دبیر (تایپ مستقیم 9162 در صفحه یا ۵ بار کلیک روی نام برزگری)
+    setupSecretUnlockListeners() {
+        window.addEventListener("keydown", (e) => {
+            if (!e.key || e.key.length !== 1) return;
+            this.secretBuffer = (this.secretBuffer + e.key).slice(-4);
+            if (this.secretBuffer === PROJECT_CONFIG.secretResetCode) {
+                this.triggerTeacherAdmin();
+            }
+        });
+
+        const teacherEl = document.getElementById("lock-teacher");
+        if (teacherEl) {
+            teacherEl.addEventListener("click", () => {
+                this.teacherTapCount++;
+                if (this.teacherTapCount >= 5) {
+                    this.teacherTapCount = 0;
+                    const code = prompt("کد مدیریتی را وارد نمایید:");
+                    if (code === PROJECT_CONFIG.secretResetCode) {
+                        this.triggerTeacherAdmin();
+                    }
+                }
+            });
+        }
+    },
+
+    triggerTeacherAdmin() {
+        State.data.unlockedByTeacher = true;
+        State.data.mcExam.completed = false;
+        State.data.semiExam.completed = false;
+        State.data.descExam.completed = false;
+        State.data.reportSent = false;
+        State.save();
+        this.unlockLockScreenUI();
+        SoundFX.play('success');
+        this.showToast("قفل زمانی و محدودیت آزمون‌ها توسط دبیر بازنشانی و فعال شد.");
+    },
+
+    isTimeReached() {
+        if (State.data.unlockedByTeacher) return true;
+        const now = new Date().getTime();
+        const target = new Date(PROJECT_CONFIG.targetStartISO).getTime();
+        return now >= target;
+    },
+
+    startLockTimer() {
+        const updateTimer = () => {
+            const now = new Date().getTime();
+            const target = new Date(PROJECT_CONFIG.targetStartISO).getTime();
+            const diff = target - now;
+
+            if (diff <= 0 || State.data.unlockedByTeacher) {
+                this.unlockLockScreenUI();
+                return;
+            }
+
+            const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
+            const m = Math.floor((diff / 1000 / 60) % 60);
+            const s = Math.floor((diff / 1000) % 60);
+
+            document.getElementById("cd-days").textContent = String(d).padStart(2, "0");
+            document.getElementById("cd-hours").textContent = String(h).padStart(2, "0");
+            document.getElementById("cd-mins").textContent = String(m).padStart(2, "0");
+            document.getElementById("cd-secs").textContent = String(s).padStart(2, "0");
+        };
+
+        updateTimer();
+        setInterval(updateTimer, 1000);
+    },
+
+    unlockLockScreenUI() {
+        document.getElementById("cd-days").textContent = "00";
+        document.getElementById("cd-hours").textContent = "00";
+        document.getElementById("cd-mins").textContent = "00";
+        document.getElementById("cd-secs").textContent = "00";
+
+        const msg = document.getElementById("lock-status-msg");
+        msg.style.background = "rgba(16, 185, 129, 0.15)";
+        msg.style.borderColor = "rgba(16, 185, 129, 0.45)";
+        msg.style.color = "#6ee7b7";
+        msg.textContent = "زمان جلسه فرا رسیده و سامانه فعال است. اکنون می‌توانید وارد شوید.";
+
+        document.getElementById("btn-enter-login").style.display = "inline-flex";
+    },
+
+    switchScreen(screenId) {
+        document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+        document.getElementById(screenId).classList.add("active");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    },
+
+    goToLogin() {
+        if (!this.isTimeReached()) {
+            SoundFX.play('error');
+            this.showToast("هنوز زمان شروع جلسه فرا نرسیده است.");
+            return;
+        }
+        SoundFX.play('click');
+        this.switchScreen("screen-login");
+    },
+
+    submitLogin() {
+        const nameInput = document.getElementById("student-name-input").value.trim();
+        if (!nameInput || nameInput.length < 3) {
+            SoundFX.play('error');
+            this.showToast("وارد کردن نام و نام خانوادگی کامل الزامی است.");
+            return;
+        }
+
+        State.data.studentName = nameInput;
+        if (!State.data.firstEnterTime) {
+            State.data.firstEnterTime = new Date().toLocaleString('fa-IR');
+        }
+        State.data.loginCount += 1;
+        State.awardXP("login", 5, "ورود به سامانه");
+        State.save();
+
+        this.renderDashboard();
+        this.switchScreen("screen-dashboard");
+    },
+
+    startStudyTimer() {
+        setInterval(() => {
+            const activeScreen = document.querySelector(".screen.active");
+            if (activeScreen && (activeScreen.id === "screen-dashboard" || activeScreen.id === "screen-module")) {
+                State.data.studySeconds += 1;
+                if (State.data.studySeconds % 10 === 0) State.save();
+                const mins = String(Math.floor(State.data.studySeconds / 60)).padStart(2, "0");
+                const secs = String(State.data.studySeconds % 60).padStart(2, "0");
+                const timerEl = document.getElementById("dash-timer");
+                if (timerEl) timerEl.textContent = `${mins}:${secs}`;
+            }
+        }, 1000);
+    },
+
+    updateDashboardHeader() {
+        document.getElementById("dash-student-name").textContent = State.data.studentName;
+        document.getElementById("dash-meta-info").textContent =
+            `${PROJECT_CONFIG.schoolName} | پایه ${PROJECT_CONFIG.grade} | دبیر: ${PROJECT_CONFIG.teacherName}`;
+        document.getElementById("dash-xp").textContent = State.data.xp;
+        document.getElementById("dash-level").textContent = Math.floor(State.data.xp / 50) + 1;
+
+        const prog = State.getProgressPercent();
+        document.getElementById("dash-progress").textContent = prog;
+        document.getElementById("dash-progress-label").textContent = `${prog}%`;
+        document.getElementById("dash-progress-bar").style.width = `${prog}%`;
+    },
+
+    renderDashboard() {
+        this.updateDashboardHeader();
+        const container = document.getElementById("dashboard-modules-container");
+        container.innerHTML = "";
+
+        PROJECT_CONFIG.enabledModules.forEach((mod, idx) => {
+            const isDone = Boolean(State.data.awardedActivities[mod.id]) ||
+                           (mod.id === "final_report" && State.data.reportSent);
+            const card = document.createElement("div");
+            card.className = `module-card ${isDone ? "completed" : ""}`;
+            card.onclick = () => this.openModule(mod.id);
+
+            const badgeText = mod.xp > 0
+                ? (isDone ? `دریافت شد (${mod.xp} XP)` : `${mod.xp} XP`)
+                : (isDone ? "تکمیل شده" : "مشاهده");
+
+            card.innerHTML = `
+                <div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                        <span style="font-size: 0.82rem; color: var(--text-muted);">بخش ${idx + 1}</span>
+                        <span class="module-badge">${badgeText}</span>
+                    </div>
+                    <h4 style="font-size: 1.1rem; margin-bottom: 0;">${mod.title}</h4>
+                </div>
+                <div style="margin-top: 16px; display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; color: var(--neon-cyan);">
+                    <span>ورود به بخش</span>
+                    <span>←</span>
+                </div>
+            `;
+            container.appendChild(card);
+        });
+    },
+
+    backToDashboard() {
+        SoundFX.play('click');
+        this.renderDashboard();
+        this.switchScreen("screen-dashboard");
+    },
+
+    openModule(modId) {
+        SoundFX.play('click');
+        const modMeta = PROJECT_CONFIG.enabledModules.find(m => m.id === modId);
+        if (!modMeta) return;
+
+        if (!State.data.viewedModules.includes(modMeta.title)) {
+            State.data.viewedModules.push(modMeta.title);
+            State.save();
+        }
+
+        document.getElementById("module-view-title").textContent = modMeta.title;
+        document.getElementById("module-view-xp").textContent = modMeta.xp;
+        const body = document.getElementById("module-view-body");
+        body.innerHTML = "";
+
+        switch (modId) {
+            case "attendance":
+                this.renderAttendanceModule(body);
+                break;
+            case "teaching":
+                this.renderTeachingModule(body);
+                break;
+            case "summary":
+                this.renderSummaryModule(body);
+                break;
+            case "exam_tips":
+                this.renderExamTipsModule(body);
+                break;
+            case "lab":
+                this.renderLabModule(body);
+                break;
+            case "quiz_mc":
+                this.renderMCQuizModule(body);
+                break;
+            case "quiz_semi":
+                this.renderSemiQuizModule(body);
+                break;
+            case "quiz_desc":
+                this.renderDescQuizModule(body);
+                break;
+            case "homework":
+                this.renderHomeworkModule(body);
+                break;
+            case "files":
+                this.renderFilesModule(body);
+                break;
+            case "announcements":
+                this.renderAnnouncementsModule(body);
+                break;
+            case "progress":
+                this.renderProgressModule(body);
+                break;
+            case "final_report":
+                this.renderFinalReportModule(body);
+                break;
+        }
+
+        this.switchScreen("screen-module");
+    },
+
+    // -------------------- MODULE 1: ATTENDANCE --------------------
+    renderAttendanceModule(container) {
+        container.innerHTML = `
+            <div class="glass-card">
+                <h3>ثبت حضور آنلاین در دیجی‌فرم</h3>
+                <p style="margin-bottom: 16px; color: #cbd5e1;">
+                    جهت ثبت حضور زبان هشتم وارد دیجی فرم زیر شوید و مشخصات خود را ثبت نمایید:
+                </p>
+                <a href="${PROJECT_CONFIG.attendanceLink}" target="_blank" rel="noopener noreferrer"
+                   class="btn btn-success btn-block ltr" onclick="State.awardXP('attendance', 10, 'ثبت حضور و غیاب')">
+                    ${PROJECT_CONFIG.attendanceLink}
+                </a>
+            </div>
+        `;
+    },
+
+    // -------------------- MODULE 2: COMPREHENSIVE TEACHING (SESSION 2) --------------------
+    renderTeachingModule(container) {
+        State.awardXP("teaching", 20, "مشاهده آموزش جلسه");
+        container.innerHTML = `
+            <div class="glass-card">
+                <h3 class="title-gradient">۱. آموزش جامع جلسه دوم: جملات مرکب با but و سؤالات Wh- در توانایی‌ها</h3>
+                <p>
+                    در جلسه اول با ساختار پایه <strong>can</strong> و <strong>can't</strong> آشنا شدیم. در جلسه دوم از درس سوم، یاد می‌گیریم چگونه دو توانایی را با یکدیگر ترکیب کنیم، چگونه با کلمات پرسشی (<strong>What</strong> و <strong>Who</strong>) درباره مهارت‌های افراد سؤال بپرسیم و تفاوت تلفظی بین جملات مثبت و منفی را تشخیص دهیم.
+                </p>
+
+                <div class="formula-box">
+                    <strong>فرمول ۱ (ترکیب توانایی و عدم توانایی با حرف ربط but):</strong><br>
+                    هرگاه بخواهیم بگوییم شخص کاری را <strong>می‌تواند</strong> انجام دهد، <strong>اما</strong> کار دیگری را <strong>نمی‌تواند</strong> انجام دهد (تضاد)، دو جمله را با <strong>but</strong> (اما/ولی) به هم وصل می‌کنیم:
+                </div>
+                <div class="formula-ltr">
+                    Subject + can + Verb 1 , but + Subject + can't + Verb 2 .<br>
+                    Example 1: I can ride a bike, but I can't drive a car.<br>
+                    Example 2: Sara can make a cake, but she can't cook dinner.<br>
+                    Example 3: Ali can play football, but he can't roller-skate.
+                </div>
+
+                <div class="formula-box">
+                    <strong>فرمول ۲ (هم‌راستا بودن دو توانایی با حرف ربط and):</strong><br>
+                    هرگاه هر دو جمله مثبت باشند (شخص هر دو توانایی را دارد)، از حرف ربط <strong>and</strong> (و) استفاده می‌کنیم:
+                </div>
+                <div class="formula-ltr">
+                    Subject + can + Verb 1 + and + Verb 2 .<br>
+                    Example: My brother can use a computer and search the web.
+                </div>
+
+                <div class="formula-box">
+                    <strong>فرمول ۳ (سؤال پرسیدن درباره نوع مهارت با What):</strong><br>
+                    کلمه پرسشی <strong>What</strong> (چه کاری / چه چیزی) + <strong>can</strong> + فاعل + <strong>do</strong> (یا فعل دیگر) + ؟
+                </div>
+                <div class="formula-ltr">
+                    Q: What can you do?<br>
+                    A: I can recite the Holy Quran and write a poem.<br>
+                    Q: What can your grandfather do?<br>
+                    A: He can tell nice stories.
+                </div>
+
+                <div class="formula-box">
+                    <strong>فرمول ۴ (سؤال پرسیدن درباره شخصِ دارای مهارت با Who):</strong><br>
+                    کلمه پرسشی <strong>Who</strong> (چه کسی) + <strong>can</strong> + شکل ساده فعل + ادامه جمله + ؟ (در این ساختار، Who جایگزین فاعل می‌شود):
+                </div>
+                <div class="formula-ltr">
+                    Q: Who can fix a bicycle?   -->  A: My father can.<br>
+                    Q: Who can act in a play?   -->  A: Reza and Sina can.
+                </div>
+            </div>
+
+            <div class="glass-card">
+                <h3 style="color: var(--neon-amber);">نکته مهم تلفظی (Pronunciation & Stress) و اشتباهات رایج</h3>
+                <ul class="list-clean">
+                    <li><strong>تلفظ ضعیف در جمله مثبت (Weak Form):</strong> در جملات مثبت مانند <span class="ltr">I can swim</span>، تکیه صدا روی فعل اصلی (<code>swim</code>) است و کلمه <code>can</code> بسیار کوتاه و ضعیف (با صدای <code>/kən/</code>) تلفظ می‌شود.</li>
+                    <li><strong>تلفظ قوی در جمله منفی (Strong Form):</strong> در جملات منفی مانند <span class="ltr">I can't swim</span>، کلمه <code>can't</code> با تکیه قوی و کشیده (<code>/kænt/</code> یا <code>/kɑːnt/</code>) تلفظ می‌شود تا شنونده متوجه منفی بودن جمله شود.</li>
+                    <li><strong>اشتباه رایج ۱ (استفاده از and به جای but):</strong><br>
+                        غلط: <span class="ltr" style="color: var(--neon-red);">He can play chess, and he can't do puzzles.</span><br>
+                        صحیح: <span class="ltr" style="color: var(--neon-green);">He can play chess, but he can't do puzzles.</span>
+                    </li>
+                    <li><strong>اشتباه رایج ۲ (دادن پاسخ Yes/No به سؤالات Wh-):</strong><br>
+                        سؤالاتی که با <code>What</code> یا <code>Who</code> شروع می‌شوند هرگز با <code>Yes</code> یا <code>No</code> پاسخ داده نمی‌شوند.
+                    </li>
+                </ul>
+            </div>
+
+            <div class="glass-card">
+                <h3 style="color: var(--neon-cyan);">جدول واژگان و هم‌نشین‌های جلسه دوم (Abilities - Part 2)</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>عبارت انگلیسی</th>
+                                <th>معنی فارسی</th>
+                                <th>مثال کاربردی در جمله</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td class="ltr">tell a story / stories</td><td>داستان تعریف کردن</td><td class="ltr">My grandmother can tell nice stories.</td></tr>
+                            <tr><td class="ltr">write a poem</td><td>شعر سرودن / نوشتن</td><td class="ltr">Can you write a poem in English?</td></tr>
+                            <tr><td class="ltr">recite the Holy Quran</td><td>تلاوت کردن قرآن کریم</td><td class="ltr">Hamed can recite the Holy Quran well.</td></tr>
+                            <tr><td class="ltr">act in a play</td><td>در نمایش (تئاتر) بازی کردن</td><td class="ltr">He can act in a school play.</td></tr>
+                            <tr><td class="ltr">make a kite</td><td>بادبادک درست کردن</td><td class="ltr">We can make a big kite.</td></tr>
+                            <tr><td class="ltr">fix a bike / computer</td><td>تعمیر کردن دوچرخه / رایانه</td><td class="ltr">Who can fix this bike?</td></tr>
+                            <tr><td class="ltr">do puzzles</td><td>پازل (معما) حل کردن</td><td class="ltr">She is good at doing puzzles.</td></tr>
+                            <tr><td class="ltr">use a computer</td><td>استفاده کردن از رایانه</td><td class="ltr">I can use a computer very well.</td></tr>
+                            <tr><td class="ltr">play chess</td><td>شطرنج بازی کردن</td><td class="ltr">My uncle can play chess.</td></tr>
+                            <tr><td class="ltr">roller-skate</td><td>اسکیت بازی کردن</td><td class="ltr">They can't roller-skate.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        `;
+    },
+
+    // -------------------- MODULE 3: SMART SUMMARY & FLASHCARDS --------------------
+    renderSummaryModule(container) {
+        State.awardXP("summary", 10, "مشاهده خلاصه هوشمند");
+        let cardsHtml = CONTENT_DATA.vocabulary.map((item) => `
+            <div class="flashcard" onclick="this.classList.toggle('flipped'); SoundFX.play('click');">
+                <div class="en">${item.en}</div>
+                <div class="fa">${item.fa}</div>
+                <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 10px;">(برای مشاهده ترجمه کلیک کنید)</div>
+            </div>
+        `).join("");
+
+        container.innerHTML = `
+            <div class="glass-card">
+                <h3 class="title-gradient">جدول جمع‌بندی ساختارهای جلسه دوم</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>کاربرد</th>
+                                <th>فرمول ساختاری</th>
+                                <th>مثال کلیدی</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>بیان تضاد در توانایی (but)</strong></td>
+                                <td>جمله مثبت (can) + <strong>, but</strong> + جمله منفی (can't)</td>
+                                <td class="ltr">I can swim, but I can't dive.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>هم‌راستایی دو توانایی (and)</strong></td>
+                                <td>جمله مثبت (can) + <strong>and</strong> + جمله/فعل مثبت</td>
+                                <td class="ltr">She can cook and make a cake.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>پرسش از نوع توانایی (What)</strong></td>
+                                <td><strong>What</strong> + can + فاعل + do?</td>
+                                <td class="ltr">What can Sina do?</td>
+                            </tr>
+                            <tr>
+                                <td><strong>پرسش از شخص توانا (Who)</strong></td>
+                                <td><strong>Who</strong> + can + فعل ساده + ...?</td>
+                                <td class="ltr">Who can fix the car?</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="glass-card">
+                <h3 style="color: var(--neon-cyan);">فلش‌کارت‌های تعاملی واژگان جلسه دوم</h3>
+                <p style="font-size: 0.9rem; color: var(--text-muted);">روی هر کارت ضربه بزنید تا معنی فارسی آن نمایش داده شود:</p>
+                <div class="flashcard-grid">${cardsHtml}</div>
+            </div>
+        `;
+    },
+
+    // -------------------- MODULE 4: EXAM TIPS & TRAPS --------------------
+    renderExamTipsModule(container) {
+        State.awardXP("exam_tips", 20, "مطالعه نکات تشریحی، تستی و تله‌های طراح");
+        container.innerHTML = `
+            <div class="glass-card">
+                <h3 style="color: var(--neon-green);">بخش اول: نکات طلایی امتحانات تشریحی (جلسه دوم)</h3>
+                <ul class="list-clean">
+                    <li><strong>سؤال‌سازی با Who:</strong> اگر در امتحان تشریحی زیر فاعل جمله (مثلاً <code>Ali</code> در جمله <code>Ali can play chess.</code>) خط کشیده شده بود، کافی است نام شخص را حذف کنید و به جای آن <code>Who</code> بگذارید و بقیه جمله را بدون هیچ تغییری بنویسید: <code>Who can play chess?</code></li>
+                    <li><strong>سؤال‌سازی با What:</strong> اگر زیر مهارت یا کار انجام‌شده خط کشیده شده بود (مثلاً زیر <code>make a kite</code> در جمله <code>Reza can make a kite.</code>)، از الگوی ثابت <code>What can Reza do?</code> استفاده کنید.</li>
+                    <li><strong>استفاده از ویرگول قبل از but:</strong> در نوشتن جملات مرکب تشریحی، قرار دادن ویرگول (<code>,</code>) قبل از کلمه <code>but</code> نشان‌دهنده دقت بالای شما در نگارش استاندارد است.</li>
+                </ul>
+            </div>
+
+            <div class="glass-card">
+                <h3 style="color: var(--neon-cyan);">بخش دوم: تکنیک‌های حل سریع سؤالات تستی</h3>
+                <ul class="list-clean">
+                    <li><strong>تکنیک علامت‌خوانی (+ و -) برای انتخاب and / but:</strong> در تست‌هایی که بین دو جمله جای خالی وجود دارد، فقط به افعال دو طرف نگاه کنید:
+                        <div class="formula-box" style="font-size: 0.9rem;">
+                            (+) can ... <strong>and</strong> ... (+) can<br>
+                            (+) can ... <strong>but</strong> ... (-) can't<br>
+                            (-) can't ... <strong>but</strong> ... (+) can
+                        </div>
+                    </li>
+                    <li><strong>تکنیک تشخیص فعل هم‌نشین (Collocation) نیمه دوم درس:</strong>
+                        <div class="formula-box" style="font-size: 0.9rem;">
+                            a story → <strong>tell</strong> | a poem → <strong>write</strong> | the Holy Quran → <strong>recite</strong> | in a play → <strong>act</strong> | a kite → <strong>make</strong> | puzzles → <strong>do</strong> | a bike → <strong>fix / ride</strong>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="glass-card" style="border-right: 4px solid var(--neon-red);">
+                <h3 style="color: var(--neon-red);">بخش سوم: تله‌های پرتکرار طراحان سؤال</h3>
+                <p><strong>تله شماره ۱ (تله play و do برای پازل):</strong></p>
+                <p style="font-size: 0.92rem; color: #cbd5e1; margin-bottom: 10px;">
+                    بسیاری از دانش‌آموزان به اشتباه برای کلمه <code>puzzles</code> فعل <code>play</code> را انتخاب می‌کنند؛ در حالی که برای ورزش‌های توپی و شطرنج (<code>chess</code>) از <code>play</code> استفاده می‌شود، اما برای <code>puzzles</code> حتماً باید از فعل <strong><code>do</code></strong> استفاده کرد (<code>do puzzles</code>).
+                </p>
+                <p><strong>تله شماره ۲ (تله tell و say / speak):</strong></p>
+                <p style="font-size: 0.92rem; color: #cbd5e1;">
+                    برای زبان‌ها از <code>speak</code> استفاده می‌شود (<code>speak English</code>)، اما برای داستان و قصه (<code>a story</code>) همیشه از فعل <strong><code>tell</code></strong> استفاده می‌شود (<code>tell a story</code>).
+                </p>
+            </div>
+        `;
+    },
+
+    // -------------------- MODULE 5: VIRTUAL INTERACTIVE LAB --------------------
+    renderLabModule(container) {
+        const idx = this.labState.currentIndex;
+        const item = CONTENT_DATA.labSentences[idx];
+
+        const builtSentence = this.labState.selectedWords.map(i => item.words[i]).join(" ");
+
+        container.innerHTML = `
+            <div class="glass-card">
+                <h3 class="title-gradient">آزمایشگاه تعاملی جمله‌سازی (جملات مرکب و سؤالات Wh-)</h3>
+                <p style="color: var(--text-muted); font-size: 0.92rem; margin-bottom: 14px;">
+                    آزمایش ${idx + 1} از ${CONTENT_DATA.labSentences.length}: روی کلمات زیر به ترتیب صحیح کلیک کنید تا جمله استاندارد انگلیسی ساخته شود.
+                </p>
+
+                <div class="formula-box">
+                    <strong>جمله هدف (فارسی):</strong> ${item.fa}
+                </div>
+
+                <div style="margin: 14px 0;">
+                    <div style="font-size: 0.88rem; color: var(--neon-cyan);">کلمات موجود (روی کلمه کلیک کنید):</div>
+                    <div class="word-bank">
+                        ${item.words.map((w, i) => {
+                            if (this.labState.selectedWords.includes(i)) return "";
+                            return `<span class="word-chip" onclick="App.labPickWord(${i})">${w}</span>`;
+                        }).join("")}
+                    </div>
+                </div>
+
+                <div style="margin: 14px 0;">
+                    <div style="font-size: 0.88rem; color: var(--neon-green);">جمله ساخته‌شده توسط شما (برای حذف کلمه روی آن کلیک کنید):</div>
+                    <div class="word-bank" style="border-color: var(--neon-green);">
+                        ${this.labState.selectedWords.map((wordIdx, pos) => `
+                            <span class="word-chip" style="border-color: var(--neon-green);" onclick="App.labRemoveWord(${pos})">${item.words[wordIdx]}</span>
+                        `).join("")}
+                    </div>
+                </div>
+
+                <div id="lab-feedback-box" style="margin: 14px 0;"></div>
+
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <button class="btn btn-success" onclick="App.labCheckSentence()">بررسی و تحلیل ساختار</button>
+                    <button class="btn btn-outline" onclick="App.labResetCurrent()">پاک کردن چیدمان</button>
+                    ${idx < CONTENT_DATA.labSentences.length - 1 ? `<button class="btn" onclick="App.labNextSentence()">جمله بعدی ←</button>` : ""}
+                </div>
+            </div>
+        `;
+    },
+
+    labPickWord(wordIdx) {
+        SoundFX.play('click');
+        this.labState.selectedWords.push(wordIdx);
+        this.renderLabModule(document.getElementById("module-view-body"));
+    },
+
+    labRemoveWord(pos) {
+        SoundFX.play('click');
+        this.labState.selectedWords.splice(pos, 1);
+        this.renderLabModule(document.getElementById("module-view-body"));
+    },
+
+    labResetCurrent() {
+        SoundFX.play('click');
+        this.labState.selectedWords = [];
+        this.renderLabModule(document.getElementById("module-view-body"));
+    },
+
+    labCheckSentence() {
+        const item = CONTENT_DATA.labSentences[this.labState.currentIndex];
+        const built = this.labState.selectedWords.map(i => item.words[i]).join(" ");
+        const fb = document.getElementById("lab-feedback-box");
+
+        if (built === item.target) {
+            SoundFX.play('success');
+            fb.innerHTML = `<div style="padding: 12px; border-radius: 10px; background: rgba(16,185,129,0.2); border: 1px solid var(--neon-green); color: #a7f3d0;">
+                ساختار جمله کاملاً صحیح است: <strong class="ltr">${built}</strong>
+            </div>`;
+            if (this.labState.currentIndex === CONTENT_DATA.labSentences.length - 1) {
+                State.data.labCompleted = true;
+                State.awardXP("lab", 30, "تکمیل آزمایشگاه تعاملی جلسه دوم");
+            }
+        } else {
+            SoundFX.play('error');
+            fb.innerHTML = `<div style="padding: 12px; border-radius: 10px; background: rgba(239,68,68,0.2); border: 1px solid var(--neon-red); color: #fecaca;">
+                ترتیب کلمات هنوز استاندارد نیست. به جایگاه فعل کمکی can و ترتیب اجزای جمله دقت کنید.
+            </div>`;
+        }
+    },
+
+    labNextSentence() {
+        SoundFX.play('click');
+        if (this.labState.currentIndex < CONTENT_DATA.labSentences.length - 1) {
+            this.labState.currentIndex++;
+            this.labState.selectedWords = [];
+            this.renderLabModule(document.getElementById("module-view-body"));
+        }
+    },
+
+    // -------------------- MODULE 6: MULTIPLE CHOICE QUIZ --------------------
+    renderMCQuizModule(container) {
+        const done = State.data.mcExam.completed;
+        let html = `
+            <div class="glass-card">
+                <h3 class="title-gradient">آزمون تستی سه سطحی جلسه دوم (آسان، متوسط، سخت)</h3>
+                <p style="font-size: 0.92rem; color: var(--text-muted); margin-bottom: 16px;">
+                    ${done ? `این آزمون قبلاً ثبت شده است. نمره شما: ${State.data.mcExam.score} از ${State.data.mcExam.total}` : "پاسخ صحیح هر سؤال را انتخاب کرده و در انتها دکمه ثبت نهایی آزمون تستی را بزنید."}
+                </p>
+                <div id="mc-questions-wrap">
+        `;
+
+        CONTENT_DATA.mcQuestions.forEach((q, qIdx) => {
+            const savedAns = State.data.mcExam.details[qIdx];
+            html += `
+                <div class="question-box">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                        <span class="module-badge">سطح: ${q.level}</span>
+                    </div>
+                    <div class="ltr" style="font-weight: 700; font-size: 1.04rem; margin-bottom: 10px;">${q.q}</div>
+                    <div class="options-list">
+                        ${q.options.map((opt, oIdx) => {
+                            let cls = "option-btn ltr";
+                            if (done) {
+                                if (oIdx === q.ans) cls += " correct";
+                                else if (savedAns === oIdx) cls += " wrong";
+                            }
+                            return `<button type="button" class="${cls}" id="mc-q${qIdx}-o${oIdx}"
+                                ${done ? "disabled" : ""}
+                                onclick="App.selectMCOption(${qIdx}, ${oIdx})">${opt}</button>`;
+                        }).join("")}
+                    </div>
+                    ${done ? `<div style="margin-top: 10px; font-size: 0.88rem; color: var(--neon-cyan);">تحلیل پاسخ: ${q.exp}</div>` : ""}
+                </div>
+            `;
+        });
+
+        html += `
+                </div>
+                ${!done ? `<button class="btn btn-success btn-block" onclick="App.submitMCQuiz()">ثبت نهایی آزمون تستی</button>` : ""}
+            </div>
+        `;
+        container.innerHTML = html;
+    },
+
+    mcSelections: {},
+
+    selectMCOption(qIdx, oIdx) {
+        if (State.data.mcExam.completed) return;
+        SoundFX.play('click');
+        this.mcSelections[qIdx] = oIdx;
+        for (let i = 0; i < 4; i++) {
+            const btn = document.getElementById(`mc-q${qIdx}-o${i}`);
+            if (btn) btn.classList.toggle("selected", i === oIdx);
+        }
+    },
+
+    submitMCQuiz() {
+        if (State.data.mcExam.completed) return;
+        let correctCount = 0;
+        const details = [];
+        CONTENT_DATA.mcQuestions.forEach((q, idx) => {
+            const chosen = this.mcSelections[idx];
+            details.push(chosen !== undefined ? chosen : -1);
+            if (chosen === q.ans) correctCount++;
+        });
+
+        State.data.mcExam.completed = true;
+        State.data.mcExam.score = correctCount;
+        State.data.mcExam.total = CONTENT_DATA.mcQuestions.length;
+        State.data.mcExam.details = details;
+        State.awardXP("quiz_mc", 50, "تکمیل آزمون تستی جلسه دوم");
+        State.save();
+
+        this.renderMCQuizModule(document.getElementById("module-view-body"));
+    },
+
+    // -------------------- MODULE 7: SEMI-DESCRIPTIVE QUIZ --------------------
+    renderSemiQuizModule(container) {
+        const done = State.data.semiExam.completed;
+        let html = `
+            <div class="glass-card">
+                <h3 class="title-gradient">آزمون نیمه‌تشریحی جلسه دوم (جای خالی و کامل کردنی)</h3>
+                <p style="font-size: 0.92rem; color: var(--text-muted); margin-bottom: 16px;">
+                    ${done ? `این آزمون ثبت شده است. امتیاز کسب‌شده: ${State.data.semiExam.score} از ${State.data.semiExam.total}` : "کلمه مناسب را در کادر متنی تایپ کنید. کیبورد کامل متنی و عددی برای شما فعال است."}
+                </p>
+        `;
+
+        CONTENT_DATA.semiQuestions.forEach((q, idx) => {
+            const prev = State.data.semiExam.details[idx] || {};
+            html += `
+                <div class="question-box">
+                    <div style="font-weight: 700; margin-bottom: 6px;">${q.title}</div>
+                    <div class="formula-ltr">${q.prompt}</div>
+                    <input type="text" id="semi-inp-${idx}" class="form-control ltr"
+                        placeholder="پاسخ را اینجا تایپ کنید..."
+                        value="${prev.userAns || ""}" ${done ? "readonly" : ""} inputmode="text">
+                    <div style="font-size: 0.82rem; color: var(--text-muted); margin-top: 6px;">راهنما: ${q.hint}</div>
+                    ${done ? `<div style="margin-top: 8px; font-weight: 700; color: ${prev.isCorrect ? 'var(--neon-green)' : 'var(--neon-red)'};">
+                        ${prev.isCorrect ? "صحیح (+۱ نمره)" : `نادرست | پاسخ صحیح: ${q.expected[0]}`}
+                    </div>` : ""}
+                </div>
+            `;
+        });
+
+        html += `
+                ${!done ? `<button class="btn btn-success btn-block" onclick="App.submitSemiQuiz()">تصحیح و ثبت آزمون نیمه‌تشریحی</button>` : ""}
+            </div>
+        `;
+        container.innerHTML = html;
+    },
+
+    submitSemiQuiz() {
+        if (State.data.semiExam.completed) return;
+        let score = 0;
+        const details = [];
+
+        CONTENT_DATA.semiQuestions.forEach((q, idx) => {
+            const raw = document.getElementById(`semi-inp-${idx}`).value || "";
+            const clean = SmartGrader.normalize(raw);
+            const isCorrect = q.expected.some(exp => SmartGrader.normalize(exp) === clean || SmartGrader.levenshtein(SmartGrader.normalize(exp), clean) <= 1);
+            if (isCorrect) score++;
+            details.push({ userAns: raw.trim(), isCorrect });
+        });
+
+        State.data.semiExam.completed = true;
+        State.data.semiExam.score = score;
+        State.data.semiExam.total = CONTENT_DATA.semiQuestions.length;
+        State.data.semiExam.details = details;
+        State.awardXP("quiz_semi", 30, "تکمیل آزمون نیمه‌تشریحی جلسه دوم");
+        State.save();
+
+        this.renderSemiQuizModule(document.getElementById("module-view-body"));
+    },
+
+    // -------------------- MODULE 8: SMART DESCRIPTIVE EXAM --------------------
+    renderDescQuizModule(container) {
+        const done = State.data.descExam.completed;
+        let html = `
+            <div class="glass-card">
+                <h3 class="title-gradient">آزمون تشریحی جلسه دوم با موتور تصحیح هوشمند مفهومی</h3>
+                <p style="font-size: 0.92rem; color: var(--text-muted); margin-bottom: 16px;">
+                    ${done ? `نمره آزمون تشریحی شما: ${State.data.descExam.score} از ${State.data.descExam.total}` : "پاسخ کامل هر سؤال را بنویسید. موتور هوشمند املای نزدیک، فرم‌های معادل و مراحل حل را به صورت مفهومی بررسی و نمره‌دهی می‌کند."}
+                </p>
+        `;
+
+        CONTENT_DATA.descQuestions.forEach((q, idx) => {
+            const prev = State.data.descExam.details[idx] || {};
+            html += `
+                <div class="question-box">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                        <strong>سؤال ${idx + 1}</strong>
+                        <span class="module-badge">${q.score} نمره</span>
+                    </div>
+                    <div style="white-space: pre-line; margin-bottom: 12px;">${q.q}</div>
+                    <textarea id="desc-inp-${idx}" rows="2" class="form-control ltr"
+                        placeholder="Write your full sentence here..."
+                        ${done ? "readonly" : ""} inputmode="text">${prev.userAns || ""}</textarea>
+                    ${done ? `
+                        <div style="margin-top: 10px; padding: 12px; border-radius: 10px; background: rgba(0,242,254,0.08); border-right: 3px solid var(--neon-cyan);">
+                            <div><strong>وضعیت:</strong> ${prev.status} (نمره کسب‌شده: <strong>${prev.earned} از ${q.score}</strong>)</div>
+                            <div style="font-size: 0.9rem; margin-top: 4px; color: #cbd5e1;">${prev.feedback}</div>
+                        </div>
+                    ` : ""}
+                </div>
+            `;
+        });
+
+        html += `
+                ${!done ? `<button class="btn btn-success btn-block" onclick="App.submitDescQuiz()">تصحیح هوشمند و ثبت نمره تشریحی</button>` : ""}
+            </div>
+        `;
+        container.innerHTML = html;
+    },
+
+    submitDescQuiz() {
+        if (State.data.descExam.completed) return;
+        let totalEarned = 0;
+        const details = [];
+
+        CONTENT_DATA.descQuestions.forEach((q, idx) => {
+            const raw = document.getElementById(`desc-inp-${idx}`).value || "";
+            const res = SmartGrader.evaluateDescriptive(q, raw);
+            totalEarned += res.earned;
+            details.push({
+                userAns: raw.trim(),
+                earned: res.earned,
+                max: res.max,
+                status: res.status,
+                feedback: res.feedback
+            });
+        });
+
+        State.data.descExam.completed = true;
+        State.data.descExam.score = totalEarned;
+        State.data.descExam.total = 10;
+        State.data.descExam.details = details;
+        State.awardXP("quiz_desc", 50, "تکمیل آزمون تشریحی هوشمند جلسه دوم");
+        State.save();
+
+        this.renderDescQuizModule(document.getElementById("module-view-body"));
+    },
+
+    // -------------------- MODULE 9: HOMEWORK --------------------
+    renderHomeworkModule(container) {
+        State.awardXP("homework", 10, "مشاهده تکالیف جلسه");
+        container.innerHTML = `
+            <div class="glass-card">
+                <h3 class="title-gradient">تکالیف جلسه دوم درس سوم</h3>
+                <ul class="list-clean">
+                    ${PROJECT_CONFIG.homeworkList.map(h => `<li>${h}</li>`).join("")}
+                </ul>
+            </div>
+        `;
+    },
+
+    // -------------------- MODULE 10: FILES & LINKS --------------------
+    renderFilesModule(container) {
+        State.awardXP("files", 5, "مشاهده فایل‌ها و لینک جلسه");
+        container.innerHTML = `
+            <div class="glass-card">
+                <h3>لینک ثبت حضور جلسه</h3>
+                <a href="${PROJECT_CONFIG.sessionLink}" target="_blank" rel="noopener noreferrer" class="btn btn-success ltr">
+                    ${PROJECT_CONFIG.sessionLink}
+                </a>
+            </div>
+            <div class="glass-card">
+                <h3>سرفصل‌ها و منابع همراه جلسه دوم</h3>
+                ${PROJECT_CONFIG.sessionFiles.map(f => `
+                    <div style="padding: 12px; border-bottom: 1px solid rgba(255,255,255,0.08);">
+                        <strong>${f.title}</strong>
+                        <div style="font-size: 0.88rem; color: var(--text-muted);">${f.desc}</div>
+                    </div>
+                `).join("")}
+            </div>
+        `;
+    },
+
+    // -------------------- MODULE 11: ANNOUNCEMENTS --------------------
+    renderAnnouncementsModule(container) {
+        State.awardXP("announcements", 5, "مشاهده اطلاعیه‌ها");
+        container.innerHTML = `
+            <div class="glass-card">
+                <h3 class="title-gradient">اطلاعیه‌های آموزشی</h3>
+                <ul class="list-clean">
+                    ${PROJECT_CONFIG.announcements.map(a => `<li>${a}</li>`).join("")}
+                </ul>
+            </div>
+        `;
+    },
+
+    // -------------------- MODULE 12: PROGRESS & ACHIEVEMENTS --------------------
+    renderProgressModule(container) {
+        State.checkBadges();
+        const prog = State.getProgressPercent();
+        container.innerHTML = `
+            <div class="glass-card">
+                <h3 class="title-gradient">تحلیل پیشرفت و دستاوردهای شما (جلسه دوم)</h3>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-top: 14px;">
+                    <div class="question-box">
+                        <div style="color: var(--text-muted); font-size: 0.85rem;">مجموع امتیاز (XP)</div>
+                        <div style="font-size: 1.5rem; font-weight: 800; color: var(--neon-cyan);">${State.data.xp} / ${State.getMaxPossibleXP()}</div>
+                    </div>
+                    <div class="question-box">
+                        <div style="color: var(--text-muted); font-size: 0.85rem;">درصد پیشرفت کل</div>
+                        <div style="font-size: 1.5rem; font-weight: 800; color: var(--neon-green);">${prog}%</div>
+                    </div>
+                    <div class="question-box">
+                        <div style="color: var(--text-muted); font-size: 0.85rem;">نمره آزمون تستی</div>
+                        <div style="font-size: 1.5rem; font-weight: 800;">${State.data.mcExam.score} از ${State.data.mcExam.total}</div>
+                    </div>
+                    <div class="question-box">
+                        <div style="color: var(--text-muted); font-size: 0.85rem;">نمره آزمون تشریحی</div>
+                        <div style="font-size: 1.5rem; font-weight: 800;">${State.data.descExam.score} از ${State.data.descExam.total}</div>
+                    </div>
+                </div>
+
+                <h4 style="margin-top: 18px;">نشان‌های افتخار (Badges) کسب‌شده:</h4>
+                <div class="stat-pills" style="margin-top: 8px;">
+                    ${State.data.badges.length > 0
+                        ? State.data.badges.map(b => `<span class="stat-pill xp-pill">🏅 ${b}</span>`).join("")
+                        : `<span style="color: var(--text-muted); font-size: 0.9rem;">با تکمیل بخش‌ها و آزمون‌ها نشان‌های افتخار دریافت خواهید کرد.</span>`
+                    }
+                </div>
+            </div>
+        `;
+    },
+
+    // -------------------- MODULE 13: FINAL REPORT & SUPABASE SUBMISSION --------------------
+    renderFinalReportModule(container) {
+        const studyMins = Math.max(1, Math.round(State.data.studySeconds / 60));
+        const prog = State.getProgressPercent();
+        const totalExamEarned = Number((State.data.mcExam.score + State.data.semiExam.score + State.data.descExam.score).toFixed(2));
+        const totalExamMax = State.data.mcExam.total + State.data.semiExam.total + State.data.descExam.total; // 25
+
+        container.innerHTML = `
+            <div class="glass-card" style="border-top: 3px solid var(--neon-green);">
+                <h2 class="title-gradient">ثبت گزارش</h2>
+                <p style="color: var(--text-muted); font-size: 0.92rem; margin-bottom: 18px;">
+                    خلاصه وضعیت عملکرد شما در جلسه دوم درس سوم زبان هشتم در جدول زیر درج شده است. جهت ثبت نهایی در سرور، دکمه پایین صفحه را فشار دهید.
+                </p>
+
+                <div class="table-wrap">
+                    <table>
+                        <tbody>
+                            <tr><th>نام دانش‌آموز</th><td>${State.data.studentName}</td></tr>
+                            <tr><th>پایه و مدرسه</th><td>پایه ${PROJECT_CONFIG.grade} - ${PROJECT_CONFIG.schoolName}</td></tr>
+                            <tr><th>نام درس</th><td>${PROJECT_CONFIG.subject}</td></tr>
+                            <tr><th>مجموع XP</th><td><strong>${State.data.xp} XP</strong> از ${State.getMaxPossibleXP()} XP</td></tr>
+                            <tr><th>درصد پیشرفت</th><td><strong>${prog}%</strong></td></tr>
+                            <tr><th>زمان مطالعه</th><td>${studyMins} دقیقه (${State.data.studySeconds} ثانیه)</td></tr>
+                            <tr><th>زمان حضور (ورود تا کنون)</th><td>ورود: ${State.data.firstEnterTime || "-"} | آخرین فعالیت: ${new Date().toLocaleString('fa-IR')}</td></tr>
+                            <tr><th>بخش‌های مشاهده‌شده</th><td>${State.data.viewedModules.join("، ") || "-"}</td></tr>
+                            <tr><th>آزمون‌های انجام‌شده</th><td>
+                                تستی: ${State.data.mcExam.completed ? `${State.data.mcExam.score}/${State.data.mcExam.total}` : "انجام نشده"} |
+                                نیمه‌تشریحی: ${State.data.semiExam.completed ? `${State.data.semiExam.score}/${State.data.semiExam.total}` : "انجام نشده"} |
+                                تشریحی: ${State.data.descExam.completed ? `${State.data.descExam.score}/${State.data.descExam.total}` : "انجام نشده"}
+                                (جمع نمره آزمون‌ها: ${totalExamEarned} از ${totalExamMax})
+                            </td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div id="supabase-status-box" style="margin: 16px 0;">
+                    ${State.data.reportSent ? `
+                        <div style="padding: 14px; border-radius: 12px; background: rgba(16, 185, 129, 0.2); border: 1px solid var(--neon-green); color: #a7f3d0; font-weight: 700;">
+                            گزارش نهایی شما با موفقیت در پایگاه داده ثبت شده است. (زمان ثبت: ${State.data.reportSentTime})
+                        </div>
+                    ` : ""}
+                </div>
+
+                <button id="btn-submit-supabase" class="btn btn-success btn-block" style="font-size: 1.15rem; padding: 18px;"
+                    ${State.data.reportSent ? "disabled" : ""}
+                    onclick="App.sendFinalReportToSupabase()">
+                    ثبت و ارسال گزارش
+                </button>
+            </div>
+        `;
+    },
+
+    async sendFinalReportToSupabase() {
+        if (State.data.reportSent) {
+            this.showToast("گزارش شما قبلاً ثبت و ارسال شده است.");
+            return;
+        }
+
+        const btn = document.getElementById("btn-submit-supabase");
+        const statusBox = document.getElementById("supabase-status-box");
+        if (btn) {
+            btn.disabled = true;
+            btn.textContent = "در حال ارسال گزارش به سرور...";
+        }
+
+        const nowStr = new Date().toLocaleString('fa-IR');
+        const studyMins = Math.max(1, Math.round(State.data.studySeconds / 60));
+        const prog = State.getProgressPercent();
+
+        const totalExamEarned = Number((State.data.mcExam.score + State.data.semiExam.score + State.data.descExam.score).toFixed(2));
+        const totalExamMax = State.data.mcExam.total + State.data.semiExam.total + State.data.descExam.total;
+
+        // ساخت رشته کامل و دقیق برای ستون Details طبق دستورالعمل
+        const detailsSummary = [
+            `زمان ورود: ${State.data.firstEnterTime || nowStr}`,
+            `زمان خروج/ثبت: ${nowStr}`,
+            `مدت حضور و مطالعه: ${studyMins} دقیقه (${State.data.studySeconds} ثانیه)`,
+            `تعداد دفعات ورود: ${State.data.loginCount}`,
+            `آموزش‌های مشاهده‌شده: ${State.data.awardedActivities["teaching"] ? "بله" : "خیر"}`,
+            `خلاصه‌های مطالعه‌شده: ${State.data.awardedActivities["summary"] ? "بله" : "خیر"}`,
+            `آزمایشگاه‌های انجام‌شده: ${State.data.labCompleted ? "تکمیل شده" : "انجام نشده"}`,
+            `آزمون تستی: ${State.data.mcExam.completed ? `${State.data.mcExam.score} از ${State.data.mcExam.total}` : "انجام نشده"}`,
+            `آزمون نیمه‌تشریحی: ${State.data.semiExam.completed ? `${State.data.semiExam.score} از ${State.data.semiExam.total}` : "انجام نشده"}`,
+            `آزمون تشریحی: ${State.data.descExam.completed ? `${State.data.descExam.score} از ${State.data.descExam.total}` : "انجام نشده"}`,
+            `مجموع نمره آزمون‌ها: ${totalExamEarned} از ${totalExamMax}`,
+            `امتیاز هر بخش: ${JSON.stringify(State.data.awardedActivities)}`,
+            `XP کل: ${State.data.xp} از ${State.getMaxPossibleXP()}`,
+            `درصد پیشرفت: ${prog}%`,
+            `تعداد Badge: ${State.data.badges.length} (${State.data.badges.join("، ") || "بدون نشان"})`,
+            `تعداد Achievement: ${Object.keys(State.data.awardedActivities).length}`,
+            `بخش‌های بازدیدشده: ${State.data.viewedModules.join(" - ")}`,
+            `زمان ثبت گزارش: ${nowStr}`
+        ].join(" | ");
+
+        // ساختار دقیق ستون‌های جدول Students در Supabase
+        const payload = {
+            Student_name: State.data.studentName,
+            School_name: `پایه ${PROJECT_CONFIG.grade} - ${PROJECT_CONFIG.schoolName}`,
+            Subject: PROJECT_CONFIG.subject,
+            Score: Number(State.data.xp),
+            Total_score: parseInt(State.getMaxPossibleXP(), 10),
+            Details: detailsSummary
+        };
+
+        try {
+            const response = await fetch(`${PROJECT_CONFIG.supabaseUrl}/rest/v1/Students`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "apikey": PROJECT_CONFIG.supabaseKey,
+                    "Authorization": `Bearer ${PROJECT_CONFIG.supabaseKey}`,
+                    "Prefer": "return=minimal"
+                },
+                body: JSON.stringify(payload)
+            });
+
+            if (!response.ok) {
+                const errText = await response.text();
+                throw new Error(errText || `HTTP ${response.status}`);
+            }
+
+            State.data.reportSent = true;
+            State.data.reportSentTime = nowStr;
+            State.save();
+
+            SoundFX.play('success');
+            if (statusBox) {
+                statusBox.innerHTML = `
+                    <div style="padding: 14px; border-radius: 12px; background: rgba(16, 185, 129, 0.22); border: 1px solid var(--neon-green); color: #a7f3d0; font-weight: 700;">
+                        گزارش عملکرد و امتیازات جلسه دوم شما با موفقیت در جدول Students ثبت گردید.
+                    </div>
+                `;
+            }
+            if (btn) btn.textContent = "گزارش با موفقیت ارسال شد";
+            this.showToast("گزارش نهایی با موفقیت در پایگاه داده ثبت شد.");
+        } catch (err) {
+            SoundFX.play('error');
+            if (btn) {
+                btn.disabled = false;
+                btn.textContent = "ثبت و ارسال گزارش";
+            }
+            if (statusBox) {
+                statusBox.innerHTML = `
+                    <div style="padding: 14px; border-radius: 12px; background: rgba(239, 68, 68, 0.2); border: 1px solid var(--neon-red); color: #fecaca;">
+                        خطا در برقراری ارتباط با سرور. اتصال اینترنت خود را بررسی کرده و مجدداً روی «ثبت و ارسال گزارش» کلیک کنید.<br>
+                        <span class="ltr" style="font-size: 0.8rem;">${err.message}</span>
+                    </div>
+                `;
+            }
+        }
+    },
+
+    showToast(msg) {
+        const t = document.getElementById("toast");
+        if (!t) return;
+        t.textContent = msg;
+        t.style.display = "block";
+        clearTimeout(this._toastTimer);
+        this._toastTimer = setTimeout(() => {
+            t.style.display = "none";
+        }, 3800);
+    }
+};
+
+/**
+ * ============================================================================
+ * ۷. افکت پس‌زمینه زنده (Canvas 60FPS Particle Network)
+ * ============================================================================
+ */
+function initCanvasParticles() {
+    const canvas = document.getElementById("bg-canvas");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    let width = (canvas.width = window.innerWidth);
+    let height = (canvas.height = window.innerHeight);
+
+    window.addEventListener("resize", () => {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+    });
+
+    const count = Math.min(45, Math.floor(width / 28));
+    const particles = Array.from({ length: count }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        vx: (Math.random() - 0.5) * 0.45,
+        vy: (Math.random() - 0.5) * 0.45,
+        r: Math.random() * 2 + 1
+    }));
+
+    function animate() {
+        ctx.clearRect(0, 0, width, height);
+        for (let i = 0; i < particles.length; i++) {
+            const p = particles[i];
+            p.x += p.vx;
+            p.y += p.vy;
+            if (p.x < 0 || p.x > width) p.vx *= -1;
+            if (p.y < 0 || p.y > height) p.vy *= -1;
+
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fillStyle = "rgba(0, 242, 254, 0.45)";
+            ctx.fill();
+
+            for (let j = i + 1; j < particles.length; j++) {
+                const q = particles[j];
+                const dx = p.x - q.x;
+                const dy = p.y - q.y;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+                if (dist < 120) {
+                    ctx.beginPath();
+                    ctx.moveTo(p.x, p.y);
+                    ctx.lineTo(q.x, q.y);
+                    ctx.strokeStyle = `rgba(79, 172, 254, ${0.15 * (1 - dist / 120)})`;
+                    ctx.stroke();
+                }
+            }
+        }
+        requestAnimationFrame(animate);
+    }
+    animate();
+}
+
+window.addEventListener("DOMContentLoaded", () => App.init());
+</script>
+</body>
+</html>
