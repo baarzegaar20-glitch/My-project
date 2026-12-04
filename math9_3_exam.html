@@ -1,0 +1,1981 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>سامانه آزمون آنلاین ریاضی | مدرسه بهار دانش</title>
+  <style>
+    :root {
+      --bg-primary: #f1f5f9;
+      --bg-secondary: #ffffff;
+      --glass-bg: rgba(255, 255, 255, 0.85);
+      --glass-border: rgba(148, 163, 184, 0.3);
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --accent: #0f766e;
+      --accent-hover: #115e59;
+      --accent-soft: rgba(15, 118, 110, 0.1);
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --warning: #b45309;
+      --warning-bg: #fef3c7;
+      --shadow: 0 10px 30px -5px rgba(15, 23, 42, 0.08);
+      --radius: 18px;
+      --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    [data-theme="dark"] {
+      --bg-primary: #0b1120;
+      --bg-secondary: #1e293b;
+      --glass-bg: rgba(30, 41, 59, 0.85);
+      --glass-border: rgba(148, 163, 184, 0.15);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #14b8a6;
+      --accent-hover: #2dd4bf;
+      --accent-soft: rgba(20, 184, 166, 0.15);
+      --success: #4ade80;
+      --success-bg: rgba(22, 101, 52, 0.3);
+      --danger: #f87171;
+      --danger-bg: rgba(153, 27, 27, 0.3);
+      --warning: #fbbf24;
+      --warning-bg: rgba(146, 64, 14, 0.3);
+      --shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.4);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Vazirmatn', 'IRANSans', Tahoma, system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background: var(--bg-primary);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.7;
+      transition: var(--transition);
+      background-image: radial-gradient(circle at 15% 15%, var(--accent-soft) 0%, transparent 40%),
+                        radial-gradient(circle at 85% 85%, var(--accent-soft) 0%, transparent 40%);
+    }
+
+    .glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow);
+    }
+
+    /* Top Header & Progress */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 90;
+      padding: 12px 20px;
+      border-bottom: 1px solid var(--glass-border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .brand-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-title {
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: var(--accent);
+    }
+
+    .brand-sub {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .controls-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .timer-badge {
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 6px 14px;
+      border-radius: 99px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .timer-badge.danger {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border-color: var(--danger);
+      animation: pulse 1s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+
+    .icon-btn {
+      background: var(--bg-secondary);
+      border: 1px solid var(--glass-border);
+      color: var(--text-main);
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: var(--transition);
+    }
+
+    .icon-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .progress-container {
+      width: 100%;
+      height: 5px;
+      background: var(--glass-border);
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 100;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), #0284c7);
+      transition: width 0.15s ease-out;
+    }
+
+    /* Screens */
+    .screen {
+      max-width: 1080px;
+      margin: 30px auto;
+      padding: 0 16px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Lock & Login Card */
+    .auth-card {
+      max-width: 550px;
+      margin: 40px auto;
+      padding: 32px;
+      border-radius: var(--radius);
+      text-align: center;
+    }
+
+    .school-badge {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 6px 16px;
+      border-radius: 99px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .auth-card h1 {
+      font-size: 1.5rem;
+      margin-bottom: 8px;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin: 20px 0;
+      text-align: right;
+    }
+
+    .meta-item {
+      background: var(--bg-secondary);
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--glass-border);
+      font-size: 0.88rem;
+    }
+
+    .meta-item span {
+      display: block;
+      color: var(--text-muted);
+      font-size: 0.78rem;
+    }
+
+    .countdown-box {
+      background: var(--warning-bg);
+      color: var(--warning);
+      border: 1px solid var(--warning);
+      padding: 18px;
+      border-radius: 14px;
+      margin: 20px 0;
+    }
+
+    .countdown-digits {
+      font-size: 1.7rem;
+      font-weight: 900;
+      margin-top: 6px;
+      letter-spacing: 1px;
+      font-variant-numeric: tabular-nums;
+      direction: ltr;
+    }
+
+    .form-group {
+      text-align: right;
+      margin-bottom: 16px;
+    }
+
+    .form-group label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 6px;
+      font-size: 0.92rem;
+    }
+
+    input[type="text"], input[type="number"], input[type="password"], select {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--glass-border);
+      background: var(--bg-secondary);
+      color: var(--text-main);
+      font-size: 0.95rem;
+      transition: var(--transition);
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .btn {
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+      padding: 13px 20px;
+      border-radius: 12px;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--transition);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--accent-hover);
+      transform: translateY(-2px);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    /* Exam Layout */
+    .exam-layout {
+      display: grid;
+      grid-template-columns: 1fr 270px;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .exam-layout {
+        grid-template-columns: 1fr;
+      }
+      .sidebar-nav {
+        position: static !important;
+      }
+    }
+
+    .section-header {
+      margin: 26px 0 14px;
+      padding: 12px 18px;
+      border-radius: 14px;
+      background: var(--accent-soft);
+      border-right: 4px solid var(--accent);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .section-header h2 {
+      font-size: 1.15rem;
+      color: var(--accent);
+    }
+
+    .question-card {
+      padding: 22px;
+      border-radius: var(--radius);
+      margin-bottom: 18px;
+      transition: var(--transition);
+      scroll-margin-top: 85px;
+    }
+
+    .question-card:hover {
+      border-color: var(--accent);
+    }
+
+    .q-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 10px;
+    }
+
+    .q-badge {
+      background: var(--accent);
+      color: #fff;
+      padding: 3px 12px;
+      border-radius: 99px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .q-score {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      background: var(--bg-secondary);
+      padding: 3px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--glass-border);
+    }
+
+    .q-text {
+      font-size: 1.02rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+
+    /* SVG Geometry Diagram Box */
+    .svg-box {
+      background: var(--bg-secondary);
+      border: 1px solid var(--glass-border);
+      border-radius: 14px;
+      padding: 14px;
+      margin: 14px 0;
+      text-align: center;
+    }
+
+    .svg-box svg {
+      max-width: 100%;
+      height: auto;
+    }
+
+    /* Options */
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--glass-border);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .option-label:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .option-label input[type="radio"] {
+      accent-color: var(--accent);
+      width: 18px;
+      height: 18px;
+    }
+
+    /* Step-by-step Descriptive */
+    .step-box {
+      background: var(--bg-secondary);
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .step-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    /* Sidebar Navigation */
+    .sidebar-nav {
+      position: sticky;
+      top: 80px;
+      padding: 20px;
+      border-radius: var(--radius);
+    }
+
+    .nav-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin: 14px 0;
+    }
+
+    .nav-dot {
+      aspect-ratio: 1;
+      border-radius: 10px;
+      border: 1px solid var(--glass-border);
+      background: var(--bg-secondary);
+      color: var(--text-main);
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .nav-dot.answered {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .nav-dot:hover {
+      transform: scale(1.06);
+    }
+
+    /* Feedback & Result */
+    .feedback-tag {
+      margin-top: 10px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .feedback-correct {
+      background: var(--success-bg);
+      color: var(--success);
+    }
+
+    .feedback-wrong {
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    .result-banner {
+      padding: 24px;
+      border-radius: var(--radius);
+      margin-bottom: 22px;
+      text-align: center;
+      border: 2px solid var(--accent);
+    }
+
+    /* Secret Admin Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(6px);
+      z-index: 999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-card {
+      max-width: 420px;
+      width: 100%;
+      padding: 26px;
+      border-radius: var(--radius);
+    }
+
+    .secret-trigger {
+      cursor: default;
+      user-select: none;
+    }
+
+    /* Ripple */
+    .ripple {
+      position: absolute;
+      border-radius: 50%;
+      transform: scale(0);
+      animation: ripple-anim 0.6s linear;
+      background-color: rgba(255, 255, 255, 0.4);
+      pointer-events: none;
+    }
+    @keyframes ripple-anim {
+      to { transform: scale(4); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="progress-container">
+  <div class="progress-bar" id="scroll-progress"></div>
+</div>
+
+<!-- Top Bar -->
+<header class="top-bar glass">
+  <div class="brand-info">
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--accent);">
+      <polygon points="12 3 21 19 3 19 12 3"></polygon>
+      <circle cx="12" cy="14" r="3"></circle>
+    </svg>
+    <div>
+      <div class="brand-title secret-trigger" id="secret-title">امتحان فصل سوم ریاضی نهم</div>
+      <div class="brand-sub">مدرسه بهار دانش | دبیر: برزگری</div>
+    </div>
+  </div>
+
+  <div class="controls-group">
+    <div id="live-timer-box" class="timer-badge hidden">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"></circle>
+        <polyline points="12 6 12 12 16 14"></polyline>
+      </svg>
+      <span id="exam-timer-text">45:00</span>
+    </div>
+    <button class="icon-btn" id="theme-toggle" title="تغییر حالت شب/روز" aria-label="تغییر تم">
+      <svg id="theme-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+      </svg>
+    </button>
+  </div>
+</header>
+
+<!-- SCREEN 1: Login & Time Lock -->
+<main id="entry-screen" class="screen">
+  <div class="auth-card glass">
+    <span class="school-badge">مدرسه بهار دانش</span>
+    <h1 id="entry-subject-title">امتحان فصل سوم ریاضی نهم</h1>
+    <p style="color: var(--text-muted); font-size: 0.92rem;">استدلال و اثبات در هندسه، هم‌نهشتی مثلث‌ها و تشابه</p>
+
+    <div class="meta-grid">
+      <div class="meta-item">
+        <span>نام درس</span>
+        <strong>ریاضی</strong>
+      </div>
+      <div class="meta-item">
+        <span>طراح و دبیر</span>
+        <strong>برزگری</strong>
+      </div>
+      <div class="meta-item">
+        <span>نوبت اول (اصلی)</span>
+        <strong>شنبه ۱۴ آذر — ساعت ۰۹:۴۵</strong>
+      </div>
+      <div class="meta-item">
+        <span>نوبت جبرانی (سوالات جدید)</span>
+        <strong>شنبه ۱۴ آذر — ساعت ۲۰:۰۰</strong>
+      </div>
+    </div>
+
+    <!-- Time Lock Banner -->
+    <div id="time-lock-banner" class="countdown-box hidden">
+      <div id="lock-message" style="font-weight: 700;">زمان شروع آزمون هنوز فرا نرسیده است</div>
+      <div class="countdown-digits" id="lock-countdown">00:00:00</div>
+      <div id="lock-sub-note" style="font-size: 0.8rem; margin-top: 6px;"></div>
+    </div>
+
+    <!-- Active Session Badge -->
+    <div id="active-slot-badge" class="hidden" style="background: var(--success-bg); color: var(--success); padding: 10px; border-radius: 12px; font-weight: 700; font-size: 0.9rem; margin-bottom: 16px;"></div>
+
+    <!-- Login Form -->
+    <form id="login-form">
+      <div class="form-group">
+        <label for="student-name">نام و نام خانوادگی (الزامی):</label>
+        <input type="text" id="student-name" required autocomplete="off" />
+      </div>
+
+      <div class="form-group">
+        <label for="student-grade">پایه تحصیلی (الزامی):</label>
+        <select id="student-grade" required>
+          <option value="">-- انتخاب پایه تحصیلی --</option>
+          <option value="هفتم">هفتم</option>
+          <option value="هشتم">هشتم</option>
+          <option value="نهم" selected>نهم</option>
+        </select>
+      </div>
+
+      <div id="login-error" style="color: var(--danger); font-size: 0.88rem; font-weight: 700; margin-bottom: 12px;" class="hidden"></div>
+
+      <button type="submit" id="start-exam-btn" class="btn">
+        شروع آزمون آنلاین
+      </button>
+    </form>
+  </div>
+</main>
+
+<!-- SCREEN 2: Active Exam -->
+<section id="exam-screen" class="screen hidden">
+  <div id="result-summary-container"></div>
+
+  <div class="exam-layout">
+    <div id="questions-container"></div>
+
+    <aside class="sidebar-nav glass">
+      <div style="font-weight: 800; font-size: 0.98rem; margin-bottom: 4px;" id="sidebar-student-info"></div>
+      <div style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 12px;" id="sidebar-slot-info"></div>
+
+      <div style="font-size: 0.85rem; font-weight: 700;">ناوبری سریع سوالات:</div>
+      <div class="nav-grid" id="nav-grid"></div>
+
+      <div style="font-size: 0.82rem; color: var(--text-muted); margin: 12px 0; display: flex; justify-content: space-between;">
+        <span>پاسخ داده شده: <strong id="answered-count">0</strong></span>
+        <span>کل بارم: <strong>۲۰ نمره</strong></span>
+      </div>
+
+      <button type="button" id="final-submit-btn" class="btn">
+        ثبت نهایی و ارسال نمره
+      </button>
+
+      <div id="supabase-status" style="margin-top: 12px; font-size: 0.85rem; font-weight: 700; text-align: center;"></div>
+    </aside>
+  </div>
+</section>
+
+<!-- Secret Teacher Admin Panel -->
+<div id="admin-modal" class="modal-overlay hidden">
+  <div class="modal-card glass">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+      <h3 style="font-size: 1.1rem; color: var(--accent);">پنل مدیریت دبیر</h3>
+      <button type="button" class="icon-btn" id="close-admin-btn">✕</button>
+    </div>
+
+    <div id="admin-auth-step">
+      <div class="form-group">
+        <label for="admin-pass-input">رمز عبور دبیر را وارد کنید:</label>
+        <input type="password" id="admin-pass-input" autocomplete="off" />
+      </div>
+      <div id="admin-auth-error" style="color: var(--danger); font-size: 0.85rem; margin-bottom: 10px;" class="hidden">رمز عبور نادرست است.</div>
+      <button type="button" class="btn" id="admin-login-btn">ورود به پنل</button>
+    </div>
+
+    <div id="admin-actions-step" class="hidden" style="display: flex; flex-direction: column; gap: 12px;">
+      <div style="background: var(--accent-soft); padding: 12px; border-radius: 12px; font-size: 0.85rem;">
+        وضعیت فعلی قفل زمانی: <strong id="admin-lock-status">فعال</strong>
+      </div>
+
+      <button type="button" class="btn" id="unlock-time-btn" style="background: var(--success);">
+        باز کردن دستی قفل زمان‌بندی (نوبت اول ۰۹:۴۵)
+      </button>
+
+      <button type="button" class="btn" id="unlock-makeup-btn" style="background: #0284c7;">
+        باز کردن دستی قفل زمان‌بندی (نوبت جبرانی ۲۰:۰۰)
+      </button>
+
+      <button type="button" class="btn" id="reset-exam-btn" style="background: var(--danger);">
+        ریست کامل آزمون، پاسخ‌ها و تایمر
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // =========================================================================
+  // ۱. تنظیمات پایه، زمان‌بندی و اتصال به SUPABASE
+  // =========================================================================
+  const SUPABASE_URL = "https://tpwdrzwfzdbmwqlblntu.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_ASPIzP1XV1iSweCV43Oy9Q_PCkz5htN";
+
+  const ACTIVE_SCHOOL = "مدرسه بهار دانش";
+  const ACTIVE_COURSE = "ریاضی";
+  const ACTIVE_TEACHER = "برزگری";
+  const ACTIVE_SUBJECT = "امتحان فصل سوم ریاضی نهم";
+  const ADMIN_PASSWORD = "9162";
+
+  const EXAM_DURATION_MINUTES = 45;
+
+  // تنظیمات زمانی آزمون (شنبه ۱۴ آذر ۱۴۰۵ برابر با 2026-12-05)
+  // نوبت اول: شنبه ۱۴ آذر ساعت ۰۹:۴۵ تا ۱۱:۱۵
+  // نوبت دوم (جبرانی با سوالات جدید): شنبه ۱۴ آذر ساعت ۲۰:۰۰ تا ۲۱:۳۰
+  const SCHEDULE_CONFIG = {
+    mainStart:   "2026-12-05T09:45:00",
+    mainEnd:     "2026-12-05T11:15:00",
+    makeupStart: "2026-12-05T20:00:00",
+    makeupEnd:   "2026-12-05T21:30:00"
+  };
+
+  // کلیدهای ذخیره‌سازی محلی (مجزا از آزمون‌های دیگر)
+  const STORAGE_KEY = "bahar_danesh_math9_ch3_state_v1";
+  const OVERRIDE_KEY = "bahar_danesh_math9_ch3_time_override";
+
+  // =========================================================================
+  // ۲. بانک سوالات نوبت اول (ساعت ۰۹:۴۵) — مجموعاً ۲۰ نمره
+  // =========================================================================
+  const QUESTIONS_MAIN = [
+    // بخش اول: صحیح / غلط (۴ سوال × ۰.۷۵ = ۳ نمره)
+    {
+      id: "m9_q1",
+      section: "بخش اول: سوالات صحیح و غلط",
+      type: "radio",
+      score: 0.75,
+      text: "درست یا نادرست بودن عبارت زیر را مشخص کنید: «اگر در یک مثلث دو ضلع نابرابر وجود داشته باشد، زاویه روبه‌رو به ضلع بزرگ‌تر، بزرگ‌تر است.»",
+      options: ["صحیح", "غلط"],
+      answer: "صحیح"
+    },
+    {
+      id: "m9_q2",
+      section: "بخش اول: سوالات صحیح و غلط",
+      type: "radio",
+      score: 0.75,
+      text: "درست یا نادرست بودن عبارت زیر را مشخص کنید: «برای اثبات هم‌نهشتی دو دایره، اطلاعات کمتری نسبت به اثبات هم‌نهشتی دو لوزی نیاز است.»",
+      options: ["صحیح", "غلط"],
+      answer: "صحیح"
+    },
+    {
+      id: "m9_q3",
+      section: "بخش اول: سوالات صحیح و غلط",
+      type: "radio",
+      score: 0.75,
+      text: "درست یا نادرست بودن عبارت زیر را مشخص کنید: «استفاده از حس‌های پنج‌گانه و اندازه‌گیری چند مثال به تنهایی برای اثبات قطعی یک قضیه هندسی کافی است.»",
+      options: ["صحیح", "غلط"],
+      answer: "غلط"
+    },
+    {
+      id: "m9_q4",
+      section: "بخش اول: سوالات صحیح و غلط",
+      type: "radio",
+      score: 0.75,
+      text: "درست یا نادرست بودن عبارت زیر را مشخص کنید: «دو لوزی دلخواه همیشه با یکدیگر متشابه هستند.»",
+      options: ["صحیح", "غلط"],
+      answer: "غلط"
+    },
+
+    // بخش دوم: جای خالی (۴ سوال × ۰.۷۵ = ۳ نمره)
+    {
+      id: "m9_q5",
+      section: "بخش دوم: سوالات جای‌خالی (انتخابی)",
+      type: "select",
+      score: 0.75,
+      text: "به اطلاعات داده‌شده در صورت یک مسئله ......... و به نتیجه یا خواسته‌ای که باید ثابت شود ......... می‌گویند.",
+      options: ["فرض — حکم", "حکم — فرض", "استدلال — مقیاس", "تعمیم — تناسب"],
+      answer: "فرض — حکم"
+    },
+    {
+      id: "m9_q6",
+      section: "بخش دوم: سوالات جای‌خالی (انتخابی)",
+      type: "select",
+      score: 0.75,
+      text: "یک چندضلعی ......... است اگر هر پاره‌خطی که دو نقطه دلخواه درون آن چندضلعی را به هم وصل می‌کند، تماماً درون چندضلعی قرار بگیرد.",
+      options: ["محدب", "مقعر", "منتظم", "متشابه"],
+      answer: "محدب"
+    },
+    {
+      id: "m9_q7",
+      section: "بخش دوم: سوالات جای‌خالی (انتخابی)",
+      type: "select",
+      score: 0.75,
+      text: "در دو شکل متشابه، زاویه‌های متناظر ......... و ضلع‌های متناظر ......... هستند.",
+      options: ["مساوی — متناسب", "متناسب — مساوی", "مکمل — موازی", "مساوی — عمود"],
+      answer: "مساوی — متناسب"
+    },
+    {
+      id: "m9_q8",
+      section: "بخش دوم: سوالات جای‌خالی (انتخابی)",
+      type: "select",
+      score: 0.75,
+      text: "اگر زاویه بین دو خیابان در یک نقشه ۵۰ درجه باشد، زاویه بین خیابان‌های متناظر آن‌ها در طبیعت برابر با ......... درجه است.",
+      options: ["۵۰", "۱۰۰", "۲۵", "۱۳۰"],
+      answer: "۵۰"
+    },
+
+    // بخش سوم: چهارگزینه‌ای (۴ سوال × ۱ = ۴ نمره)
+    {
+      id: "m9_q9",
+      section: "بخش سوم: سوالات چهارگزینه‌ای",
+      type: "radio",
+      score: 1,
+      text: "مثلثی به اضلاع ۳، ۴ و ۶ سانتی‌متر با مثلثی به طول اضلاع ۱/۵، ۲ و x متشابه است. محیط مثلث دوم چقدر است؟",
+      options: ["۶/۵ سانتی‌متر", "۷ سانتی‌متر", "۷/۵ سانتی‌متر", "۸ سانتی‌متر"],
+      answer: "۶/۵ سانتی‌متر"
+    },
+    {
+      id: "m9_q10",
+      section: "بخش سوم: سوالات چهارگزینه‌ای",
+      type: "radio",
+      score: 1,
+      text: "در دو شکل هم‌نهشت، نسبت تشابه برابر با کدام عدد است؟",
+      options: ["۱", "۲", "۰", "نسبت تشابه تعریف نمی‌شود"],
+      answer: "۱"
+    },
+    {
+      id: "m9_q11",
+      section: "بخش سوم: سوالات چهارگزینه‌ای",
+      type: "radio",
+      score: 1,
+      text: "دو لوزی متشابه‌اند و نسبت تشابه آن‌ها ۲ به ۵ است. اگر ضلع لوزی کوچک ۱۸ سانتی‌متر باشد، محیط لوزی بزرگ‌تر چند سانتی‌متر است؟",
+      options: ["۱۸۰ سانتی‌متر", "۴۵ سانتی‌متر", "۹۰ سانتی‌متر", "۷۲ سانتی‌متر"],
+      answer: "۱۸۰ سانتی‌متر"
+    },
+    {
+      id: "m9_q12",
+      section: "بخش سوم: سوالات چهارگزینه‌ای",
+      type: "radio",
+      score: 1,
+      text: "مساحت یک مثلث متساوی‌الاضلاع به ضلع ۵ واحد کدام است؟",
+      options: ["(25√3) / 4", "5√3", "(5√3) / 2", "25√3"],
+      answer: "(25√3) / 4"
+    },
+
+    // بخش چهارم: مسائل تشریحی گام‌به‌گام (۲ مسئله × ۵ نمره = ۱۰ نمره)
+    {
+      id: "m9_q13",
+      section: "بخش چهارم: مسائل تشریحی گام‌به‌گام (با بارم‌بندی مرحله‌ای)",
+      type: "step_by_step",
+      score: 5,
+      text: "مسئله ۱ (تشابه و فیثاغورس): در شکل زیر، دو مثلث قائم‌الزاویه ABO و A'B'O در رأس O متقابل به رأس هستند. با توجه به داده‌های روی شکل (AB = 6، BO = 8، B'O = 4، A'B' = 3 و زاویه O = 30 درجه)، مقادیر وترهای x و y را گام‌به‌گام محاسبه کنید.",
+      svg: `
+        <svg width="310" height="150" viewBox="0 0 310 150">
+          <!-- Left Triangle ABO -->
+          <polygon points="40,25 40,95 170,95" fill="none" stroke="currentColor" stroke-width="2.2"/>
+          <rect x="40" y="83" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5"/>
+          <!-- Right Triangle A'B'O -->
+          <polygon points="170,95 250,95 250,135" fill="none" stroke="#0f766e" stroke-width="2.2"/>
+          <rect x="238" y="95" width="12" height="12" fill="none" stroke="#0f766e" stroke-width="1.5"/>
+          <!-- Labels -->
+          <text x="24" y="65" fill="currentColor" font-size="13" font-weight="bold">6</text>
+          <text x="100" y="112" fill="currentColor" font-size="13" font-weight="bold">8</text>
+          <text x="105" y="52" fill="#dc2626" font-size="14" font-weight="bold">x</text>
+          <text x="132" y="88" fill="#0284c7" font-size="12" font-weight="bold">30°</text>
+          <text x="205" y="88" fill="#0f766e" font-size="13" font-weight="bold">4</text>
+          <text x="257" y="120" fill="#0f766e" font-size="13" font-weight="bold">3</text>
+          <text x="200" y="130" fill="#dc2626" font-size="14" font-weight="bold">y</text>
+          <text x="32" y="20" fill="currentColor" font-size="12">A</text>
+          <text x="28" y="110" fill="currentColor" font-size="12">B</text>
+          <text x="166" y="112" fill="currentColor" font-size="12">O</text>
+          <text x="246" y="88" fill="currentColor" font-size="12">B'</text>
+          <text x="246" y="148" fill="currentColor" font-size="12">A'</text>
+        </svg>
+      `,
+      steps: [
+        {
+          stepId: "s1",
+          label: "گام ۱: تعیین وضعیت تشابه دو مثلث ABO و A'B'O (به چه حالتی متشابه‌اند؟)",
+          inputType: "select",
+          score: 1.0,
+          options: [
+            "به حالت برابری دو زاویه (قائمه و متقابل به رأس)",
+            "به حالت برابری سه ضلع",
+            "دو مثلث متشابه نیستند"
+          ],
+          answer: "به حالت برابری دو زاویه (قائمه و متقابل به رأس)"
+        },
+        {
+          stepId: "s2",
+          label: "گام ۲: تشکیل رابطه فیثاغورس در مثلث قائم‌الزاویه ABO برای یافتن وتر x",
+          inputType: "select",
+          score: 1.0,
+          options: [
+            "x² = 6² + 8²",
+            "x² = 8² - 6²",
+            "x = 6 + 8"
+          ],
+          answer: "x² = 6² + 8²"
+        },
+        {
+          stepId: "s3",
+          label: "گام ۳: محاسبه و جایگذاری: مقدار x (وتر مثلث بزرگ‌تر) چند است؟",
+          inputType: "number",
+          score: 1.0,
+          answer: 10
+        },
+        {
+          stepId: "s4",
+          label: "گام ۴: با توجه به نسبت تشابه (اضلاع مثلث بزرگ‌تر ۲ برابر مثلث کوچک‌تر است)، رابطه یافتن y کدام است؟",
+          inputType: "select",
+          score: 1.0,
+          options: [
+            "y = x ÷ 2",
+            "y = x × 2",
+            "y = x - 2"
+          ],
+          answer: "y = x ÷ 2"
+        },
+        {
+          stepId: "s5",
+          label: "گام ۵: پاسخ نهایی مقدار y (وتر مثلث کوچک‌تر) چند است؟",
+          inputType: "number",
+          score: 1.0,
+          answer: 5
+        }
+      ]
+    },
+    {
+      id: "m9_q14",
+      section: "بخش چهارم: مسائل تشریحی گام‌به‌گام (با بارم‌بندی مرحله‌ای)",
+      type: "step_by_step",
+      score: 5,
+      text: "مسئله ۲ (استدلال در مثلث): در مثلث ABC، اندازه زاویه A برابر با ۷۰ درجه است. نیم‌سازهای زاویه‌های B و C یکدیگر را در نقطه M قطع کرده‌اند. اندازه زاویه BMC (زاویه M) را گام‌به‌گام محاسبه کنید.",
+      svg: `
+        <svg width="240" height="145" viewBox="0 0 240 145">
+          <polygon points="120,20 40,125 200,125" fill="none" stroke="currentColor" stroke-width="2.2"/>
+          <line x1="40" y1="125" x2="120" y2="85" stroke="#0f766e" stroke-width="2" stroke-dasharray="4,3"/>
+          <line x1="200" y1="125" x2="120" y2="85" stroke="#0f766e" stroke-width="2" stroke-dasharray="4,3"/>
+          <text x="110" y="48" fill="#0284c7" font-size="13" font-weight="bold">70°</text>
+          <text x="114" y="106" fill="#dc2626" font-size="14" font-weight="bold">M</text>
+          <text x="116" y="14" fill="currentColor" font-size="12">A</text>
+          <text x="27" y="132" fill="currentColor" font-size="12">B</text>
+          <text x="205" y="132" fill="currentColor" font-size="12">C</text>
+        </svg>
+      `,
+      steps: [
+        {
+          stepId: "s1",
+          label: "گام ۱: مجموع زاویه‌های B و C در مثلث ABC چند درجه است؟ (B + C = 180 - 70)",
+          inputType: "number",
+          score: 1.0,
+          answer: 110
+        },
+        {
+          stepId: "s2",
+          label: "گام ۲: چون BM و CM نیم‌ساز هستند، رابطه بین (B₁ + C₁) و (B + C) کدام است؟",
+          inputType: "select",
+          score: 1.0,
+          options: [
+            "B₁ + C₁ = (B + C) ÷ 2",
+            "B₁ + C₁ = B + C",
+            "B₁ + C₁ = 2 × (B + C)"
+          ],
+          answer: "B₁ + C₁ = (B + C) ÷ 2"
+        },
+        {
+          stepId: "s3",
+          label: "گام ۳: جایگذاری و محاسبه: مجموع دو زاویه B₁ + C₁ در مثلث کوچک BMC چند درجه می‌شود؟",
+          inputType: "number",
+          score: 1.0,
+          answer: 55
+        },
+        {
+          stepId: "s4",
+          label: "گام ۴: انتخاب فرمول محاسبه زاویه M در مثلث BMC",
+          inputType: "select",
+          score: 1.0,
+          options: [
+            "M = 180 - (B₁ + C₁)",
+            "M = 360 - (B₁ + C₁)",
+            "M = 90 + (B₁ + C₁)"
+          ],
+          answer: "M = 180 - (B₁ + C₁)"
+        },
+        {
+          stepId: "s5",
+          label: "گام ۵: پاسخ نهایی اندازه زاویه M (به درجه) چند است؟",
+          inputType: "number",
+          score: 1.0,
+          answer: 125
+        }
+      ]
+    }
+  ];
+
+  // =========================================================================
+  // ۳. بانک سوالات نوبت جبرانی (ساعت ۲۰:۰۰) — سوالات کاملاً جدید (۲۰ نمره)
+  // =========================================================================
+  const QUESTIONS_MAKEUP = [
+    // بخش اول: صحیح / غلط (۴ سوال × ۰.۷۵ = ۳ نمره)
+    {
+      id: "k9_q1",
+      section: "بخش اول: سوالات صحیح و غلط (نوبت جبرانی)",
+      type: "radio",
+      score: 0.75,
+      text: "درست یا نادرست بودن عبارت زیر را مشخص کنید: «دو مثلث متساوی‌الاضلاع دلخواه همیشه با یکدیگر متشابه هستند.»",
+      options: ["صحیح", "غلط"],
+      answer: "صحیح"
+    },
+    {
+      id: "k9_q2",
+      section: "بخش اول: سوالات صحیح و غلط (نوبت جبرانی)",
+      type: "radio",
+      score: 0.75,
+      text: "درست یا نادرست بودن عبارت زیر را مشخص کنید: «در یک دایره، اگر دو وتر فاصله یکسانی تا مرکز دایره داشته باشند، حتماً با هم برابرند.»",
+      options: ["صحیح", "غلط"],
+      answer: "صحیح"
+    },
+    {
+      id: "k9_q3",
+      section: "بخش اول: سوالات صحیح و غلط (نوبت جبرانی)",
+      type: "radio",
+      score: 0.75,
+      text: "درست یا نادرست بودن عبارت زیر را مشخص کنید: «در مثلث قائم‌الزاویه، دو زاویه تند مکمل یکدیگر هستند.»",
+      options: ["صحیح", "غلط"],
+      answer: "غلط"
+    },
+    {
+      id: "k9_q4",
+      section: "بخش اول: سوالات صحیح و غلط (نوبت جبرانی)",
+      type: "radio",
+      score: 0.75,
+      text: "درست یا نادرست بودن عبارت زیر را مشخص کنید: «هر قطر متوازی‌الاضلاع، آن را به دو مثلث هم‌نهشت تقسیم می‌کند.»",
+      options: ["صحیح", "غلط"],
+      answer: "صحیح"
+    },
+
+    // بخش دوم: جای خالی (۴ سوال × ۰.۷۵ = ۳ نمره)
+    {
+      id: "k9_q5",
+      section: "بخش دوم: سوالات جای‌خالی (نوبت جبرانی)",
+      type: "select",
+      score: 0.75,
+      text: "نقشه هر مکان با آن مکان متشابه است؛ به نسبت تشابه آن‌ها ......... نقشه می‌گویند.",
+      options: ["مقیاس", "تعمیم", "فرض", "وتر"],
+      answer: "مقیاس"
+    },
+    {
+      id: "k9_q6",
+      section: "بخش دوم: سوالات جای‌خالی (نوبت جبرانی)",
+      type: "select",
+      score: 0.75,
+      text: "به استدلالی که درستی حکم را با استفاده از فرض‌ها و دانسته‌های قبلی نتیجه بدهد، ......... می‌گوییم.",
+      options: ["اثبات", "حدس", "مقیاس", "تناسب"],
+      answer: "اثبات"
+    },
+    {
+      id: "k9_q7",
+      section: "بخش دوم: سوالات جای‌خالی (نوبت جبرانی)",
+      type: "select",
+      score: 0.75,
+      text: "از یک نقطه خارج دایره می‌توان دو خط ......... بر دایره رسم کرد که طول آن‌ها با یکدیگر برابر است.",
+      options: ["مماس", "وتر", "قطر", "نیم‌ساز"],
+      answer: "مماس"
+    },
+    {
+      id: "k9_q8",
+      section: "بخش دوم: سوالات جای‌خالی (نوبت جبرانی)",
+      type: "select",
+      score: 0.75,
+      text: "روی یک نقشه با مقیاس ۱ به ۲۰٬۰۰۰٬۰۰۰، فاصله دو روستا ۳۰ سانتی‌متر است. فاصله واقعی آن‌ها برابر با ......... کیلومتر است.",
+      options: ["۶۰۰۰", "۶۰۰", "۶۰", "۶۰٬۰۰۰"],
+      answer: "۶۰۰۰"
+    },
+
+    // بخش سوم: چهارگزینه‌ای (۴ سوال × ۱ = ۴ نمره)
+    {
+      id: "k9_q9",
+      section: "بخش سوم: سوالات چهارگزینه‌ای (نوبت جبرانی)",
+      type: "radio",
+      score: 1,
+      text: "مجموع دو زاویه از یک مثلث، نصف زاویه سوم است. اندازه زاویه بزرگ‌تر این مثلث چند درجه است؟",
+      options: ["۱۲۰ درجه", "۹۰ درجه", "۶۰ درجه", "۱۵۰ درجه"],
+      answer: "۱۲۰ درجه"
+    },
+    {
+      id: "k9_q10",
+      section: "بخش سوم: سوالات چهارگزینه‌ای (نوبت جبرانی)",
+      type: "radio",
+      score: 1,
+      text: "در یک مثلث قائم‌الزاویه، نسبت اضلاع قائم ۳ به ۴ است. اگر مساحت مثلث ۲۴ واحد مربع باشد، محیط مثلث چقدر است؟",
+      options: ["۲۴", "۱۶", "۴۸", "۱۲"],
+      answer: "۲۴"
+    },
+    {
+      id: "k9_q11",
+      section: "بخش سوم: سوالات چهارگزینه‌ای (نوبت جبرانی)",
+      type: "radio",
+      score: 1,
+      text: "در اثبات قضیه «زاویه‌های متقابل به رأس با هم مساوی‌اند» (برای دو زاویه O₁ و O₂)، کدام گزینه حکم مسئله است؟",
+      options: ["O₁ = O₂", "O₁ + O₃ = 180°", "O₂ + O₃ = 180°", "O₁ + O₂ = 180°"],
+      answer: "O₁ = O₂"
+    },
+    {
+      id: "k9_q12",
+      section: "بخش سوم: سوالات چهارگزینه‌ای (نوبت جبرانی)",
+      type: "radio",
+      score: 1,
+      text: "کدام دسته از شکل‌های زیر همگی و همیشه با یکدیگر متشابه هستند؟",
+      options: [
+        "همه مربع‌ها",
+        "همه مستطیل‌ها",
+        "همه لوزی‌ها",
+        "همه مثلث‌های متساوی‌الساقین"
+      ],
+      answer: "همه مربع‌ها"
+    },
+
+    // بخش چهارم: مسائل تشریحی گام‌به‌گام (۲ مسئله × ۵ نمره = ۱۰ نمره)
+    {
+      id: "k9_q13",
+      section: "بخش چهارم: مسائل تشریحی گام‌به‌گام (نوبت جبرانی)",
+      type: "step_by_step",
+      score: 5,
+      text: "مسئله ۱ (تشابه و مساحت): دو مستطیل زیر متشابه هستند. عرض و طول مستطیل کوچک به ترتیب ۲ و ۳ واحد، و عرض مستطیل بزرگ ۵ واحد است. طول مستطیل بزرگ (x) و مساحت مستطیل بزرگ‌تر را گام‌به‌گام محاسبه کنید.",
+      svg: `
+        <svg width="290" height="120" viewBox="0 0 290 120">
+          <!-- Small Rectangle -->
+          <rect x="25" y="45" width="75" height="50" fill="none" stroke="currentColor" stroke-width="2.2"/>
+          <text x="12" y="74" fill="currentColor" font-size="13" font-weight="bold">2</text>
+          <text x="58" y="38" fill="currentColor" font-size="13" font-weight="bold">3</text>
+          <!-- Large Rectangle -->
+          <rect x="145" y="20" width="120" height="80" fill="none" stroke="#0f766e" stroke-width="2.2"/>
+          <text x="132" y="64" fill="#0f766e" font-size="13" font-weight="bold">5</text>
+          <text x="200" y="14" fill="#dc2626" font-size="14" font-weight="bold">x</text>
+        </svg>
+      `,
+      steps: [
+        {
+          stepId: "s1",
+          label: "گام ۱: در دو شکل متشابه، ضلع‌های متناظر چه رابطه‌ای با هم دارند؟",
+          inputType: "select",
+          score: 1.0,
+          options: [
+            "ضلع‌های متناظر با هم متناسب‌اند",
+            "ضلع‌های متناظر با هم مساوی‌اند",
+            "مجموع ضلع‌های متناظر برابر است"
+          ],
+          answer: "ضلع‌های متناظر با هم متناسب‌اند"
+        },
+        {
+          stepId: "s2",
+          label: "گام ۲: تشکیل تناسب صحیح بین عرض و طول دو مستطیل",
+          inputType: "select",
+          score: 1.0,
+          options: [
+            "2 / 5 = 3 / x",
+            "2 / 3 = x / 5",
+            "2 + 5 = 3 + x"
+          ],
+          answer: "2 / 5 = 3 / x"
+        },
+        {
+          stepId: "s3",
+          label: "گام ۳: محاسبه و جایگذاری: مقدار طول مستطیل بزرگ‌تر (x) چند واحد است؟",
+          inputType: "number",
+          score: 1.0,
+          answer: 7.5
+        },
+        {
+          stepId: "s4",
+          label: "گام ۴: فرمول محاسبه مساحت مستطیل بزرگ‌تر کدام است؟",
+          inputType: "select",
+          score: 1.0,
+          options: [
+            "مساحت = 5 × 7.5",
+            "مساحت = 2 × (5 + 7.5)",
+            "مساحت = 2 × 3"
+          ],
+          answer: "مساحت = 5 × 7.5"
+        },
+        {
+          stepId: "s5",
+          label: "گام ۵: پاسخ نهایی مساحت مستطیل بزرگ‌تر چند واحد مربع است؟",
+          inputType: "number",
+          score: 1.0,
+          answer: 37.5
+        }
+      ]
+    },
+    {
+      id: "k9_q14",
+      section: "بخش چهارم: مسائل تشریحی گام‌به‌گام (نوبت جبرانی)",
+      type: "step_by_step",
+      score: 5,
+      text: "مسئله ۲ (تشابه مثلث‌ها و محاسبه مجهول): مثلث ABC به اضلاع ۴، ۵ و ۶ سانتی‌متر با مثلث MNO به اضلاع متناظر (3x - 1)، ۱۰ و (5y + 2) سانتی‌متر متشابه است. مقادیر x و y را گام‌به‌گام محاسبه کنید.",
+      svg: `
+        <svg width="290" height="125" viewBox="0 0 290 125">
+          <!-- Triangle ABC -->
+          <polygon points="65,25 25,100 105,100" fill="none" stroke="currentColor" stroke-width="2.2"/>
+          <text x="34" y="60" fill="currentColor" font-size="12" font-weight="bold">4</text>
+          <text x="90" y="60" fill="currentColor" font-size="12" font-weight="bold">5</text>
+          <text x="62" y="114" fill="currentColor" font-size="12" font-weight="bold">6</text>
+          <!-- Triangle MNO -->
+          <polygon points="205,15 145,105 265,105" fill="none" stroke="#0f766e" stroke-width="2.2"/>
+          <text x="140" y="58" fill="#dc2626" font-size="12" font-weight="bold">3x - 1</text>
+          <text x="242" y="58" fill="#0f766e" font-size="12" font-weight="bold">10</text>
+          <text x="188" y="119" fill="#dc2626" font-size="12" font-weight="bold">5y + 2</text>
+        </svg>
+      `,
+      steps: [
+        {
+          stepId: "s1",
+          label: "گام ۱: نسبت تشابه مثلث بزرگ‌تر (MNO) به مثلث کوچک‌تر (ABC) از روی اضلاع معلوم ۵ و ۱۰ چند است؟",
+          inputType: "number",
+          score: 1.0,
+          answer: 2
+        },
+        {
+          stepId: "s2",
+          label: "گام ۲: تشکیل معادله برای ضلع اول (3x - 1) متناظر با ضلع ۴ کدام است؟",
+          inputType: "select",
+          score: 1.0,
+          options: [
+            "3x - 1 = 8",
+            "3x - 1 = 4",
+            "3x - 1 = 2"
+          ],
+          answer: "3x - 1 = 8"
+        },
+        {
+          stepId: "s3",
+          label: "گام ۳: حل معادله اول: مقدار متغیر x چند است؟",
+          inputType: "number",
+          score: 1.0,
+          answer: 3
+        },
+        {
+          stepId: "s4",
+          label: "گام ۴: تشکیل معادله برای ضلع سوم (5y + 2) متناظر با ضلع ۶ کدام است؟",
+          inputType: "select",
+          score: 1.0,
+          options: [
+            "5y + 2 = 12",
+            "5y + 2 = 6",
+            "5y + 2 = 10"
+          ],
+          answer: "5y + 2 = 12"
+        },
+        {
+          stepId: "s5",
+          label: "گام ۵: پاسخ نهایی حل معادله دوم: مقدار متغیر y چند است؟",
+          inputType: "number",
+          score: 1.0,
+          answer: 2
+        }
+      ]
+    }
+  ];
+
+  // =========================================================================
+  // ۴. وضعیت برنامه (State Management)
+  // =========================================================================
+  let appState = {
+    started: false,
+    submitted: false,
+    slotType: "main", // "main" | "makeup"
+    studentName: "",
+    studentGrade: "نهم",
+    remainingSeconds: EXAM_DURATION_MINUTES * 60,
+    answers: {},
+    scoreResult: null,
+    supabaseSynced: false
+  };
+
+  let timerInterval = null;
+  let lockInterval = null;
+
+  function loadState() {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        appState = { ...appState, ...parsed };
+      }
+    } catch (e) {
+      console.error("Storage read error:", e);
+    }
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+    } catch (e) {
+      console.error("Storage write error:", e);
+    }
+  }
+
+  // =========================================================================
+  // ۵. منطق کنترل زمان‌بندی و دو نوبت آزمون (اصلی ۰۹:۴۵ و جبرانی ۲۰:۰۰)
+  // =========================================================================
+  function evaluateSchedule() {
+    const manualOverride = localStorage.getItem(OVERRIDE_KEY);
+    if (manualOverride === "main" || manualOverride === "makeup") {
+      return {
+        isOpen: true,
+        slot: manualOverride,
+        label: manualOverride === "main" ? "نوبت اول ۰۹:۴۵ (بازگشایی دستی توسط دبیر)" : "نوبت جبرانی ۲۰:۰۰ — سوالات جدید (بازگشایی دستی)"
+      };
+    }
+
+    if (!SCHEDULE_CONFIG.mainStart || !SCHEDULE_CONFIG.mainEnd) {
+      return {
+        isOpen: true,
+        slot: "main",
+        label: "آزمون آزاد (بدون محدودیت زمانی)"
+      };
+    }
+
+    const now = new Date();
+    const mStart = new Date(SCHEDULE_CONFIG.mainStart);
+    const mEnd = new Date(SCHEDULE_CONFIG.mainEnd);
+    const kStart = SCHEDULE_CONFIG.makeupStart ? new Date(SCHEDULE_CONFIG.makeupStart) : null;
+    const kEnd = SCHEDULE_CONFIG.makeupEnd ? new Date(SCHEDULE_CONFIG.makeupEnd) : null;
+
+    // بازه نوبت اول (ساعت ۰۹:۴۵)
+    if (now >= mStart && now <= mEnd) {
+      return {
+        isOpen: true,
+        slot: "main",
+        label: "نوبت اصلی آزمون (شنبه ۱۴ آذر — ساعت ۰۹:۴۵)"
+      };
+    }
+
+    // بازه نوبت جبرانی (ساعت ۲۰:۰۰ با سوالات جدید)
+    if (kStart && kEnd && now >= kStart && now <= kEnd) {
+      return {
+        isOpen: true,
+        slot: "makeup",
+        label: "نوبت جبرانی با سوالات جدید (شنبه ۱۴ آذر — ساعت ۲۰:۰۰)"
+      };
+    }
+
+    // پیش از شروع نوبت اول
+    if (now < mStart) {
+      return {
+        isOpen: false,
+        targetTime: mStart,
+        message: "زمان شروع نوبت اول آزمون (شنبه ۱۴ آذر ساعت ۰۹:۴۵) هنوز فرا نرسیده است:",
+        subNote: "در صورت قطعی اینترنت، نوبت جبرانی ساعت ۲۰:۰۰ همان روز با سوالات جدید فعال می‌شود."
+      };
+    }
+
+    // بین نوبت اول و نوبت جبرانی
+    if (kStart && now > mEnd && now < kStart) {
+      return {
+        isOpen: false,
+        targetTime: kStart,
+        message: "مهلت نوبت صبح به پایان رسید. شمارش معکوس تا شروع نوبت جبرانی (ساعت ۲۰:۰۰ با سوالات جدید):",
+        subNote: "دانش‌آموزانی که به دلیل قطعی اینترنت موفق به شرکت نشدند می‌توانند راس ساعت ۲۰:۰۰ وارد شوند."
+      };
+    }
+
+    // پس از پایان هر دو نوبت
+    return {
+      isOpen: false,
+      targetTime: null,
+      message: "مهلت شرکت در هر دو نوبت آزمون (ساعت ۰۹:۴۵ و ۲۰:۰۰) به پایان رسیده است.",
+      subNote: "برای بررسی مجدد با دبیر مربوطه (برزگری) هماهنگ نمایید."
+    };
+  }
+
+  function formatCountdown(ms) {
+    if (ms <= 0) return "00:00:00";
+    const totalSec = Math.floor(ms / 1000);
+    const days = Math.floor(totalSec / 86400);
+    const hours = Math.floor((totalSec % 86400) / 3600);
+    const mins = Math.floor((totalSec % 3600) / 60);
+    const secs = totalSec % 60;
+    const pad = (n) => String(n).padStart(2, "0");
+    if (days > 0) {
+      return `${days}d ${pad(hours)}:${pad(mins)}:${pad(secs)}`;
+    }
+    return `${pad(hours)}:${pad(mins)}:${pad(secs)}`;
+  }
+
+  function updateEntryScreenLock() {
+    const status = evaluateSchedule();
+    const lockBanner = document.getElementById("time-lock-banner");
+    const lockMsg = document.getElementById("lock-message");
+    const lockDigits = document.getElementById("lock-countdown");
+    const lockSubNote = document.getElementById("lock-sub-note");
+    const activeBadge = document.getElementById("active-slot-badge");
+    const startBtn = document.getElementById("start-exam-btn");
+    const nameInput = document.getElementById("student-name");
+    const gradeSelect = document.getElementById("student-grade");
+
+    if (status.isOpen) {
+      lockBanner.classList.add("hidden");
+      activeBadge.classList.remove("hidden");
+      activeBadge.textContent = "✅ سامانه فعال است: " + status.label;
+      startBtn.disabled = false;
+      nameInput.disabled = false;
+      gradeSelect.disabled = false;
+      appState.slotType = status.slot;
+    } else {
+      activeBadge.classList.add("hidden");
+      lockBanner.classList.remove("hidden");
+      lockMsg.textContent = status.message;
+      lockSubNote.textContent = status.subNote || "";
+      startBtn.disabled = true;
+      nameInput.disabled = true;
+      gradeSelect.disabled = true;
+
+      if (status.targetTime) {
+        const diff = status.targetTime.getTime() - Date.now();
+        lockDigits.textContent = formatCountdown(diff);
+      } else {
+        lockDigits.textContent = "پایان مهلت";
+      }
+    }
+  }
+
+  // =========================================================================
+  // ۶. رندر سوالات، ناوبری و محاسبه نمره
+  // =========================================================================
+  function getActiveQuestions() {
+    return appState.slotType === "makeup" ? QUESTIONS_MAKEUP : QUESTIONS_MAIN;
+  }
+
+  function renderExam() {
+    const questions = getActiveQuestions();
+    const container = document.getElementById("questions-container");
+    const navGrid = document.getElementById("nav-grid");
+    container.innerHTML = "";
+    navGrid.innerHTML = "";
+
+    document.getElementById("sidebar-student-info").textContent =
+      `دانش‌آموز: ${appState.studentName} (${appState.studentGrade})`;
+    document.getElementById("sidebar-slot-info").textContent =
+      appState.slotType === "makeup" ? "نسخه آزمون: نوبت جبرانی (سوالات جدید)" : "نسخه آزمون: نوبت اصلی (۰۹:۴۵)";
+
+    let currentSection = "";
+
+    questions.forEach((q, idx) => {
+      if (q.section !== currentSection) {
+        currentSection = q.section;
+        const secDiv = document.createElement("div");
+        secDiv.className = "section-header";
+        secDiv.innerHTML = `<h2>${currentSection}</h2>`;
+        container.appendChild(secDiv);
+      }
+
+      const navBtn = document.createElement("button");
+      navBtn.type = "button";
+      navBtn.className = "nav-dot";
+      navBtn.id = `nav-${q.id}`;
+      navBtn.textContent = idx + 1;
+      navBtn.onclick = () => {
+        document.getElementById(`card-${q.id}`).scrollIntoView({ behavior: "smooth" });
+      };
+      navGrid.appendChild(navBtn);
+
+      const card = document.createElement("div");
+      card.className = "question-card glass";
+      card.id = `card-${q.id}`;
+
+      let html = `
+        <div class="q-top">
+          <span class="q-badge">سوال ${idx + 1}</span>
+          <span class="q-score">بارم: ${q.score} نمره</span>
+        </div>
+        <div class="q-text">${q.text}</div>
+      `;
+
+      if (q.svg) {
+        html += `<div class="svg-box">${q.svg}</div>`;
+      }
+
+      if (q.type === "radio") {
+        html += `<div class="options-list">`;
+        q.options.forEach((opt) => {
+          const checked = appState.answers[q.id] === opt ? "checked" : "";
+          const disabled = appState.submitted ? "disabled" : "";
+          html += `
+            <label class="option-label">
+              <input type="radio" name="${q.id}" value="${opt}" ${checked} ${disabled}
+                onchange="handleAnswer('${q.id}', this.value)" />
+              <span>${opt}</span>
+            </label>
+          `;
+        });
+        html += `</div>`;
+      } else if (q.type === "select") {
+        const disabled = appState.submitted ? "disabled" : "";
+        html += `
+          <select ${disabled} onchange="handleAnswer('${q.id}', this.value)">
+            <option value="">-- انتخاب پاسخ مناسب --</option>
+            ${q.options.map(opt => `
+              <option value="${opt}" ${appState.answers[q.id] === opt ? "selected" : ""}>${opt}</option>
+            `).join("")}
+          </select>
+        `;
+      } else if (q.type === "step_by_step") {
+        const stepAns = appState.answers[q.id] || {};
+        const disabled = appState.submitted ? "disabled" : "";
+        q.steps.forEach((st) => {
+          const val = stepAns[st.stepId] !== undefined ? stepAns[st.stepId] : "";
+          html += `
+            <div class="step-box">
+              <div class="step-header">
+                <span>${st.label}</span>
+                <span>(${st.score} نمره)</span>
+              </div>
+          `;
+          if (st.inputType === "number") {
+            html += `
+              <input type="number" step="any" value="${val}" ${disabled}
+                oninput="handleStepAnswer('${q.id}', '${st.stepId}', this.value)" />
+            `;
+          } else {
+            html += `
+              <select ${disabled} onchange="handleStepAnswer('${q.id}', '${st.stepId}', this.value)">
+                <option value="">-- انتخاب گام صحیح --</option>
+                ${st.options.map(opt => `
+                  <option value="${opt}" ${val === opt ? "selected" : ""}>${opt}</option>
+                `).join("")}
+              </select>
+            `;
+          }
+          if (appState.submitted) {
+            const isStepOk = checkStepCorrect(st, val);
+            html += `
+              <div class="feedback-tag ${isStepOk ? "feedback-correct" : "feedback-wrong"}">
+                ${isStepOk ? "✓ صحیح (+ " + st.score + " نمره)" : "✕ نادرست | پاسخ صحیح: " + st.answer}
+              </div>
+            `;
+          }
+          html += `</div>`;
+        });
+      }
+
+      if (appState.submitted && q.type !== "step_by_step") {
+        const isOk = appState.answers[q.id] === q.answer;
+        html += `
+          <div class="feedback-tag ${isOk ? "feedback-correct" : "feedback-wrong"}">
+            ${isOk ? "✓ پاسخ صحیح (+ " + q.score + " نمره)" : "✕ پاسخ نادرست | پاسخ صحیح: " + q.answer}
+          </div>
+        `;
+      }
+
+      card.innerHTML = html;
+      container.appendChild(card);
+    });
+
+    updateNavStatus();
+
+    if (appState.submitted && appState.scoreResult) {
+      renderResultBanner();
+      document.getElementById("final-submit-btn").disabled = true;
+      document.getElementById("final-submit-btn").textContent = "آزمون ثبت نهایی شده است";
+    }
+  }
+
+  function handleAnswer(qId, value) {
+    if (appState.submitted) return;
+    appState.answers[qId] = value;
+    saveState();
+    updateNavStatus();
+  }
+
+  function handleStepAnswer(qId, stepId, value) {
+    if (appState.submitted) return;
+    if (!appState.answers[qId] || typeof appState.answers[qId] !== "object") {
+      appState.answers[qId] = {};
+    }
+    appState.answers[qId][stepId] = value;
+    saveState();
+    updateNavStatus();
+  }
+
+  function updateNavStatus() {
+    const questions = getActiveQuestions();
+    let answeredCount = 0;
+
+    questions.forEach((q) => {
+      let isAnswered = false;
+      const ans = appState.answers[q.id];
+      if (q.type === "step_by_step") {
+        if (ans && Object.values(ans).some(v => v !== "" && v !== undefined)) {
+          isAnswered = true;
+        }
+      } else if (ans !== "" && ans !== undefined) {
+        isAnswered = true;
+      }
+
+      const dot = document.getElementById(`nav-${q.id}`);
+      if (dot) {
+        dot.classList.toggle("answered", isAnswered);
+      }
+      if (isAnswered) answeredCount++;
+    });
+
+    document.getElementById("answered-count").textContent = `${answeredCount} از ${questions.length}`;
+  }
+
+  function checkStepCorrect(step, userVal) {
+    if (userVal === "" || userVal === undefined || userVal === null) return false;
+    if (step.inputType === "number") {
+      return Math.abs(parseFloat(userVal) - parseFloat(step.answer)) < 0.001;
+    }
+    return String(userVal).trim() === String(step.answer).trim();
+  }
+
+  function calculateGrade() {
+    const questions = getActiveQuestions();
+    let earned = 0;
+    let total = 0;
+    const detailsLines = [];
+
+    questions.forEach((q, idx) => {
+      total += q.score;
+      if (q.type === "step_by_step") {
+        let qEarned = 0;
+        const stepObj = appState.answers[q.id] || {};
+        q.steps.forEach((st) => {
+          if (checkStepCorrect(st, stepObj[st.stepId])) {
+            qEarned += st.score;
+          }
+        });
+        earned += qEarned;
+        detailsLines.push(`س${idx + 1}(تشریحی): ${qEarned}/${q.score}`);
+      } else {
+        const isCorrect = appState.answers[q.id] === q.answer;
+        const qEarned = isCorrect ? q.score : 0;
+        earned += qEarned;
+        detailsLines.push(`س${idx + 1}: ${qEarned}/${q.score}`);
+      }
+    });
+
+    earned = Math.round(earned * 100) / 100;
+    total = Math.round(total * 100) / 100;
+
+    return {
+      earned,
+      total,
+      summaryText: `[پایه: ${appState.studentGrade} | نوبت: ${appState.slotType === "makeup" ? "جبرانی ۲۰:۰۰" : "اصلی ۰۹:۴۵"} | دبیر: ${ACTIVE_TEACHER}] ` + detailsLines.join(" | ")
+    };
+  }
+
+  function renderResultBanner() {
+    const res = appState.scoreResult;
+    const bannerBox = document.getElementById("result-summary-container");
+    bannerBox.innerHTML = `
+      <div class="result-banner glass">
+        <div style="font-size: 0.95rem; color: var(--text-muted);">کارنامه اولیه آزمون — ${ACTIVE_SUBJECT}</div>
+        <div style="font-size: 2.1rem; font-weight: 900; color: var(--accent); margin: 8px 0;">
+          نمره کسب‌شده: ${res.earned} از ${res.total}
+        </div>
+        <div style="font-size: 0.9rem;">
+          دانش‌آموز: <strong>${appState.studentName}</strong> | پایه: <strong>${appState.studentGrade}</strong> | دبیر: <strong>${ACTIVE_TEACHER}</strong>
+        </div>
+      </div>
+    `;
+  }
+
+  // =========================================================================
+  // ۷. ارسال به دیتابیس SUPABASE
+  // =========================================================================
+  async function sendToSupabase(studentName, score, totalScore, detailsText) {
+    const payload = {
+      Student_name: studentName,
+      School_name: ACTIVE_SCHOOL,
+      Subject: ACTIVE_SUBJECT,
+      Score: parseFloat(score),
+      Total_score: parseFloat(totalScore),
+      Details: detailsText
+    };
+
+    const response = await fetch(`${SUPABASE_URL}/rest/v1/Students`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": SUPABASE_KEY,
+        "Authorization": `Bearer ${SUPABASE_KEY}`,
+        "Prefer": "return=minimal"
+      },
+      body: JSON.stringify(payload)
+    });
+
+    if (!response.ok) {
+      throw new Error(`خطای سرور: ${response.status}`);
+    }
+    return true;
+  }
+
+  async function finalizeAndSubmit(autoTimeout = false) {
+    if (appState.submitted) return;
+
+    if (!autoTimeout) {
+      const ok = confirm("آیا از ثبت نهایی پاسخ‌ها مطمئن هستید؟ پس از تایید، امکان تغییر پاسخ‌ها وجود نخواهد داشت.");
+      if (!ok) return;
+    }
+
+    clearInterval(timerInterval);
+    appState.submitted = true;
+    appState.scoreResult = calculateGrade();
+    saveState();
+
+    renderExam();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+
+    const statusBox = document.getElementById("supabase-status");
+    statusBox.style.color = "var(--accent)";
+    statusBox.textContent = "در حال ارسال نمره به سرور Supabase...";
+
+    try {
+      await sendToSupabase(
+        appState.studentName,
+        appState.scoreResult.earned,
+        appState.scoreResult.total,
+        appState.scoreResult.summaryText
+      );
+      appState.supabaseSynced = true;
+      saveState();
+      statusBox.style.color = "var(--success)";
+      statusBox.textContent = "✅ نمره شما با موفقیت در دیتابیس ثبت شد.";
+    } catch (err) {
+      statusBox.style.color = "var(--danger)";
+      statusBox.innerHTML = `
+        ❌ خطا در اتصال به اینترنت یا سرور.
+        <button type="button" class="btn" style="margin-top:8px; padding:8px; font-size:0.85rem;" onclick="retrySupabaseSync()">
+          تلاش مجدد برای ارسال نمره
+        </button>
+      `;
+    }
+  }
+
+  async function retrySupabaseSync() {
+    if (!appState.scoreResult) return;
+    const statusBox = document.getElementById("supabase-status");
+    statusBox.style.color = "var(--accent)";
+    statusBox.textContent = "در حال تلاش مجدد...";
+    try {
+      await sendToSupabase(
+        appState.studentName,
+        appState.scoreResult.earned,
+        appState.scoreResult.total,
+        appState.scoreResult.summaryText
+      );
+      appState.supabaseSynced = true;
+      saveState();
+      statusBox.style.color = "var(--success)";
+      statusBox.textContent = "✅ نمره شما با موفقیت ثبت شد.";
+    } catch (e) {
+      statusBox.style.color = "var(--danger)";
+      statusBox.textContent = "❌ ارسال ناموفق بود. اتصال اینترنت را بررسی کنید.";
+    }
+  }
+
+  // =========================================================================
+  // ۸. تایمر آزمون و اسکرول
+  // =========================================================================
+  function startExamTimer() {
+    const timerBox = document.getElementById("live-timer-box");
+    const timerText = document.getElementById("exam-timer-text");
+    timerBox.classList.remove("hidden");
+
+    const updateDisplay = () => {
+      const m = Math.floor(appState.remainingSeconds / 60);
+      const s = appState.remainingSeconds % 60;
+      timerText.textContent = `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+      if (appState.remainingSeconds <= 180) {
+        timerBox.classList.add("danger");
+      } else {
+        timerBox.classList.remove("danger");
+      }
+    };
+
+    updateDisplay();
+    if (appState.submitted) return;
+
+    clearInterval(timerInterval);
+    timerInterval = setInterval(() => {
+      if (appState.remainingSeconds > 0) {
+        appState.remainingSeconds--;
+        saveState();
+        updateDisplay();
+      } else {
+        clearInterval(timerInterval);
+        finalizeAndSubmit(true);
+      }
+    }, 1000);
+  }
+
+  // =========================================================================
+  // ۹. پنل مدیریت مخفی دبیر (رمز ۹۱۶۲)
+  // =========================================================================
+  let secretClicks = 0;
+  let secretClickTimer = null;
+
+  function openAdminModal() {
+    document.getElementById("admin-modal").classList.remove("hidden");
+    document.getElementById("admin-auth-step").classList.remove("hidden");
+    document.getElementById("admin-actions-step").classList.add("hidden");
+    document.getElementById("admin-pass-input").value = "";
+    document.getElementById("admin-auth-error").classList.add("hidden");
+    setTimeout(() => document.getElementById("admin-pass-input").focus(), 100);
+  }
+
+  document.getElementById("secret-title").addEventListener("click", () => {
+    secretClicks++;
+    clearTimeout(secretClickTimer);
+    secretClickTimer = setTimeout(() => { secretClicks = 0; }, 1500);
+    if (secretClicks >= 5) {
+      secretClicks = 0;
+      openAdminModal();
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.ctrlKey && e.shiftKey && (e.key === "L" || e.key === "l" || e.code === "KeyL")) {
+      e.preventDefault();
+      openAdminModal();
+    }
+  });
+
+  document.getElementById("close-admin-btn").onclick = () => {
+    document.getElementById("admin-modal").classList.add("hidden");
+  };
+
+  document.getElementById("admin-login-btn").onclick = () => {
+    const val = document.getElementById("admin-pass-input").value.trim();
+    if (val === ADMIN_PASSWORD) {
+      document.getElementById("admin-auth-step").classList.add("hidden");
+      document.getElementById("admin-actions-step").classList.remove("hidden");
+      const ov = localStorage.getItem(OVERRIDE_KEY);
+      document.getElementById("admin-lock-status").textContent =
+        ov ? `بازگشایی دستی (${ov === "makeup" ? "نوبت جبرانی ۲۰:۰۰" : "نوبت اول ۰۹:۴۵"})` : "تابع زمان‌بندی سیستم";
+    } else {
+      document.getElementById("admin-auth-error").classList.remove("hidden");
+    }
+  };
+
+  document.getElementById("unlock-time-btn").onclick = () => {
+    localStorage.setItem(OVERRIDE_KEY, "main");
+    updateEntryScreenLock();
+    alert("قفل زمان‌بندی برای نوبت اول (۰۹:۴۵) باز شد.");
+    document.getElementById("admin-modal").classList.add("hidden");
+  };
+
+  document.getElementById("unlock-makeup-btn").onclick = () => {
+    localStorage.setItem(OVERRIDE_KEY, "makeup");
+    updateEntryScreenLock();
+    alert("قفل زمان‌بندی برای نوبت جبرانی (۲۰:۰۰ با سوالات جدید) باز شد.");
+    document.getElementById("admin-modal").classList.add("hidden");
+  };
+
+  document.getElementById("reset-exam-btn").onclick = () => {
+    localStorage.removeItem(STORAGE_KEY);
+    clearInterval(timerInterval);
+    location.reload();
+  };
+
+  // =========================================================================
+  // ۱۰. رویدادهای شروع، تم، ریپل و راه‌اندازی اولیه
+  // =========================================================================
+  document.getElementById("login-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const status = evaluateSchedule();
+    const errBox = document.getElementById("login-error");
+
+    if (!status.isOpen) {
+      errBox.textContent = "آزمون در حال حاضر قفل است.";
+      errBox.classList.remove("hidden");
+      return;
+    }
+
+    const nameVal = document.getElementById("student-name").value.trim();
+    const gradeVal = document.getElementById("student-grade").value;
+
+    if (nameVal.length < 3) {
+      errBox.textContent = "لطفاً نام و نام خانوادگی کامل خود را وارد کنید.";
+      errBox.classList.remove("hidden");
+      return;
+    }
+
+    if (!gradeVal) {
+      errBox.textContent = "لطفاً پایه تحصیلی را انتخاب کنید.";
+      errBox.classList.remove("hidden");
+      return;
+    }
+
+    errBox.classList.add("hidden");
+    appState.started = true;
+    appState.slotType = status.slot;
+    appState.studentName = nameVal;
+    appState.studentGrade = gradeVal;
+    saveState();
+
+    switchToExamScreen();
+  });
+
+  function switchToExamScreen() {
+    document.getElementById("entry-screen").classList.add("hidden");
+    document.getElementById("exam-screen").classList.remove("hidden");
+    renderExam();
+    startExamTimer();
+  }
+
+  document.getElementById("final-submit-btn").addEventListener("click", () => {
+    finalizeAndSubmit(false);
+  });
+
+  const themeToggle = document.getElementById("theme-toggle");
+  themeToggle.addEventListener("click", () => {
+    const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+    document.documentElement.setAttribute("data-theme", isDark ? "light" : "dark");
+    localStorage.setItem("bahar_theme", isDark ? "light" : "dark");
+  });
+
+  window.addEventListener("scroll", () => {
+    const winScroll = document.documentElement.scrollTop || document.body.scrollTop;
+    const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+    const scrolled = height > 0 ? (winScroll / height) * 100 : 0;
+    document.getElementById("scroll-progress").style.width = scrolled + "%";
+  });
+
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest(".btn");
+    if (!btn || btn.disabled) return;
+    const circle = document.createElement("span");
+    const diameter = Math.max(btn.clientWidth, btn.clientHeight);
+    const radius = diameter / 2;
+    const rect = btn.getBoundingClientRect();
+    circle.style.width = circle.style.height = `${diameter}px`;
+    circle.style.left = `${e.clientX - rect.left - radius}px`;
+    circle.style.top = `${e.clientY - rect.top - radius}px`;
+    circle.classList.add("ripple");
+    const oldRipple = btn.querySelector(".ripple");
+    if (oldRipple) oldRipple.remove();
+    btn.appendChild(circle);
+  });
+
+  (function init() {
+    const savedTheme = localStorage.getItem("bahar_theme");
+    if (savedTheme) {
+      document.documentElement.setAttribute("data-theme", savedTheme);
+    }
+
+    loadState();
+
+    if (appState.started) {
+      switchToExamScreen();
+      if (appState.submitted && appState.supabaseSynced) {
+        const statusBox = document.getElementById("supabase-status");
+        statusBox.style.color = "var(--success)";
+        statusBox.textContent = "✅ نمره شما قبلاً در دیتابیس ثبت شده است.";
+      }
+    } else {
+      updateEntryScreenLock();
+      lockInterval = setInterval(updateEntryScreenLock, 1000);
+    }
+  })();
+</script>
+</body>
+</html>
