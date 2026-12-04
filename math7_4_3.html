@@ -1,0 +1,2682 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>سامانه جامع آموزش و ارزیابی | ریاضی هفتم فصل چهارم جلسه سوم</title>
+  <style>
+    :root {
+      --bg-base: #060913;
+      --bg-surface: #0f172a;
+      --glass-bg: rgba(15, 23, 42, 0.78);
+      --glass-border: rgba(56, 189, 248, 0.22);
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --neon-cyan: #06b6d4;
+      --neon-blue: #3b82f6;
+      --neon-purple: #8b5cf6;
+      --neon-emerald: #10b981;
+      --neon-amber: #f59e0b;
+      --neon-rose: #f43f5e;
+      --glow-cyan: 0 0 18px rgba(6, 182, 212, 0.35);
+      --glow-purple: 0 0 18px rgba(139, 92, 246, 0.35);
+      --radius: 18px;
+      --transition: all 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    [data-theme="light"] {
+      --bg-base: #eef2f6;
+      --bg-surface: #ffffff;
+      --glass-bg: rgba(255, 255, 255, 0.88);
+      --glass-border: rgba(37, 99, 235, 0.22);
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --neon-cyan: #0284c7;
+      --neon-blue: #2563eb;
+      --neon-purple: #7c3aed;
+      --neon-emerald: #059669;
+      --neon-amber: #d97706;
+      --neon-rose: #e11d48;
+      --glow-cyan: 0 6px 20px rgba(2, 132, 199, 0.14);
+      --glow-purple: 0 6px 20px rgba(124, 58, 237, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Vazirmatn', 'IRANSans', Tahoma, system-ui, -apple-system, sans-serif;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.8;
+      overflow-x: hidden;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    #bg-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .app-wrapper {
+      position: relative;
+      z-index: 2;
+      min-height: 100vh;
+    }
+
+    .glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glow-cyan);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Buttons & Inputs */
+    .btn {
+      position: relative;
+      overflow: hidden;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 20px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: #fff;
+      background: linear-gradient(135deg, var(--neon-blue), var(--neon-cyan));
+      transition: var(--transition);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+    }
+
+    .btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(6, 182, 212, 0.4);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-secondary {
+      background: var(--bg-surface);
+      color: var(--text-main);
+      border: 1px solid var(--glass-border);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      border-color: var(--neon-cyan);
+      color: var(--neon-cyan);
+    }
+
+    .btn-emerald {
+      background: linear-gradient(135deg, #059669, #10b981);
+    }
+
+    .btn-purple {
+      background: linear-gradient(135deg, #6d28d9, #8b5cf6);
+    }
+
+    .btn-danger {
+      background: linear-gradient(135deg, #be123c, #f43f5e);
+    }
+
+    input[type="text"], input[type="password"], input[type="number"], textarea, select {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--glass-border);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      font-size: 0.96rem;
+      transition: var(--transition);
+    }
+
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--neon-cyan);
+      box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.2);
+    }
+
+    /* ==================== SCREEN 1: LOCK SCREEN ==================== */
+    #lock-screen {
+      min-height: 100vh;
+      padding: 28px 16px 60px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      overflow-y: auto;
+    }
+
+    .lock-container {
+      max-width: 760px;
+      width: 100%;
+      border-radius: 24px;
+      padding: 32px 26px;
+      margin-top: 10px;
+    }
+
+    .lock-header {
+      text-align: center;
+      border-bottom: 1px solid var(--glass-border);
+      padding-bottom: 20px;
+      margin-bottom: 22px;
+    }
+
+    .lock-badge {
+      display: inline-block;
+      padding: 5px 16px;
+      border-radius: 99px;
+      background: rgba(6, 182, 212, 0.14);
+      border: 1px solid var(--neon-cyan);
+      color: var(--neon-cyan);
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .lock-title {
+      font-size: 1.55rem;
+      font-weight: 900;
+      margin-bottom: 6px;
+      user-select: none;
+    }
+
+    .lock-meta-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .lock-meta-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--glass-border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      text-align: center;
+    }
+
+    .lock-meta-card span {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .lock-meta-card strong {
+      font-size: 0.98rem;
+      color: var(--neon-cyan);
+    }
+
+    .countdown-panel {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.14), rgba(244, 63, 94, 0.12));
+      border: 1px solid var(--neon-amber);
+      border-radius: 18px;
+      padding: 20px;
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .countdown-label {
+      font-weight: 700;
+      color: var(--neon-amber);
+      font-size: 0.98rem;
+      margin-bottom: 10px;
+    }
+
+    .countdown-grid {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      direction: ltr;
+    }
+
+    .time-unit {
+      background: var(--bg-surface);
+      border: 1px solid var(--glass-border);
+      border-radius: 14px;
+      padding: 10px 14px;
+      min-width: 72px;
+    }
+
+    .time-unit .num {
+      display: block;
+      font-size: 1.55rem;
+      font-weight: 900;
+      color: var(--neon-cyan);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .time-unit .lbl {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    /* Guide Cards inside Lock Screen */
+    .guide-section {
+      background: var(--bg-surface);
+      border: 1px solid var(--glass-border);
+      border-radius: 18px;
+      padding: 20px;
+      margin-top: 10px;
+    }
+
+    .guide-section h3 {
+      font-size: 1.08rem;
+      color: var(--neon-cyan);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .guide-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .guide-list li {
+      background: rgba(56, 189, 248, 0.06);
+      border-right: 3px solid var(--neon-cyan);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+    }
+
+    .guide-list li strong {
+      color: var(--neon-cyan);
+    }
+
+    /* ==================== SCREEN 2: LOGIN SCREEN ==================== */
+    #login-screen {
+      min-height: 100vh;
+      padding: 32px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .login-card {
+      max-width: 500px;
+      width: 100%;
+      padding: 32px;
+      border-radius: 24px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-group label {
+      display: block;
+      font-weight: 700;
+      font-size: 0.92rem;
+      margin-bottom: 6px;
+    }
+
+    .readonly-field {
+      background: rgba(148, 163, 184, 0.1) !important;
+      color: var(--text-muted) !important;
+      font-weight: 700;
+      cursor: default;
+    }
+
+    /* ==================== SCREEN 3: MAIN DASHBOARD ==================== */
+    .top-navbar {
+      position: sticky;
+      top: 0;
+      z-index: 80;
+      padding: 12px 20px;
+      border-bottom: 1px solid var(--glass-border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .nav-title {
+      font-weight: 900;
+      font-size: 1.05rem;
+      color: var(--neon-cyan);
+    }
+
+    .nav-sub {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .hud-stats {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .hud-pill {
+      background: var(--bg-surface);
+      border: 1px solid var(--glass-border);
+      padding: 6px 14px;
+      border-radius: 99px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hud-pill.xp {
+      color: var(--neon-amber);
+      border-color: rgba(245, 158, 11, 0.4);
+    }
+
+    .hud-pill.level {
+      color: var(--neon-purple);
+      border-color: rgba(139, 92, 246, 0.4);
+    }
+
+    .hud-pill.progress {
+      color: var(--neon-emerald);
+      border-color: rgba(16, 185, 129, 0.4);
+    }
+
+    .icon-action {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--glass-border);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: var(--transition);
+    }
+
+    .icon-action:hover {
+      border-color: var(--neon-cyan);
+      color: var(--neon-cyan);
+    }
+
+    .dashboard-layout {
+      max-width: 1260px;
+      margin: 24px auto;
+      padding: 0 16px 60px;
+      display: grid;
+      grid-template-columns: 270px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 920px) {
+      .dashboard-layout {
+        grid-template-columns: 1fr;
+      }
+      .sidebar-menu {
+        position: static !important;
+      }
+    }
+
+    .sidebar-menu {
+      position: sticky;
+      top: 82px;
+      border-radius: 20px;
+      padding: 18px;
+    }
+
+    .sidebar-header {
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--glass-border);
+    }
+
+    .menu-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .menu-item {
+      width: 100%;
+      text-align: right;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-main);
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: var(--transition);
+    }
+
+    .menu-item:hover {
+      background: rgba(6, 182, 212, 0.1);
+      border-color: rgba(6, 182, 212, 0.3);
+    }
+
+    .menu-item.active {
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.25), rgba(6, 182, 212, 0.25));
+      border-color: var(--neon-cyan);
+      color: var(--neon-cyan);
+    }
+
+    .menu-item .done-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--neon-emerald);
+      display: none;
+    }
+
+    .menu-item.completed .done-dot {
+      display: inline-block;
+    }
+
+    /* Content Modules */
+    .module-panel {
+      border-radius: 22px;
+      padding: 26px;
+      animation: fadeSlide 0.3s ease;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .module-title-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 16px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--glass-border);
+    }
+
+    .module-title-bar h2 {
+      font-size: 1.35rem;
+      color: var(--neon-cyan);
+    }
+
+    .xp-tag {
+      background: rgba(245, 158, 11, 0.15);
+      border: 1px solid var(--neon-amber);
+      color: var(--neon-amber);
+      padding: 4px 12px;
+      border-radius: 99px;
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
+    .card-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .card-box h3 {
+      font-size: 1.06rem;
+      color: var(--neon-cyan);
+      margin-bottom: 10px;
+    }
+
+    .formula-pill {
+      display: inline-block;
+      background: rgba(6, 182, 212, 0.12);
+      border: 1px solid var(--neon-cyan);
+      color: var(--neon-cyan);
+      padding: 6px 14px;
+      border-radius: 10px;
+      font-weight: 800;
+      margin: 6px 0;
+      font-size: 1rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    table.styled-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0;
+      font-size: 0.92rem;
+    }
+
+    table.styled-table th, table.styled-table td {
+      border: 1px solid var(--glass-border);
+      padding: 10px 12px;
+      text-align: center;
+    }
+
+    table.styled-table th {
+      background: rgba(6, 182, 212, 0.15);
+      color: var(--neon-cyan);
+    }
+
+    /* Flashcards */
+    .flashcard {
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.15), rgba(139, 92, 246, 0.15));
+      border: 1px solid var(--neon-purple);
+      border-radius: 16px;
+      padding: 20px;
+      cursor: pointer;
+      text-align: center;
+      min-height: 130px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      transition: var(--transition);
+    }
+
+    .flashcard:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--glow-purple);
+    }
+
+    /* Virtual Lab Canvas */
+    .lab-canvas-wrap {
+      background: #070d19;
+      border: 1px solid var(--neon-cyan);
+      border-radius: 18px;
+      padding: 12px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    #transform-lab-canvas {
+      max-width: 100%;
+      height: auto;
+      border-radius: 12px;
+    }
+
+    /* Quiz & Assessment */
+    .q-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .opt-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--glass-border);
+      margin-top: 8px;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .opt-label:hover {
+      border-color: var(--neon-cyan);
+      background: rgba(6, 182, 212, 0.08);
+    }
+
+    .step-item {
+      background: rgba(15, 23, 42, 0.35);
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+
+    [data-theme="light"] .step-item {
+      background: #f8fafc;
+    }
+
+    .feedback-box {
+      margin-top: 10px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .fb-ok {
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid var(--neon-emerald);
+      color: var(--neon-emerald);
+    }
+
+    .fb-warn {
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid var(--neon-amber);
+      color: var(--neon-amber);
+    }
+
+    .fb-err {
+      background: rgba(244, 63, 94, 0.16);
+      border: 1px solid var(--neon-rose);
+      color: var(--neon-rose);
+    }
+
+    /* Toast Notification */
+    .toast-container {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .toast {
+      background: var(--bg-surface);
+      border: 1px solid var(--neon-cyan);
+      box-shadow: var(--glow-cyan);
+      color: var(--text-main);
+      padding: 12px 18px;
+      border-radius: 14px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      animation: fadeSlide 0.25s ease;
+    }
+
+    /* Secret Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(8px);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-box {
+      max-width: 420px;
+      width: 100%;
+      border-radius: 20px;
+      padding: 26px;
+    }
+
+    .preview-img {
+      max-width: 100%;
+      max-height: 260px;
+      border-radius: 12px;
+      border: 1px solid var(--neon-cyan);
+      margin-top: 12px;
+      display: block;
+    }
+
+    .wheel-box {
+      text-align: center;
+      padding: 16px;
+    }
+
+    .tab-btns {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+
+<div class="app-wrapper">
+
+  <!-- ==================== SCREEN 1: LOCK SCREEN ==================== -->
+  <section id="lock-screen">
+    <div class="lock-container glass">
+      <div class="lock-header">
+        <span class="lock-badge">سامانه آموزشی هوشمند</span>
+        <h1 class="lock-title" id="secret-lock-trigger">درگاه ورود به جلسه آموزشی</h1>
+        <p style="color: var(--text-muted); font-size: 0.92rem;">مدرسه بهار دانش | دبیر: برزگری</p>
+      </div>
+
+      <div class="lock-meta-row">
+        <div class="lock-meta-card">
+          <span>نام درس</span>
+          <strong>ریاضی</strong>
+        </div>
+        <div class="lock-meta-card">
+          <span>پایه تحصیلی</span>
+          <strong>هفتم</strong>
+        </div>
+        <div class="lock-meta-card">
+          <span>تاریخ شروع</span>
+          <strong>یکشنبه ۱۵ آذر ۱۴۰۵</strong>
+        </div>
+        <div class="lock-meta-card">
+          <span>ساعت شروع</span>
+          <strong>۱۱:۰۰ صبح</strong>
+        </div>
+      </div>
+
+      <div class="countdown-panel">
+        <div class="countdown-label" id="lock-status-text">زمان باقی‌مانده تا بازگشایی سامانه:</div>
+        <div class="countdown-grid">
+          <div class="time-unit">
+            <span class="num" id="cd-days">00</span>
+            <span class="lbl">روز</span>
+          </div>
+          <div class="time-unit">
+            <span class="num" id="cd-hours">00</span>
+            <span class="lbl">ساعت</span>
+          </div>
+          <div class="time-unit">
+            <span class="num" id="cd-mins">00</span>
+            <span class="lbl">دقیقه</span>
+          </div>
+          <div class="time-unit">
+            <span class="num" id="cd-secs">00</span>
+            <span class="lbl">ثانیه</span>
+          </div>
+        </div>
+        <div id="enter-login-wrap" class="hidden" style="margin-top: 18px;">
+          <button type="button" class="btn btn-emerald" id="proceed-to-login-btn" style="width: 100%;">
+            ورود به صفحه ثبت نام و شروع جلسه
+          </button>
+        </div>
+      </div>
+
+      <!-- راهنمای کار با سامانه، کسب امتیاز و ارسال نتایج نهایی -->
+      <div class="guide-section">
+        <h3>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="16" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+          </svg>
+          راهنمای کار با سامانه، کسب امتیاز (XP) و ثبت گزارش نهایی
+        </h3>
+        <ul class="guide-list">
+          <li>
+            <strong>۱. نحوه ورود و ثبت حضور:</strong> پس از باز شدن قفل زمانی در ساعت ۱۱:۰۰ صبح، نام و نام خانوادگی خود را به‌صورت کامل و فارسی وارد نمایید. پس از ورود به داشبورد، از بخش «حضور و غیاب» فرم ثبت حضور را تکمیل کنید.
+          </li>
+          <li>
+            <strong>۲. ساختار بخش‌های آموزشی و امتیازدهی (XP):</strong> هر بخش آموزشی دارای امتیاز مشخص است و هر فعالیت فقط <strong>یک بار</strong> امتیاز دارد (بازخوانی صفحه امتیاز تکراری ایجاد نمی‌کند):
+            ورود به سامانه (۵ امتیاز) | مشاهده آموزش جامع (۲۰ امتیاز) | مرور خلاصه هوشمند (۱۰ امتیاز) | تکمیل آزمایشگاه تبدیل‌های هندسی (۳۰ امتیاز) | نکات تشریحی و تستی (۱۰ امتیاز) | آزمون تستی (تا ۳۰ امتیاز) | آزمون تشریحی و نیمه‌تشریحی هوشمند (تا ۴۰ امتیاز) | ثبت تکالیف و بارگذاری تصویر (۱۵ امتیاز).
+          </li>
+          <li>
+            <strong>۳. نحوه پاسخ‌گویی در آزمون‌ها:</strong> سوالات آزمون به‌صورت چندمرحله‌ای، چندگزینه‌ای و گام‌به‌گام طراحی شده‌اند. در بخش‌های تشریحی، موتور تصحیح هوشمند پاسخ‌های معادل، تساوی‌های هم‌نهشتی و روش‌های درست حل را شناسایی کرده و نمره کامل یا جزئی لحاظ می‌کند.
+          </li>
+          <li>
+            <strong>۴. ثبت و ارسال گزارش نهایی به سامانه دبیر:</strong> پس از مطالعه بخش‌ها، بارگذاری تصویر تکالیف و انجام آزمون‌ها، وارد بخش <strong>«ثبت گزارش»</strong> شوید و دکمه <strong>«ثبت و ارسال گزارش»</strong> را بزنید. ارسال گزارش نهایی فقط یک بار مجاز است و عملکرد شما مستقیماً در کارنامه ثبت می‌شود.
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SCREEN 2: LOGIN SCREEN ==================== -->
+  <section id="login-screen" class="hidden">
+    <div class="login-card glass">
+      <div style="text-align: center; margin-bottom: 22px;">
+        <span class="lock-badge">احراز هویت دانش‌آموز</span>
+        <h2 style="font-size: 1.4rem; margin-top: 6px;">ورود به جلسه آموزشی</h2>
+        <p style="font-size: 0.88rem; color: var(--text-muted);">تکمیل نام و نام خانوادگی برای ثبت نمره و حضور الزامی است.</p>
+      </div>
+
+      <form id="student-login-form">
+        <div class="form-group">
+          <label for="inp-student-name">نام و نام خانوادگی (اجباری):</label>
+          <input type="text" id="inp-student-name" required autocomplete="off" />
+        </div>
+
+        <div class="form-group">
+          <label>پایه تحصیلی:</label>
+          <input type="text" id="inp-grade" class="readonly-field" readonly />
+        </div>
+
+        <div class="form-group">
+          <label>نام مدرسه:</label>
+          <input type="text" id="inp-school" class="readonly-field" readonly />
+        </div>
+
+        <div class="form-group">
+          <label>نام درس و مبحث:</label>
+          <input type="text" id="inp-subject" class="readonly-field" readonly />
+        </div>
+
+        <div id="login-err-msg" class="feedback-box fb-err hidden" style="margin-bottom: 14px;"></div>
+
+        <button type="submit" class="btn" style="width: 100%;">
+          ورود به داشبورد آموزشی (+۵ XP)
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ==================== SCREEN 3: MAIN DASHBOARD ==================== -->
+  <section id="dashboard-screen" class="hidden">
+    <header class="top-navbar glass">
+      <div class="nav-brand">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--neon-cyan);">
+          <polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"></polygon>
+          <line x1="12" y1="22" x2="12" y2="15.5"></line>
+          <polyline points="22 8.5 12 15.5 2 8.5"></polyline>
+        </svg>
+        <div>
+          <div class="nav-title" id="dash-subject-title">ریاضی 7 - فصل 4 - بخش 3</div>
+          <div class="nav-sub" id="dash-student-meta">مدرسه بهار دانش | دبیر: برزگری</div>
+        </div>
+      </div>
+
+      <div class="hud-stats">
+        <div class="hud-pill xp" title="امتیاز کل کسب‌شده">
+          <span>XP:</span>
+          <span id="hud-xp">0</span> / <span id="hud-max-xp">160</span>
+        </div>
+        <div class="hud-pill level" title="سطح علمی">
+          <span>سطح:</span>
+          <span id="hud-level">۱</span>
+        </div>
+        <div class="hud-pill progress" title="درصد پیشرفت جلسه">
+          <span>پیشرفت:</span>
+          <span id="hud-progress">0%</span>
+        </div>
+        <button type="button" class="icon-action" id="sound-toggle-btn" title="صدای سیستم">
+          <svg id="sound-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          </svg>
+        </button>
+        <button type="button" class="icon-action" id="theme-toggle-btn" title="تغییر تم روشن/تاریک">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="dashboard-layout">
+      <!-- Sidebar Menu -->
+      <aside class="sidebar-menu glass">
+        <div class="sidebar-header">
+          <div style="font-weight: 800; font-size: 0.96rem;" id="side-student-name">دانش‌آموز</div>
+          <div style="font-size: 0.8rem; color: var(--text-muted);">زمان حضور زنده: <strong id="live-study-timer" style="color: var(--neon-cyan);">00:00</strong></div>
+        </div>
+        <nav class="menu-list" id="sidebar-nav-list"></nav>
+      </aside>
+
+      <!-- Main Dynamic Panel -->
+      <main id="main-module-area"></main>
+    </div>
+  </section>
+
+</div>
+
+<!-- Secret Admin Modal (Password: 9162) -->
+<div id="secret-admin-modal" class="modal-backdrop hidden">
+  <div class="modal-box glass">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+      <h3 style="color: var(--neon-cyan); font-size: 1.1rem;">مدیریت سامانه (دبیر)</h3>
+      <button type="button" class="icon-action" id="close-secret-modal">✕</button>
+    </div>
+
+    <div id="secret-pass-view">
+      <div class="form-group">
+        <label for="secret-pass-input">رمز عبور دبیر را وارد کنید:</label>
+        <input type="password" id="secret-pass-input" autocomplete="off" />
+      </div>
+      <div id="secret-pass-err" class="feedback-box fb-err hidden" style="margin-bottom: 12px;">رمز عبور نادرست است.</div>
+      <button type="button" class="btn" id="verify-secret-btn" style="width: 100%;">تایید ورود</button>
+    </div>
+
+    <div id="secret-controls-view" class="hidden" style="display: flex; flex-direction: column; gap: 12px;">
+      <div class="card-box" style="margin-bottom: 0; font-size: 0.88rem;">
+        وضعیت قفل زمانی: <strong id="admin-lock-state-text" style="color: var(--neon-cyan);">فعال</strong>
+      </div>
+      <button type="button" class="btn btn-emerald" id="admin-unlock-btn" style="width: 100%;">
+        باز کردن دستی قفل زمانی (فعال‌سازی فوری)
+      </button>
+      <button type="button" class="btn btn-purple" id="admin-allow-retake-btn" style="width: 100%;">
+        اجازه انجام مجدد آزمون‌ها و گزارش
+      </button>
+      <button type="button" class="btn btn-danger" id="admin-full-reset-btn" style="width: 100%;">
+        ریست کامل اطلاعات، امتیازها و بازگشت به قفل
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" id="toast-container"></div>
+
+<script>
+  // =========================================================================
+  // ۱. تنظیمات متغیرهای پروژه (قابل ویرایش آسان توسط دبیر برای هر جلسه)
+  // =========================================================================
+  const PROJECT_CONFIG = {
+    schoolName: "مدرسه بهار دانش",
+    grade: "هفتم",
+    courseName: "ریاضی",
+    subjectTitle: "ریاضی 7 - فصل 4 - بخش 3",
+    topicSubtitle: "انتقال، تقارن، دوران و هم‌نهشتی (تبدیلات هندسی و شکل‌های مساوی)",
+    teacherName: "برزگری",
+
+    // زمان شروع: یکشنبه ۱۵ آذر ۱۴۰۵ ساعت ۱۱:۰۰ صبح (برابر با 2026-12-06T11:00:00)
+    // پس از زمان شروع، سامانه برای همیشه فعال می‌ماند (endDateTime خالی است).
+    startDateTime: "2026-12-06T11:00:00",
+    endDateTime: "",
+
+    // تنظیمات اتصال به پایگاه داده Supabase
+    supabaseUrl: "https://tpwdrzwfzdbmwqlblntu.supabase.co",
+    supabaseKey: "sb_publishable_ASPIzP1XV1iSweCV43Oy9Q_PCkz5htN",
+    adminPassword: "9162",
+
+    // لینک‌های جلسه و حضور و غیاب
+    attendanceUrl: "https://a.digiform.ir/wb51563e79",
+    sessionVideoUrl: "https://www.aparat.com/v/1L0FZ",
+    sessionVideoTitle: "ریاضی 7 - فصل 4 - بخش 3 (انتقال، تقارن، دوران و هم‌نهشتی)",
+
+    // فعال‌سازی بخش‌های داشبورد
+    enabledSections: {
+      overview: true,
+      lesson: true,
+      summary: true,
+      examTips: true,
+      testTraps: true,
+      lab: true,
+      mcqExam: true,
+      descriptiveExam: true,
+      semiDescriptiveExam: true,
+      attendance: true,
+      sessionLink: true,
+      homework: true,
+      announcements: true,
+      creativeHub: true,
+      progressReport: true,
+      finalReport: true
+    },
+
+    // تکالیف جلسه
+    homeworkItems: [
+      "تمرین صفحه ۴۹ کتاب درسی (سوال ۱: دوران ۹۰ درجه شکل A حول نقطه O در جهت عقربه‌های ساعت و رسم قرینه نسبت به خط d و بررسی تساوی هر سه شکل)",
+      "تمرین صفحه ۵۲ کتاب درسی (سوالات ۱ تا ۵ مربوط به چهارضلعی‌ها با اضلاع برابر، رسم شکل واسط B بین A و C، یافتن شکل‌های مساوی و هم‌نهشت و کاشی‌کاری)",
+      "بارگذاری تصویر واضح از دفتر حل تمرین‌ها در همین پنل جهت ثبت نهایی"
+    ],
+
+    // اطلاعیه‌های جلسه
+    announcements: [
+      "دانش‌آموزان گرامی، ثبت حضور در فرم مربوطه و بارگذاری تصویر تکالیف تمرین صفحه ۴۹ و ۵۲ پیش از ارسال گزارش نهایی الزامی است.",
+      "پیشنیاز این مبحث: ندارد — تمام مفاهیم تبدیلات هندسی (انتقال، تقارن و دوران) و هم‌نهشتی از پایه در بخش آموزش جامع ارائه شده است.",
+      "در آزمون‌های تشریحی و نیمه‌تشریحی، نوشتن ترتیب درست رأس‌های متناظر در تساوی هم‌نهشتی دارای بارم مستقل است."
+    ]
+  };
+
+  // کلیدهای ذخیره‌سازی محلی اختصاصی این جلسه
+  const STORAGE_KEY = "bahar_math7_s4_b3_state_v1";
+  const UNLOCK_OVERRIDE_KEY = "bahar_math7_s4_b3_unlocked";
+
+  // =========================================================================
+  // ۲. وضعیت و داده‌های دانش‌آموز (Anti-Cheat + LocalStorage)
+  // =========================================================================
+  let state = {
+    loggedIn: false,
+    studentName: "",
+    firstLoginTime: null,
+    lastExitTime: null,
+    loginCount: 0,
+    studySeconds: 0,
+    xp: 0,
+    maxXp: 160,
+    earnedFlags: {},
+    completedModules: {},
+    badges: [],
+    achievements: [],
+    wheelSpun: false,
+    wheelBonus: 0,
+    attendanceClicked: false,
+    videoWatched: false,
+    homeworkUploaded: false,
+    homeworkImageData: "",
+    homeworkFileName: "",
+    mcqSubmitted: false,
+    mcqScore: 0,
+    mcqMax: 30,
+    mcqDetails: "",
+    descSubmitted: false,
+    descScore: 0,
+    descMax: 25,
+    descDetails: "",
+    semiSubmitted: false,
+    semiScore: 0,
+    semiMax: 15,
+    semiDetails: "",
+    finalReportSent: false,
+    finalReportTime: null,
+    activeTab: "overview",
+    soundEnabled: true
+  };
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        state = { ...state, ...parsed };
+      }
+    } catch (e) {
+      console.error("Load error:", e);
+    }
+  }
+
+  function saveState() {
+    try {
+      state.lastExitTime = new Date().toLocaleTimeString("fa-IR");
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {
+      console.error("Save error:", e);
+    }
+  }
+
+  function playTone(freq = 520, duration = 0.12) {
+    if (!state.soundEnabled) return;
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.06, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + duration);
+    } catch (e) {}
+  }
+
+  function showToast(msg) {
+    const box = document.getElementById("toast-container");
+    const item = document.createElement("div");
+    item.className = "toast";
+    item.textContent = msg;
+    box.appendChild(item);
+    setTimeout(() => {
+      item.style.opacity = "0";
+      setTimeout(() => item.remove(), 300);
+    }, 3200);
+  }
+
+  function awardXP(flagKey, amount, reason, badgeName = null) {
+    if (state.earnedFlags[flagKey]) return false;
+    state.earnedFlags[flagKey] = true;
+    state.xp = Math.round((state.xp + amount) * 100) / 100;
+    if (badgeName && !state.badges.includes(badgeName)) {
+      state.badges.push(badgeName);
+    }
+    checkAchievements();
+    saveState();
+    updateHUD();
+    playTone(640, 0.16);
+    showToast(`+${amount} XP دریافت شد: ${reason}`);
+    return true;
+  }
+
+  function checkAchievements() {
+    const rules = [
+      { id: "ach_start", cond: state.loggedIn, title: "آغازگر منظم جلسه" },
+      { id: "ach_scholar", cond: state.completedModules.lesson && state.completedModules.summary, title: "مسلط به تبدیلات هندسی" },
+      { id: "ach_lab", cond: state.completedModules.lab, title: "پژوهشگر آزمایشگاه تبدیلات" },
+      { id: "ach_exam", cond: state.mcqSubmitted && state.descSubmitted, title: "استاد هم‌نهشتی و تجسم فضایی" },
+      { id: "ach_hw", cond: state.homeworkUploaded, title: "تحویل‌دهنده منظم تکالیف" }
+    ];
+    rules.forEach(r => {
+      if (r.cond && !state.achievements.includes(r.title)) {
+        state.achievements.push(r.title);
+      }
+    });
+  }
+
+  function getProgressPercent() {
+    const trackedKeys = [
+      "login_bonus",
+      "read_lesson",
+      "read_summary",
+      "read_tips",
+      "lab_done",
+      "mcq_done",
+      "desc_done",
+      "semi_done",
+      "attendance_done",
+      "video_done",
+      "homework_done"
+    ];
+    let count = 0;
+    trackedKeys.forEach(k => {
+      if (state.earnedFlags[k]) count++;
+    });
+    return Math.min(100, Math.round((count / trackedKeys.length) * 100));
+  }
+
+  function updateHUD() {
+    document.getElementById("hud-xp").textContent = state.xp;
+    document.getElementById("hud-max-xp").textContent = state.maxXp;
+    const lvl = Math.floor(state.xp / 30) + 1;
+    document.getElementById("hud-level").textContent = lvl;
+    document.getElementById("hud-progress").textContent = getProgressPercent() + "%";
+    document.getElementById("side-student-name").textContent = state.studentName || "دانش‌آموز";
+  }
+
+  // =========================================================================
+  // ۳. کنترل قفل زمانی و تایمر شمارش معکوس
+  // =========================================================================
+  function isSystemUnlocked() {
+    if (localStorage.getItem(UNLOCK_OVERRIDE_KEY) === "true") return true;
+    if (!PROJECT_CONFIG.startDateTime) return true;
+    const start = new Date(PROJECT_CONFIG.startDateTime).getTime();
+    return Date.now() >= start;
+  }
+
+  let lockTimerInterval = null;
+
+  function updateLockScreen() {
+    const unlocked = isSystemUnlocked();
+    const statusText = document.getElementById("lock-status-text");
+    const enterWrap = document.getElementById("enter-login-wrap");
+
+    if (unlocked) {
+      document.getElementById("cd-days").textContent = "00";
+      document.getElementById("cd-hours").textContent = "00";
+      document.getElementById("cd-mins").textContent = "00";
+      document.getElementById("cd-secs").textContent = "00";
+      statusText.style.color = "var(--neon-emerald)";
+      statusText.textContent = "✅ زمان شروع جلسه فرا رسیده و سامانه فعال است.";
+      enterWrap.classList.remove("hidden");
+    } else {
+      const target = new Date(PROJECT_CONFIG.startDateTime).getTime();
+      const diff = Math.max(0, target - Date.now());
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const mins = Math.floor((diff / (1000 * 60)) % 60);
+      const secs = Math.floor((diff / 1000) % 60);
+
+      const pad = n => String(n).padStart(2, "0");
+      document.getElementById("cd-days").textContent = pad(days);
+      document.getElementById("cd-hours").textContent = pad(hours);
+      document.getElementById("cd-mins").textContent = pad(mins);
+      document.getElementById("cd-secs").textContent = pad(secs);
+      statusText.textContent = "زمان باقی‌مانده تا بازگشایی سامانه (یکشنبه ۱۵ آذر ساعت ۱۱:۰۰ صبح):";
+      enterWrap.classList.add("hidden");
+    }
+  }
+
+  // دسترسی مخفی دبیر (۵ کلیک روی عنوان یا Ctrl + Shift + L)
+  let secretClicks = 0;
+  let secretTimer = null;
+
+  function openSecretAdmin() {
+    document.getElementById("secret-admin-modal").classList.remove("hidden");
+    document.getElementById("secret-pass-view").classList.remove("hidden");
+    document.getElementById("secret-controls-view").classList.add("hidden");
+    document.getElementById("secret-pass-input").value = "";
+    document.getElementById("secret-pass-err").classList.add("hidden");
+    setTimeout(() => document.getElementById("secret-pass-input").focus(), 100);
+  }
+
+  document.getElementById("secret-lock-trigger").addEventListener("click", () => {
+    secretClicks++;
+    clearTimeout(secretTimer);
+    secretTimer = setTimeout(() => { secretClicks = 0; }, 1500);
+    if (secretClicks >= 5) {
+      secretClicks = 0;
+      openSecretAdmin();
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.ctrlKey && e.shiftKey && (e.key === "L" || e.key === "l" || e.code === "KeyL")) {
+      e.preventDefault();
+      openSecretAdmin();
+    }
+  });
+
+  document.getElementById("close-secret-modal").onclick = () => {
+    document.getElementById("secret-admin-modal").classList.add("hidden");
+  };
+
+  document.getElementById("verify-secret-btn").onclick = () => {
+    const val = document.getElementById("secret-pass-input").value.trim();
+    if (val === PROJECT_CONFIG.adminPassword) {
+      document.getElementById("secret-pass-view").classList.add("hidden");
+      document.getElementById("secret-controls-view").classList.remove("hidden");
+      document.getElementById("admin-lock-state-text").textContent =
+        isSystemUnlocked() ? "باز (فعال)" : "قفل (در انتظار زمان شروع)";
+    } else {
+      document.getElementById("secret-pass-err").classList.remove("hidden");
+    }
+  };
+
+  document.getElementById("admin-unlock-btn").onclick = () => {
+    localStorage.setItem(UNLOCK_OVERRIDE_KEY, "true");
+    updateLockScreen();
+    document.getElementById("secret-admin-modal").classList.add("hidden");
+    showToast("قفل زمانی توسط دبیر باز شد.");
+  };
+
+  document.getElementById("admin-allow-retake-btn").onclick = () => {
+    state.mcqSubmitted = false;
+    state.descSubmitted = false;
+    state.semiSubmitted = false;
+    state.finalReportSent = false;
+    saveState();
+    document.getElementById("secret-admin-modal").classList.add("hidden");
+    if (state.loggedIn) renderModule(state.activeTab);
+    showToast("امکان انجام مجدد آزمون‌ها و گزارش فعال شد.");
+  };
+
+  document.getElementById("admin-full-reset-btn").onclick = () => {
+    localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(UNLOCK_OVERRIDE_KEY);
+    location.reload();
+  };
+
+  // =========================================================================
+  // ۴. موتور تصحیح هوشمند ریاضی (مفهومی، هم‌ارز، نمادهای هم‌نهشتی و املای نزدیک)
+  // =========================================================================
+  function normalizePersianMath(str) {
+    if (str === null || str === undefined) return "";
+    let s = String(str).trim();
+    const persianDigits = "۰۱۲۳۴۵۶۷۸۹";
+    const arabicDigits = "٠١٢٣٤٥٦٧٨٩";
+    for (let i = 0; i < 10; i++) {
+      s = s.replace(new RegExp(persianDigits[i], "g"), String(i));
+      s = s.replace(new RegExp(arabicDigits[i], "g"), String(i));
+    }
+    s = s.replace(/ي/g, "ی").replace(/ك/g, "ک").replace(/\u200c/g, " ");
+    s = s.replace(/°/g, "").replace(/درجه/g, "");
+    s = s.replace(/\s+/g, " ").trim().toLowerCase();
+    return s;
+  }
+
+  function smartGradeAnswer(userInput, rule) {
+    const raw = normalizePersianMath(userInput);
+    if (!raw) {
+      return { score: 0, status: "empty", feedback: "پاسخی وارد نشده است." };
+    }
+
+    if (rule.type === "number") {
+      let num = NaN;
+      if (raw.includes("/")) {
+        const parts = raw.split("/");
+        if (parts.length === 2 && !isNaN(parts[0]) && !isNaN(parts[1]) && parseFloat(parts[1]) !== 0) {
+          num = parseFloat(parts[0]) / parseFloat(parts[1]);
+        }
+      } else {
+        const extracted = raw.match(/-?\d+(\.\d+)?/);
+        if (extracted) num = parseFloat(extracted[0]);
+      }
+
+      if (!isNaN(num) && Math.abs(num - rule.expectedNumber) < 0.01) {
+        return {
+          score: rule.maxScore,
+          status: "full",
+          feedback: `✅ پاسخ کاملاً صحیح است (+${rule.maxScore} نمره).`
+        };
+      }
+      return {
+        score: 0,
+        status: "wrong",
+        feedback: `❌ پاسخ نادرست است. مقدار صحیح: ${rule.displayAnswer}`
+      };
+    }
+
+    if (rule.equivalents && Array.isArray(rule.equivalents)) {
+      const compactUser = raw.replace(/\s+/g, "").replace(/≅/g, "=").replace(/≃/g, "=");
+      for (const eq of rule.equivalents) {
+        const compactEq = normalizePersianMath(eq).replace(/\s+/g, "").replace(/≅/g, "=").replace(/≃/g, "=");
+        if (compactUser === compactEq || compactUser.includes(compactEq)) {
+          return {
+            score: rule.maxScore,
+            status: "full",
+            feedback: `✅ رابطه یا عبارت معادل به درستی تشخیص داده شد (+${rule.maxScore} نمره).`
+          };
+        }
+      }
+    }
+
+    if (rule.keywords && Array.isArray(rule.keywords)) {
+      let matchedGroups = 0;
+      const totalGroups = rule.keywords.length;
+
+      rule.keywords.forEach(group => {
+        const found = group.some(synonym => raw.includes(normalizePersianMath(synonym)));
+        if (found) matchedGroups++;
+      });
+
+      if (matchedGroups === totalGroups) {
+        return {
+          score: rule.maxScore,
+          status: "full",
+          feedback: `✅ استدلال و مفاهیم کلیدی کاملاً درست بیان شده‌اند (+${rule.maxScore} نمره).`
+        };
+      } else if (matchedGroups > 0) {
+        const partial = Math.round((rule.maxScore * (matchedGroups / totalGroups)) * 100) / 100;
+        return {
+          score: partial,
+          status: "partial",
+          feedback: `⚠️ پاسخ ناقص است (${matchedGroups} از ${totalGroups} بخش مفهومی ذکر شد). نمره جزئی: ${partial} از ${rule.maxScore}. پاسخ کامل: ${rule.displayAnswer}`
+        };
+      }
+    }
+
+    return {
+      score: 0,
+      status: "wrong",
+      feedback: `❌ پاسخ با مفاهیم مورد انتظار مطابقت ندارد. پاسخ استاندارد: ${rule.displayAnswer}`
+    };
+  }
+
+  // =========================================================================
+  // ۵. بانک سوالات استاندارد (تبدیلات هندسی: انتقال، تقارن، دوران و هم‌نهشتی)
+  // =========================================================================
+  const MCQ_BANK = [
+    {
+      id: "mcq1",
+      level: "آسان",
+      score: 5,
+      q: "وقتی شکلی را روی صفحه «انتقال» می‌دهیم، تصویر به‌دست‌آمده چه ویژگی‌ای دارد؟",
+      options: [
+        "مساوی و هم‌جهت با شکل اولیه است",
+        "اندازه آن تغییر می‌کند ولی جهتش ثابت است",
+        "جهت آن وارونه می‌شود",
+        "فقط زاویه‌های آن تغییر می‌کند"
+      ],
+      ans: "مساوی و هم‌جهت با شکل اولیه است",
+      exp: "در انتقال، شکل بدون چرخش و بدون تغییر اندازه در راستای مشخص جابه‌جا می‌شود."
+    },
+    {
+      id: "mcq2",
+      level: "آسان",
+      score: 5,
+      q: "کدام تبدیل هندسی اندازه شکل را حفظ می‌کند اما جهت آن را نسبت به یک خط تغییر می‌دهد (وارونه می‌کند)؟",
+      options: ["تقارن محوری", "انتقال", "دوران ۱۸۰ درجه", "دوران ۳۶۰ درجه"],
+      ans: "تقارن محوری",
+      exp: "قرینه یک شکل نسبت به خط تقارن، مساوی آن شکل است اما جهت آن تغییر می‌کند."
+    },
+    {
+      id: "mcq3",
+      level: "متوسط",
+      score: 5,
+      q: "چرا در دوران ۹۰ درجه لازم است جهت دوران (موافق یا خلاف عقربه‌های ساعت) را مشخص کنیم، اما در دوران ۱۸۰ درجه نیازی نیست؟",
+      options: [
+        "زیرا دوران ۱۸۰ درجه در هر دو جهت موافق و خلاف عقربه‌های ساعت به یک تصویر یکسان می‌رسد",
+        "زیرا دوران ۱۸۰ درجه وجود ندارد",
+        "زیرا دوران ۹۰ درجه اندازه شکل را تغییر می‌دهد",
+        "زیرا دوران ۱۸۰ درجه همان تقارن محوری است"
+      ],
+      ans: "زیرا دوران ۱۸۰ درجه در هر دو جهت موافق و خلاف عقربه‌های ساعت به یک تصویر یکسان می‌رسد",
+      exp: "چرخاندن به اندازه نیم‌دور (۱۸۰ درجه) از چپ یا راست دقیقاً در یک نقطه قرار می‌گیرد."
+    },
+    {
+      id: "mcq4",
+      level: "متوسط",
+      score: 5,
+      q: "دو شکل هندسی زمانی با هم «هم‌نهشت (مساوی)» هستند که:",
+      options: [
+        "بتوان یکی را با یک یا چند تبدیل (انتقال، تقارن یا دوران) دقیقاً بر دیگری منطبق کرد",
+        "فقط محیط‌های آن‌ها با هم برابر باشد",
+        "فقط مساحت‌های آن‌ها با هم برابر باشد",
+        "فقط زاویه‌های آن‌ها برابر باشد"
+      ],
+      ans: "بتوان یکی را با یک یا چند تبدیل (انتقال، تقارن یا دوران) دقیقاً بر دیگری منطبق کرد",
+      exp: "تبدیلات انتقال، تقارن و دوران طول اضلاع و اندازه زاویه‌ها را حفظ می‌کنند."
+    },
+    {
+      id: "mcq5",
+      level: "سخت",
+      score: 5,
+      q: "اگر دو پنج‌ضلعی ABCDE و HGFKJ با هم هم‌نهشت باشند (ABCDE ≅ HGFKJ)، کدام ضلع با ضلع BC مساوی (متناظر) است؟",
+      options: ["ضلع GF", "ضلع HG", "ضلع FK", "ضلع KJ"],
+      ans: "ضلع GF",
+      exp: "در نوشتن تساوی هم‌نهشتی، حروف متناظر به ترتیب نوشته می‌شوند: حرف دوم و سوم یعنی BC متناظر با GF است."
+    },
+    {
+      id: "mcq6",
+      level: "سخت",
+      score: 5,
+      q: "آیا دو چهارضلعی که فقط چهار ضلع آن‌ها دو به دو با هم برابر است، حتماً با هم هم‌نهشت (مساوی) هستند؟ (تمرین ۱ صفحه ۵۲)",
+      options: [
+        "خیر؛ زیرا ممکن است زاویه‌های آن‌ها متفاوت باشد (مانند مربع و لوزی هم‌ضلع)",
+        "بله؛ برابری ضلع‌ها همیشه کافی است",
+        "بله؛ فقط در صورتی که محیط برابر داشته باشند",
+        "خیر؛ چون هیچ دو چهارضلعی هم‌نهشت نیستند"
+      ],
+      ans: "خیر؛ زیرا ممکن است زاویه‌های آن‌ها متفاوت باشد (مانند مربع و لوزی هم‌ضلع)",
+      exp: "در چندضلعی‌های با بیش از سه ضلع، برابری اضلاع به تنهایی هم‌نهشتی را نتیجه نمی‌دهد و زاویه‌های متناظر نیز باید برابر باشند."
+    }
+  ];
+
+  // =========================================================================
+  // ۶. منوی بخش‌ها و رندر ماژول‌های داشبورد
+  // =========================================================================
+  const MENU_ITEMS = [
+    { key: "overview", label: "نمای کلی جلسه", flag: "login_bonus" },
+    { key: "lesson", label: "۱- آموزش جامع", flag: "read_lesson" },
+    { key: "summary", label: "۲- خلاصه هوشمند", flag: "read_summary" },
+    { key: "examTips", label: "۳ و ۴- نکات تشریحی و تستی", flag: "read_tips" },
+    { key: "testTraps", label: "۵- تله‌های طراح سؤال", flag: "read_traps" },
+    { key: "lab", label: "۶- آزمایشگاه تبدیلات هندسی", flag: "lab_done" },
+    { key: "mcqExam", label: "۷- آزمون تستی", flag: "mcq_done" },
+    { key: "descriptiveExam", label: "۸- آزمون تشریحی هوشمند", flag: "desc_done" },
+    { key: "semiDescriptiveExam", label: "۹- آزمون نیمه‌تشریحی", flag: "semi_done" },
+    { key: "attendance", label: "حضور و غیاب", flag: "attendance_done" },
+    { key: "sessionLink", label: "لینک آموزش جلسه", flag: "video_done" },
+    { key: "homework", label: "تکالیف و بارگذاری عکس", flag: "homework_done" },
+    { key: "announcements", label: "اطلاعیه‌ها", flag: "" },
+    { key: "creativeHub", label: "چالش و گردونه امتیاز", flag: "" },
+    { key: "progressReport", label: "۱۱- گزارش پیشرفت", flag: "" },
+    { key: "finalReport", label: "ثبت گزارش نهایی (Supabase)", flag: "final_sent" }
+  ];
+
+  function renderSidebar() {
+    const list = document.getElementById("sidebar-nav-list");
+    list.innerHTML = "";
+    MENU_ITEMS.forEach(item => {
+      if (PROJECT_CONFIG.enabledSections[item.key] === false) return;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "menu-item" + (state.activeTab === item.key ? " active" : "") + (item.flag && state.earnedFlags[item.flag] ? " completed" : "");
+      btn.innerHTML = `<span>${item.label}</span><span class="done-dot"></span>`;
+      btn.onclick = () => {
+        state.activeTab = item.key;
+        saveState();
+        renderSidebar();
+        renderModule(item.key);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      };
+      list.appendChild(btn);
+    });
+  }
+
+  function renderModule(key) {
+    const area = document.getElementById("main-module-area");
+
+    if (key === "overview") {
+      area.innerHTML = `
+        <div class="module-panel glass">
+          <div class="module-title-bar">
+            <h2>${PROJECT_CONFIG.subjectTitle}</h2>
+            <span class="xp-tag">پاداش ورود: +۵ XP ثبت شد</span>
+          </div>
+          <p style="margin-bottom: 16px;">مبحث آموزشی: <strong>${PROJECT_CONFIG.topicSubtitle}</strong></p>
+
+          <div class="grid-2">
+            <div class="card-box">
+              <h3>وضعیت فعلی شما در جلسه</h3>
+              <p>امتیاز کل: <strong style="color: var(--neon-amber);">${state.xp} XP</strong></p>
+              <p>درصد پیشرفت: <strong style="color: var(--neon-emerald);">${getProgressPercent()}%</strong></p>
+              <p>تعداد نشان‌ها (Badge): <strong>${state.badges.length}</strong></p>
+              <p>تعداد دستاوردها: <strong>${state.achievements.length}</strong></p>
+            </div>
+            <div class="card-box">
+              <h3>اقدامات ضروری این جلسه</h3>
+              <ul style="padding-right: 18px; font-size: 0.92rem;">
+                <li>ثبت حضور در بخش «حضور و غیاب»</li>
+                <li>مطالعه آموزش جامع و انجام آزمایشگاه تبدیلات هندسی</li>
+                <li>پاسخ‌گویی به آزمون تستی، تشریحی و نیمه‌تشریحی</li>
+                <li>بارگذاری عکس تکالیف تمرین صفحه ۴۹ و ۵۲</li>
+                <li>ارسال نهایی در بخش «ثبت گزارش نهایی»</li>
+              </ul>
+            </div>
+          </div>
+
+          <div style="margin-top: 16px; display: flex; gap: 12px; flex-wrap: wrap;">
+            <button type="button" class="btn" onclick="goTab('lesson')">شروع مطالعه آموزش جامع</button>
+            <button type="button" class="btn btn-purple" onclick="goTab('attendance')">ورود به ثبت حضور و غیاب</button>
+          </div>
+        </div>
+      `;
+    }
+
+    else if (key === "lesson") {
+      area.innerHTML = `
+        <div class="module-panel glass">
+          <div class="module-title-bar">
+            <h2>۱- آموزش جامع: انتقال، تقارن، دوران و هم‌نهشتی</h2>
+            <span class="xp-tag">پاداش مطالعه کامل: +۲۰ XP</span>
+          </div>
+
+          <div class="card-box">
+            <h3>الف) سه تبدیل اصلی هندسی</h3>
+            <table class="styled-table">
+              <thead>
+                <tr>
+                  <th>نوع تبدیل</th>
+                  <th>عوامل لازم برای انجام تبدیل</th>
+                  <th>تغییر اندازه</th>
+                  <th>تغییر جهت شکل</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>۱. انتقال</strong></td>
+                  <td>جهت و مقدار جابه‌جایی (مثلاً ۴ واحد به راست و ۲ واحد به بالا)</td>
+                  <td>تغییر نمی‌کند (مساوی)</td>
+                  <td>هم‌جهت باقی می‌ماند</td>
+                </tr>
+                <tr>
+                  <td><strong>۲. تقارن محوری</strong></td>
+                  <td>خط تقارن (تا کردن صفحه از روی خط تقارن)</td>
+                  <td>تغییر نمی‌کند (مساوی)</td>
+                  <td>جهت شکل تغییر می‌کند (وارونه)</td>
+                </tr>
+                <tr>
+                  <td><strong>۳. دوران</strong></td>
+                  <td>مرکز دوران، زاویه دوران (مثلاً ۹۰° یا ۱۸۰°) و جهت دوران</td>
+                  <td>تغییر نمی‌کند (مساوی)</td>
+                  <td>در صفحه می‌چرخد</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="card-box">
+            <h3>ب) شکل‌های مساوی (هم‌نهشت) و نماد ریاضی آن</h3>
+            <p>اگر بتوانیم شکلی را با یک یا چند تبدیل متوالی (انتقال، تقارن یا دوران) در صفحه بر شکل دیگر منطبق کنیم، می‌گوییم این دو شکل <strong>با هم هم‌نهشت (مساوی)</strong> هستند.</p>
+            <div class="formula-pill">ABC ≅ DEF  و  ABCDE ≅ HGFKJ</div>
+            <p style="font-size: 0.92rem; margin-top: 8px;">
+              <strong>قانون طلایی هم‌نهشتی:</strong> در دو شکل هندسی هم‌نهشت، <strong>اجزای متناظر دو به دو با هم برابرند</strong> (ضلع‌های متناظر مساوی و زاویه‌های متناظر مساوی هستند).
+            </p>
+          </div>
+
+          <div class="card-box">
+            <h3>ج) نمودار تصویری تبدیلات روی یک مثلث</h3>
+            <div style="text-align: center; padding: 10px; overflow-x: auto;">
+              <svg width="520" height="155" viewBox="0 0 520 155">
+                <!-- شکل اولیه A -->
+                <polygon points="40,115 95,115 40,55" fill="rgba(6,182,212,0.3)" stroke="#06b6d4" stroke-width="2.5"/>
+                <text x="52" y="102" fill="currentColor" font-size="13" font-weight="bold">A</text>
+
+                <!-- فلش انتقال -->
+                <line x1="105" y1="85" x2="155" y2="85" stroke="#10b981" stroke-width="2" stroke-dasharray="4,3"/>
+                <text x="130" y="75" fill="#10b981" text-anchor="middle" font-size="11">انتقال</text>
+
+                <!-- شکل انتقال یافته B -->
+                <polygon points="170,115 225,115 170,55" fill="rgba(16,185,129,0.3)" stroke="#10b981" stroke-width="2.5"/>
+                <text x="182" y="102" fill="currentColor" font-size="13" font-weight="bold">B</text>
+
+                <!-- خط تقارن -->
+                <line x1="265" y1="30" x2="265" y2="135" stroke="#f59e0b" stroke-width="2" stroke-dasharray="5,4"/>
+                <text x="265" y="22" fill="#f59e0b" text-anchor="middle" font-size="11">خط تقارن</text>
+
+                <!-- شکل قرینه C -->
+                <polygon points="355,115 300,115 355,55" fill="rgba(139,92,246,0.3)" stroke="#8b5cf6" stroke-width="2.5"/>
+                <text x="332" y="102" fill="currentColor" font-size="13" font-weight="bold">C</text>
+
+                <!-- دوران 90 درجه -->
+                <polygon points="415,65 415,120 475,120" fill="rgba(244,63,94,0.3)" stroke="#f43f5e" stroke-width="2.5"/>
+                <text x="430" y="108" fill="currentColor" font-size="13" font-weight="bold">D (دوران)</text>
+              </svg>
+            </div>
+            <p style="font-size: 0.9rem;"><strong>نتیجه مهم:</strong> تمام شکل‌های A، B، C و D که از انتقال، تقارن یا دوران به دست آمده‌اند، با یکدیگر هم‌نهشت و مساوی هستند.</p>
+          </div>
+
+          <button type="button" class="btn btn-emerald" onclick="completeLesson()">
+            تایید مطالعه آموزش جامع و دریافت +۲۰ XP
+          </button>
+        </div>
+      `;
+    }
+
+    else if (key === "summary") {
+      area.innerHTML = `
+        <div class="module-panel glass">
+          <div class="module-title-bar">
+            <h2>۲- خلاصه هوشمند و نقشه ذهنی (Mind Map)</h2>
+            <span class="xp-tag">پاداش مرور: +۱۰ XP</span>
+          </div>
+
+          <div class="card-box">
+            <h3>درخت مفهومی تبدیلات هندسی و هم‌نهشتی</h3>
+            <div style="text-align: center; overflow-x: auto;">
+              <svg width="540" height="175" viewBox="0 0 540 175">
+                <rect x="175" y="10" width="190" height="36" rx="10" fill="#0284c7"/>
+                <text x="270" y="33" fill="#fff" text-anchor="middle" font-size="13" font-weight="bold">تبدیلات هندسی و هم‌نهشتی</text>
+
+                <line x1="270" y1="46" x2="75" y2="95" stroke="#06b6d4" stroke-width="2"/>
+                <line x1="270" y1="46" x2="205" y2="95" stroke="#8b5cf6" stroke-width="2"/>
+                <line x1="270" y1="46" x2="335" y2="95" stroke="#10b981" stroke-width="2"/>
+                <line x1="270" y1="46" x2="465" y2="95" stroke="#f59e0b" stroke-width="2"/>
+
+                <rect x="15" y="95" width="120" height="60" rx="10" fill="rgba(6,182,212,0.18)" stroke="#06b6d4"/>
+                <text x="75" y="118" fill="currentColor" text-anchor="middle" font-size="12" font-weight="bold">انتقال</text>
+                <text x="75" y="138" fill="currentColor" text-anchor="middle" font-size="11">مساوی و هم‌جهت</text>
+
+                <rect x="145" y="95" width="120" height="60" rx="10" fill="rgba(139,92,246,0.18)" stroke="#8b5cf6"/>
+                <text x="205" y="118" fill="currentColor" text-anchor="middle" font-size="12" font-weight="bold">تقارن محوری</text>
+                <text x="205" y="138" fill="currentColor" text-anchor="middle" font-size="11">مساوی با تغییر جهت</text>
+
+                <rect x="275" y="95" width="120" height="60" rx="10" fill="rgba(16,185,129,0.18)" stroke="#10b981"/>
+                <text x="335" y="118" fill="currentColor" text-anchor="middle" font-size="12" font-weight="bold">دوران</text>
+                <text x="335" y="138" fill="currentColor" text-anchor="middle" font-size="11">مرکز، زاویه و جهت</text>
+
+                <rect x="405" y="95" width="120" height="60" rx="10" fill="rgba(245,158,11,0.18)" stroke="#f59e0b"/>
+                <text x="465" y="118" fill="currentColor" text-anchor="middle" font-size="12" font-weight="bold">هم‌نهشتی (≅)</text>
+                <text x="465" y="138" fill="currentColor" text-anchor="middle" font-size="11">تساوی اجزای متناظر</text>
+              </svg>
+            </div>
+          </div>
+
+          <h3 style="margin: 14px 0 10px; color: var(--neon-cyan);">فلش‌کارت‌های مرور سریع (روی هر کارت کلیک کنید):</h3>
+          <div class="grid-2" style="margin-bottom: 18px;">
+            <div class="flashcard" onclick="this.querySelector('.ans').classList.toggle('hidden');">
+              <strong>سوال: چرا در دوران ۱۸۰ درجه نیازی به گفتن موافق یا خلاف عقربه‌های ساعت نیست؟</strong>
+              <p class="ans hidden" style="color: var(--neon-emerald); margin-top: 8px; font-weight: 800;">پاسخ: زیرا دوران ۱۸۰ درجه از هر دو طرف به یک مکان واحد ختم می‌شود.</p>
+            </div>
+            <div class="flashcard" onclick="this.querySelector('.ans').classList.toggle('hidden');">
+              <strong>سوال: دو دوران متوالی ۹۰ درجه در یک جهت معادل چه تبدیلی است؟</strong>
+              <p class="ans hidden" style="color: var(--neon-emerald); margin-top: 8px; font-weight: 800;">پاسخ: معادل یک دوران ۱۸۰ درجه حول همان مرکز دوران است.</p>
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-emerald" onclick="awardXP('read_summary', 10, 'مرور خلاصه هوشمند'); state.completedModules.summary=true; saveState(); renderSidebar();">
+            ثبت مرور خلاصه و دریافت +۱۰ XP
+          </button>
+        </div>
+      `;
+    }
+
+    else if (key === "examTips") {
+      area.innerHTML = `
+        <div class="module-panel glass">
+          <div class="module-title-bar">
+            <h2>۳ و ۴- نکات طلایی امتحانات تشریحی و تستی</h2>
+            <span class="xp-tag">پاداش مطالعه: +۱۰ XP</span>
+          </div>
+          <div class="grid-2">
+            <div class="card-box">
+              <h3>روش گرفتن نمره کامل در امتحان تشریحی</h3>
+              <ul style="padding-right: 18px; font-size: 0.92rem;">
+                <li><strong>ترتیب حروف در تساوی هم‌نهشتی:</strong> اگر رأس A بر H و رأس B بر G منطبق می‌شود، حتماً حروف متناظر را هم‌ردیف بنویسید (ABC ≅ HGF).</li>
+                <li><strong>مشخص کردن کامل تبدیل:</strong> در انتقال، تعداد خانه‌های جابه‌جایی؛ در تقارن، نام خط تقارن؛ و در دوران، مرکز، زاویه و جهت را بنویسید.</li>
+                <li><strong>علامت‌گذاری اجزای متناظر:</strong> ضلع‌های مساوی را با خط تیره هم‌تعداد و زاویه‌های مساوی را با کمان‌های مشابه مشخص کنید.</li>
+              </ul>
+            </div>
+            <div class="card-box">
+              <h3>تکنیک‌های سرعت در آزمون‌های تستی</h3>
+              <ul style="padding-right: 18px; font-size: 0.92rem;">
+                <li><strong>تشخیص سریع تقارن از انتقال:</strong> اگر شکل پشت‌ورو شده باشد (مثل دست چپ و راست)، قطعاً تقارن محوری در کار بوده است، نه انتقال یا دوران تنها.</li>
+                <li><strong>استفاده از رأس‌های متناظر در تست‌ها:</strong> از روی ترتیب حروف در تساوی مثلث‌ها بدون نیاز به رسم شکل می‌توان ضلع‌ها و زاویه‌های مساوی را پیدا کرد.</li>
+              </ul>
+            </div>
+          </div>
+          <button type="button" class="btn btn-emerald" onclick="awardXP('read_tips', 10, 'مطالعه نکات تشریحی و تستی'); renderSidebar();">
+            ثبت مطالعه نکات و دریافت +۱۰ XP
+          </button>
+        </div>
+      `;
+    }
+
+    else if (key === "testTraps") {
+      area.innerHTML = `
+        <div class="module-panel glass">
+          <div class="module-title-bar">
+            <h2>۵- تله‌های رایج طراح سؤال</h2>
+            <span class="xp-tag">هوشمندی در آزمون</span>
+          </div>
+          <div class="card-box">
+            <h3>تله ۱: جابه‌جا نوشتن ترتیب رأس‌ها در هم‌نهشتی</h3>
+            <p><strong>مثال:</strong> اگر مثلث ABC با مثلث DEF هم‌نهشت باشد و A با E، B با D و C با F متناظر باشند، نوشتن «ABC ≅ DEF» غلط است و باید نوشت «ABC ≅ EDF».</p>
+          </div>
+          <div class="card-box">
+            <h3>تله ۲: اشتباه گرفتن تقارن محوری با دوران ۱۸۰ درجه</h3>
+            <p><strong>روش جلوگیری:</strong> یک شکل غیرمتقارن (مثل حرف F یا شکل L) را در نظر بگیرید؛ دوران ۱۸۰ درجه آن را سر و ته می‌کند اما تقارن محوری آن را آینه‌ای (چپ‌به‌راست) می‌کند.</p>
+          </div>
+          <div class="card-box">
+            <h3>تله ۳: اکتفا کردن به برابری ضلع‌ها در چهارضلعی‌ها</h3>
+            <p>در مثلث، برابری سه ضلع باعث هم‌نهشتی می‌شود؛ اما در چهارضلعی و چندضلعی‌های دیگر، برابری ضلع‌ها به تنهایی کافی نیست (تمرین ۱ صفحه ۵۲).</p>
+          </div>
+        </div>
+      `;
+    }
+
+    else if (key === "lab") {
+      area.innerHTML = `
+        <div class="module-panel glass">
+          <div class="module-title-bar">
+            <h2>۶- آزمایشگاه مجازی تبدیلات هندسی (انتقال، تقارن و دوران)</h2>
+            <span class="xp-tag">پاداش آزمایشگاه: +۳۰ XP</span>
+          </div>
+
+          <p style="font-size: 0.92rem; margin-bottom: 12px;">
+            نوع تبدیل هندسی را انتخاب کنید و با تغییر لغزنده‌ها، حرکت زنده شکل (L-شکل) روی صفحه شطرنجی و انطباق آن را مشاهده کنید:
+          </p>
+
+          <div class="tab-btns">
+            <button type="button" class="btn" id="lab-mode-trans" onclick="setLabMode('translate')">۱. آزمایش انتقال</button>
+            <button type="button" class="btn btn-secondary" id="lab-mode-sym" onclick="setLabMode('symmetry')">۲. آزمایش تقارن محوری</button>
+            <button type="button" class="btn btn-secondary" id="lab-mode-rot" onclick="setLabMode('rotate')">۳. آزمایش دوران</button>
+          </div>
+
+          <div class="lab-canvas-wrap">
+            <canvas id="transform-lab-canvas" width="620" height="290"></canvas>
+          </div>
+
+          <div class="card-box" id="lab-controls-panel"></div>
+
+          <button type="button" class="btn btn-emerald" onclick="completeLab()">
+            ثبت نتایج آزمایشگاه تبدیلات و دریافت +۳۰ XP
+          </button>
+        </div>
+      `;
+      initTransformLab();
+    }
+
+    else if (key === "mcqExam") {
+      let html = `
+        <div class="module-panel glass">
+          <div class="module-title-bar">
+            <h2>۷- آزمون تستی (سطح‌بندی آسان، متوسط و سخت)</h2>
+            <span class="xp-tag">بارم کل: ۳۰ نمره (تا +۳۰ XP)</span>
+          </div>
+      `;
+
+      MCQ_BANK.forEach((item, idx) => {
+        html += `
+          <div class="q-card">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+              <span style="font-weight: 800; color: var(--neon-cyan);">سوال ${idx + 1} (سطح: ${item.level})</span>
+              <span style="font-size: 0.82rem; color: var(--text-muted);">بارم: ${item.score} نمره</span>
+            </div>
+            <p style="font-weight: 600;">${item.q}</p>
+            <div>
+              ${item.options.map(opt => `
+                <label class="opt-label">
+                  <input type="radio" name="mcq_${item.id}" value="${opt}" ${state.mcqSubmitted ? "disabled" : ""} />
+                  <span>${opt}</span>
+                </label>
+              `).join("")}
+            </div>
+            <div id="fb_${item.id}"></div>
+          </div>
+        `;
+      });
+
+      html += `
+          <button type="button" class="btn" id="submit-mcq-btn" ${state.mcqSubmitted ? "disabled" : ""} onclick="gradeMCQExam()">
+            ${state.mcqSubmitted ? `آزمون تستی ثبت شده (نمره: ${state.mcqScore} از ${state.mcqMax})` : "تصحیح خودکار و ثبت آزمون تستی"}
+          </button>
+        </div>
+      `;
+      area.innerHTML = html;
+    }
+
+    else if (key === "descriptiveExam") {
+      area.innerHTML = `
+        <div class="module-panel glass">
+          <div class="module-title-bar">
+            <h2>۸- آزمون تشریحی هوشمند (تبدیلات متوالی و هم‌نهشتی)</h2>
+            <span class="xp-tag">بارم کل: ۲۵ نمره (تا +۲۵ XP)</span>
+          </div>
+          <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 16px;">
+            راهنما: پاسخ‌ها را با کیبورد کامل فارسی یا انگلیسی بنویسید. هوش مصنوعی داخلی، پاسخ‌های معادل، ترتیب تبدیلات و روابط هم‌نهشتی شما را با نمره کامل یا جزئی ارزیابی می‌کند.
+          </p>
+
+          <!-- مسئله تشریحی ۱ -->
+          <div class="q-card">
+            <h3 style="color: var(--neon-cyan); margin-bottom: 8px;">مسئله ۱ (۱۲ نمره): تبدیلات متوالی (تمرین ۱ صفحه ۴۹)</h3>
+            <p>شکل A را ابتدا ۹۰ درجه حول نقطه O در جهت عقربه‌های ساعت دوران داده‌ایم و شکل B به دست آمده است. سپس قرینه شکل A را نسبت به خط d رسم کرده و آن را C نامیده‌ایم.</p>
+
+            <div class="step-item">
+              <label style="font-weight: 700; display: block; margin-bottom: 6px;">مرحله ۱ (۴ نمره): آیا شکل‌های A، B و C همگی با هم مساوی (هم‌نهشت) هستند؟ (بله یا خیر بنویسید):</label>
+              <input type="text" id="desc_1_1" ${state.descSubmitted ? "disabled" : ""} />
+              <div id="fb_desc_1_1"></div>
+            </div>
+
+            <div class="step-item">
+              <label style="font-weight: 700; display: block; margin-bottom: 6px;">مرحله ۲ (۴ نمره): کدام یک از شکل‌های B یا C هم‌جهت با شکل A نیست و وارونه شده است؟</label>
+              <input type="text" id="desc_1_2" ${state.descSubmitted ? "disabled" : ""} />
+              <div id="fb_desc_1_2"></div>
+            </div>
+
+            <div class="step-item">
+              <label style="font-weight: 700; display: block; margin-bottom: 6px;">مرحله ۳ (۴ نمره): اگر شکل B را دوباره ۹۰ درجه در جهت عقربه‌های ساعت دوران دهیم، در مجموع چند درجه دوران یافته است؟</label>
+              <input type="text" id="desc_1_3" ${state.descSubmitted ? "disabled" : ""} />
+              <div id="fb_desc_1_3"></div>
+            </div>
+          </div>
+
+          <!-- مسئله تشریحی ۲ -->
+          <div class="q-card">
+            <h3 style="color: var(--neon-cyan); margin-bottom: 8px;">مسئله ۲ (۱۳ نمره): اجزای متناظر در مثلث‌های هم‌نهشت (صفحه ۵۰ و ۵۲)</h3>
+            <p>دو مثلث ABC و DEF با یکدیگر هم‌نهشت هستند (ABC ≅ DEF). می‌دانیم طول ضلع AB = 5 سانتی‌متر و اندازه زاویه C = 40 درجه است.</p>
+
+            <div class="step-item">
+              <label style="font-weight: 700; display: block; margin-bottom: 6px;">مرحله ۱ (۶ نمره): طول ضلع DE چند سانتی‌متر است و زاویه F چند درجه است؟</label>
+              <input type="text" id="desc_2_1" ${state.descSubmitted ? "disabled" : ""} />
+              <div id="fb_desc_2_1"></div>
+            </div>
+
+            <div class="step-item">
+              <label style="font-weight: 700; display: block; margin-bottom: 6px;">مرحله ۲ (۷ نمره): چرا می‌توانیم بگوییم دو شکل که با انتقال و تقارن بر هم منطبق می‌شوند حتماً مساحت و محیط برابر دارند؟</label>
+              <textarea id="desc_2_2" rows="2" ${state.descSubmitted ? "disabled" : ""}></textarea>
+              <div id="fb_desc_2_2"></div>
+            </div>
+          </div>
+
+          <button type="button" class="btn" id="submit-desc-btn" ${state.descSubmitted ? "disabled" : ""} onclick="gradeDescriptiveExam()">
+            ${state.descSubmitted ? `آزمون تشریحی تصحیح شد (نمره: ${state.descScore} از ${state.descMax})` : "تصحیح هوشمند و ثبت آزمون تشریحی"}
+          </button>
+        </div>
+      `;
+    }
+
+    else if (key === "semiDescriptiveExam") {
+      area.innerHTML = `
+        <div class="module-panel glass">
+          <div class="module-title-bar">
+            <h2>۹- آزمون نیمه‌تشریحی (تکمیل جملات و نمادهای هم‌نهشتی)</h2>
+            <span class="xp-tag">بارم کل: ۱۵ نمره (تا +۱۵ XP)</span>
+          </div>
+
+          <div class="q-card">
+            <p style="font-weight: 700; margin-bottom: 6px;">۱. (۵ نمره) در تبدیل ............... تصویر به‌دست‌آمده هم مساوی شکل اولیه است و هم جهت آن تغییر نمی‌کند.</p>
+            <input type="text" id="semi_1" ${state.semiSubmitted ? "disabled" : ""} />
+            <div id="fb_semi_1"></div>
+          </div>
+
+          <div class="q-card">
+            <p style="font-weight: 700; margin-bottom: 6px;">۲. (۵ نمره) اگر مثلث MNP با مثلث XYZ هم‌نهشت باشد، تساوی هم‌نهشتی آن‌ها را با نماد ریاضی بنویسید (مثال: MNP = XYZ):</p>
+            <input type="text" id="semi_2" ${state.semiSubmitted ? "disabled" : ""} />
+            <div id="fb_semi_2"></div>
+          </div>
+
+          <div class="q-card">
+            <p style="font-weight: 700; margin-bottom: 6px;">۳. (۵ نمره) اگر مثلثی به اضلاع ۳، ۴ و ۵ سانتی‌متر را تحت تقارن محوری قرار دهیم، محیط مثلث جدید چند سانتی‌متر است؟</p>
+            <input type="text" id="semi_3" ${state.semiSubmitted ? "disabled" : ""} />
+            <div id="fb_semi_3"></div>
+          </div>
+
+          <button type="button" class="btn" id="submit-semi-btn" ${state.semiSubmitted ? "disabled" : ""} onclick="gradeSemiExam()">
+            ${state.semiSubmitted ? `آزمون نیمه‌تشریحی ثبت شد (نمره: ${state.semiScore} از ${state.semiMax})` : "تصحیح هوشمند و ثبت آزمون نیمه‌تشریحی"}
+          </button>
+        </div>
+      `;
+    }
+
+    else if (key === "attendance") {
+      area.innerHTML = `
+        <div class="module-panel glass">
+          <div class="module-title-bar">
+            <h2>حضور و غیاب کلاس ریاضی هفتم</h2>
+            <span class="xp-tag">وضعیت: ${state.attendanceClicked ? "تکمیل‌شده" : "در انتظار ثبت"}</span>
+          </div>
+          <div class="card-box">
+            <p style="margin-bottom: 16px; font-size: 1rem;">
+              جهت ثبت حضور ریاضی هفتم وارد فرم زیر شوید و مشخصات خود را ثبت نمایید:
+            </p>
+            <a href="${PROJECT_CONFIG.attendanceUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-purple" onclick="markAttendanceDone()">
+              ورود به فرم ثبت حضور و غیاب
+            </a>
+            <div style="margin-top: 12px; font-size: 0.85rem; color: var(--text-muted); direction: ltr; text-align: right;">
+              ${PROJECT_CONFIG.attendanceUrl}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    else if (key === "sessionLink") {
+      area.innerHTML = `
+        <div class="module-panel glass">
+          <div class="module-title-bar">
+            <h2>لینک آموزش جلسه</h2>
+            <span class="xp-tag">پاداش مشاهده: +۱۰ XP</span>
+          </div>
+          <div class="card-box">
+            <h3>${PROJECT_CONFIG.sessionVideoTitle}</h3>
+            <p style="margin-bottom: 8px;">توضیحات: انتقال تقارن دوران و هم نهشتی</p>
+            <p style="margin-bottom: 16px; color: var(--text-muted);">پیشنیاز: ندارد.</p>
+            <a href="${PROJECT_CONFIG.sessionVideoUrl}" target="_blank" rel="noopener noreferrer" class="btn" onclick="markVideoDone()">
+              مشاهده ویدیوی آموزشی جلسه (+۱۰ XP)
+            </a>
+          </div>
+        </div>
+      `;
+    }
+
+    else if (key === "homework") {
+      area.innerHTML = `
+        <div class="module-panel glass">
+          <div class="module-title-bar">
+            <h2>تکالیف جلسه و بارگذاری تصویر تمرین صفحه ۴۹ و ۵۲</h2>
+            <span class="xp-tag">پاداش بارگذاری: +۱۵ XP</span>
+          </div>
+
+          <div class="card-box">
+            <h3>فهرست تکالیف این جلسه:</h3>
+            <ul style="padding-right: 20px; font-size: 0.95rem;">
+              ${PROJECT_CONFIG.homeworkItems.map(hw => `<li style="margin-bottom: 8px;">${hw}</li>`).join("")}
+            </ul>
+          </div>
+
+          <div class="card-box">
+            <h3>بارگذاری تصویر تکلیف انجام‌شده در پنل:</h3>
+            <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 12px;">
+              تصویر واضح از حل تمرین صفحه ۴۹ و ۵۲ خود را انتخاب کنید تا در گزارش عملکرد شما ثبت شود:
+            </p>
+            <input type="file" id="hw-file-input" accept="image/*" onchange="handleHomeworkUpload(event)" />
+            <div id="hw-preview-box">
+              ${state.homeworkUploaded ? `
+                <div class="feedback-box fb-ok" style="margin-top: 12px;">
+                  ✅ تصویر تکلیف با نام «${state.homeworkFileName}» با موفقیت در پنل بارگذاری و ثبت شد.
+                </div>
+                ${state.homeworkImageData ? `<img src="${state.homeworkImageData}" class="preview-img" alt="تصویر تکلیف" />` : ""}
+              ` : ""}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    else if (key === "announcements") {
+      area.innerHTML = `
+        <div class="module-panel glass">
+          <div class="module-title-bar">
+            <h2>اطلاعیه‌های آموزشی کلاس</h2>
+            <span class="xp-tag">دبیر: ${PROJECT_CONFIG.teacherName}</span>
+          </div>
+          ${PROJECT_CONFIG.announcements.map(ann => `
+            <div class="card-box" style="border-right: 4px solid var(--neon-cyan);">
+              <p>${ann}</p>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    else if (key === "creativeHub") {
+      area.innerHTML = `
+        <div class="module-panel glass">
+          <div class="module-title-bar">
+            <h2>چالش روزانه، گردونه شانس و نشان‌های افتخار</h2>
+            <span class="xp-tag">بخش انگیزشی و مهارتی</span>
+          </div>
+
+          <div class="grid-2">
+            <div class="card-box wheel-box">
+              <h3>گردونه امتیاز جلسه (یک بار در هر جلسه)</h3>
+              <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 12px;">
+                برای دریافت امتیاز تشویقی تصادفی گردونه را بچرخانید:
+              </p>
+              <button type="button" class="btn btn-purple" id="spin-wheel-btn" ${state.wheelSpun ? "disabled" : ""} onclick="spinFortuneWheel()">
+                ${state.wheelSpun ? `امتیاز گردونه دریافت شد (+${state.wheelBonus} XP)` : "چرخاندن گردونه امتیاز"}
+              </button>
+            </div>
+
+            <div class="card-box">
+              <h3>نشان‌ها و دستاوردهای کسب‌شده شما</h3>
+              <p style="font-size: 0.9rem; margin-bottom: 8px;"><strong>نشان‌ها (${state.badges.length}):</strong> ${state.badges.length ? state.badges.join("، ") : "هنوز نشانی ثبت نشده"}</p>
+              <p style="font-size: 0.9rem;"><strong>دستاوردها (${state.achievements.length}):</strong> ${state.achievements.length ? state.achievements.join("، ") : "در حال تکمیل"}</p>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    else if (key === "progressReport") {
+      const totalExamEarned = Math.round((state.mcqScore + state.descScore + state.semiScore) * 100) / 100;
+      const totalExamMax = state.mcqMax + state.descMax + state.semiMax;
+      const studyMin = Math.floor(state.studySeconds / 60);
+      const studySec = state.studySeconds % 60;
+
+      area.innerHTML = `
+        <div class="module-panel glass">
+          <div class="module-title-bar">
+            <h2>۱۱- گزارش تحلیلی پیشرفت یادگیری</h2>
+            <span class="xp-tag">پیشرفت کل: ${getProgressPercent()}%</span>
+          </div>
+
+          <div class="grid-2">
+            <div class="card-box">
+              <h3>شاخص‌های عملکرد</h3>
+              <p>درصد یادگیری و پیشرفت: <strong style="color: var(--neon-emerald);">${getProgressPercent()}%</strong></p>
+              <p>مجموع امتیازات (XP): <strong style="color: var(--neon-amber);">${state.xp} XP</strong></p>
+              <p>مجموع نمرات آزمون‌ها: <strong style="color: var(--neon-cyan);">${totalExamEarned} از ${totalExamMax}</strong></p>
+              <p>مدت زمان حضور فعال: <strong>${studyMin} دقیقه و ${studySec} ثانیه</strong></p>
+            </div>
+
+            <div class="card-box">
+              <h3>تحلیل نقاط قوت و پیشنهاد مطالعه</h3>
+              <p style="font-size: 0.9rem;">
+                ${state.completedModules.lab ? "• تسلط عملی خوب در آزمایشگاه مجازی تبدیلات هندسی." : "• پیشنهاد: بخش آزمایشگاه تبدیلات هندسی را تکمیل کنید."}
+              </p>
+              <p style="font-size: 0.9rem; margin-top: 6px;">
+                ${state.homeworkUploaded ? "• تصویر تکالیف تمرین صفحه ۴۹ و ۵۲ بارگذاری شده است." : "• پیشنهاد: تصویر حل تمرین‌های صفحه ۴۹ و ۵۲ را در بخش تکالیف بارگذاری کنید."}
+              </p>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    else if (key === "finalReport") {
+      const studyMin = Math.floor(state.studySeconds / 60);
+      const studySec = state.studySeconds % 60;
+      const completedNames = MENU_ITEMS.filter(m => m.flag && state.earnedFlags[m.flag]).map(m => m.label);
+      const examsSummary = [
+        state.mcqSubmitted ? `آزمون تستی (${state.mcqScore}/${state.mcqMax})` : null,
+        state.descSubmitted ? `آزمون تشریحی (${state.descScore}/${state.descMax})` : null,
+        state.semiSubmitted ? `آزمون نیمه‌تشریحی (${state.semiScore}/${state.semiMax})` : null
+      ].filter(Boolean);
+
+      area.innerHTML = `
+        <div class="module-panel glass">
+          <div class="module-title-bar">
+            <h2>ثبت گزارش</h2>
+            <span class="xp-tag">ارسال مستقیم به پرونده دبیر</span>
+          </div>
+
+          <div class="card-box">
+            <table class="styled-table">
+              <tbody>
+                <tr><th>نام دانش‌آموز</th><td><strong>${state.studentName}</strong></td></tr>
+                <tr><th>پایه و مدرسه</th><td>${PROJECT_CONFIG.grade} — ${PROJECT_CONFIG.schoolName}</td></tr>
+                <tr><th>نام درس</th><td>${PROJECT_CONFIG.subjectTitle}</td></tr>
+                <tr><th>مجموع XP کسب‌شده</th><td><strong style="color: var(--neon-amber);">${state.xp} XP</strong></td></tr>
+                <tr><th>درصد پیشرفت</th><td><strong style="color: var(--neon-emerald);">${getProgressPercent()}%</strong></td></tr>
+                <tr><th>زمان مطالعه و حضور</th><td>${studyMin} دقیقه و ${studySec} ثانیه (تعداد ورود: ${state.loginCount})</td></tr>
+                <tr><th>بخش‌های مشاهده‌شده</th><td>${completedNames.length ? completedNames.join("، ") : "ثبت اولیه"}</td></tr>
+                <tr><th>آزمون‌های انجام‌شده</th><td>${examsSummary.length ? examsSummary.join(" | ") : "هنوز آزمونی ثبت نشده"}</td></tr>
+                <tr><th>وضعیت بارگذاری تکلیف</th><td>${state.homeworkUploaded ? `بارگذاری شده (${state.homeworkFileName})` : "بارگذاری نشده"}</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <button type="button" class="btn btn-emerald" id="send-final-supabase-btn" style="width: 100%; padding: 16px; font-size: 1.08rem;"
+            ${state.finalReportSent ? "disabled" : ""} onclick="submitFinalReportToSupabase()">
+            ${state.finalReportSent ? "✅ گزارش نهایی شما با موفقیت ثبت و ارسال شده است" : "ثبت و ارسال گزارش"}
+          </button>
+
+          <div id="final-supabase-feedback" style="margin-top: 14px;">
+            ${state.finalReportSent ? `<div class="feedback-box fb-ok">گزارش عملکرد شما در تاریخ ${state.finalReportTime} ثبت شد.</div>` : ""}
+          </div>
+        </div>
+      `;
+    }
+  }
+
+  function goTab(tabKey) {
+    state.activeTab = tabKey;
+    saveState();
+    renderSidebar();
+    renderModule(tabKey);
+  }
+
+  // =========================================================================
+  // ۷. توابع تعاملی بخش‌ها (آموزش، آزمایشگاه، آزمون‌ها، تکلیف و گردونه)
+  // =========================================================================
+  function completeLesson() {
+    state.completedModules.lesson = true;
+    awardXP("read_lesson", 20, "تکمیل آموزش جامع انتقال، تقارن، دوران و هم‌نهشتی", "دانش‌پژوه هندسه");
+    renderSidebar();
+  }
+
+  function completeLab() {
+    state.completedModules.lab = true;
+    awardXP("lab_done", 30, "انجام آزمایشگاه مجازی تبدیلات هندسی", "آزمایشگر دقیق");
+    renderSidebar();
+  }
+
+  function markAttendanceDone() {
+    state.attendanceClicked = true;
+    awardXP("attendance_done", 5, "ورود به فرم ثبت حضور و غیاب");
+    renderSidebar();
+  }
+
+  function markVideoDone() {
+    state.videoWatched = true;
+    awardXP("video_done", 10, "مشاهده آموزش ویدیویی جلسه");
+    renderSidebar();
+  }
+
+  function handleHomeworkUpload(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    state.homeworkUploaded = true;
+    state.homeworkFileName = file.name;
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      if (e.target.result.length < 350000) {
+        state.homeworkImageData = e.target.result;
+      } else {
+        state.homeworkImageData = "";
+      }
+      awardXP("homework_done", 15, "بارگذاری تصویر تمرین صفحه ۴۹ و ۵۲", "منظم و کوشا");
+      saveState();
+      renderSidebar();
+      renderModule("homework");
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function spinFortuneWheel() {
+    if (state.wheelSpun) return;
+    const rewards = [5, 10, 15];
+    const picked = rewards[Math.floor(Math.random() * rewards.length)];
+    state.wheelSpun = true;
+    state.wheelBonus = picked;
+    awardXP("wheel_bonus", picked, "پاداش گردونه شانس");
+    renderModule("creativeHub");
+  }
+
+  // آزمایشگاه مجازی تبدیلات هندسی (Canvas)
+  let currentLabMode = "translate";
+  let labParams = { dx: 120, dy: -20, rotDeg: 90 };
+
+  function setLabMode(mode) {
+    currentLabMode = mode;
+    document.getElementById("lab-mode-trans").className = mode === "translate" ? "btn" : "btn btn-secondary";
+    document.getElementById("lab-mode-sym").className = mode === "symmetry" ? "btn" : "btn btn-secondary";
+    document.getElementById("lab-mode-rot").className = mode === "rotate" ? "btn" : "btn btn-secondary";
+    initTransformLab();
+  }
+
+  function initTransformLab() {
+    const canvas = document.getElementById("transform-lab-canvas");
+    const panel = document.getElementById("lab-controls-panel");
+    if (!canvas || !panel) return;
+    const ctx = canvas.getContext("2d");
+
+    if (currentLabMode === "translate") {
+      panel.innerHTML = `
+        <label style="font-weight:700; display:block; margin-bottom:6px;">جابه‌جایی افقی (انتقال): <span id="lbl-dx">${labParams.dx}</span> پیکسل</label>
+        <input type="range" min="40" max="260" value="${labParams.dx}" oninput="labParams.dx=Number(this.value); document.getElementById('lbl-dx').textContent=this.value; drawTransformScene();" />
+        <p style="font-size:0.88rem; color:var(--neon-emerald); margin-top:10px;">نتیجه: شکل سبز رنگ انتقال‌یافته شکل آبی است؛ اندازه و جهت آن کاملاً یکسان مانده است.</p>
+      `;
+    } else if (currentLabMode === "symmetry") {
+      panel.innerHTML = `
+        <p style="font-size:0.92rem; color:var(--neon-amber);">خط عمودی زرد رنگ محور تقارن است. شکل بنفش قرینه شکل آبی نسبت به خط تقارن است: اندازه مساوی دارد اما جهت آن وارونه شده است.</p>
+      `;
+    } else {
+      panel.innerHTML = `
+        <label style="font-weight:700; display:block; margin-bottom:6px;">زاویه دوران در جهت عقربه‌های ساعت: <span id="lbl-rot">${labParams.rotDeg}°</span></label>
+        <input type="range" min="0" max="360" step="15" value="${labParams.rotDeg}" oninput="labParams.rotDeg=Number(this.value); document.getElementById('lbl-rot').textContent=this.value+'°'; drawTransformScene();" />
+        <p style="font-size:0.88rem; color:var(--neon-cyan); margin-top:10px;">نتیجه: شکل قرمز حاصل دوران شکل آبی حول مرکز دوران (O) است و با آن هم‌نهشت می‌باشد.</p>
+      `;
+    }
+
+    window.drawTransformScene = function() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // شبکه شطرنجی
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.14)";
+      ctx.lineWidth = 1;
+      for (let x = 0; x < canvas.width; x += 25) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
+      }
+      for (let y = 0; y < canvas.height; y += 25) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
+      }
+
+      // نقاط شکل L اولیه
+      const basePts = [
+        { x: 0, y: 0 },
+        { x: 50, y: 0 },
+        { x: 50, y: -25 },
+        { x: 25, y: -25 },
+        { x: 25, y: -75 },
+        { x: 0, y: -75 }
+      ];
+
+      function drawPoly(pts, fill, stroke, label, ox, oy) {
+        ctx.beginPath();
+        pts.forEach((p, idx) => {
+          if (idx === 0) ctx.moveTo(ox + p.x, oy + p.y);
+          else ctx.lineTo(ox + p.x, oy + p.y);
+        });
+        ctx.closePath();
+        ctx.fillStyle = fill;
+        ctx.fill();
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+        ctx.fillStyle = "#fff";
+        ctx.font = "bold 12px Tahoma";
+        ctx.fillText(label, ox + 8, oy - 8);
+      }
+
+      if (currentLabMode === "translate") {
+        drawPoly(basePts, "rgba(6,182,212,0.35)", "#06b6d4", "A", 125, 190);
+        drawPoly(basePts, "rgba(16,185,129,0.35)", "#10b981", "B (انتقال)", 125 + labParams.dx, 170);
+      } else if (currentLabMode === "symmetry") {
+        const axisX = 310;
+        ctx.strokeStyle = "#f59e0b";
+        ctx.setLineDash([6, 4]);
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(axisX, 25); ctx.lineTo(axisX, 265); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = "#fcd34d";
+        ctx.fillText("خط تقارن", axisX - 24, 18);
+
+        drawPoly(basePts, "rgba(6,182,212,0.35)", "#06b6d4", "A", 185, 195);
+        const symPts = basePts.map(p => ({ x: -p.x, y: p.y }));
+        drawPoly(symPts, "rgba(139,92,246,0.35)", "#8b5cf6", "B (قرینه)", axisX + (axisX - 185), 195);
+      } else {
+        const cx = 310;
+        const cy = 155;
+        ctx.fillStyle = "#f59e0b";
+        ctx.beginPath(); ctx.arc(cx, cy, 5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillText("مرکز دوران O", cx - 32, cy + 20);
+
+        const origPts = basePts.map(p => ({ x: p.x + 25, y: p.y }));
+        drawPoly(origPts, "rgba(6,182,212,0.35)", "#06b6d4", "A", cx, cy);
+
+        const rad = (labParams.rotDeg * Math.PI) / 180;
+        const rotPts = origPts.map(p => ({
+          x: p.x * Math.cos(rad) - p.y * Math.sin(rad),
+          y: p.x * Math.sin(rad) + p.y * Math.cos(rad)
+        }));
+        drawPoly(rotPts, "rgba(244,63,94,0.35)", "#f43f5e", "B (دوران)", cx, cy);
+      }
+    };
+
+    drawTransformScene();
+  }
+
+  // تصحیح آزمون تستی
+  function gradeMCQExam() {
+    if (state.mcqSubmitted) return;
+    let earned = 0;
+    const details = [];
+
+    MCQ_BANK.forEach((item, idx) => {
+      const selected = document.querySelector(`input[name="mcq_${item.id}"]:checked`);
+      const fb = document.getElementById(`fb_${item.id}`);
+      if (selected && selected.value === item.ans) {
+        earned += item.score;
+        details.push(`تست${idx + 1}: ${item.score}/${item.score}`);
+        fb.innerHTML = `<div class="feedback-box fb-ok">✅ صحیح (+${item.score} نمره) — ${item.exp}</div>`;
+      } else {
+        details.push(`تست${idx + 1}: 0/${item.score}`);
+        fb.innerHTML = `<div class="feedback-box fb-err">❌ نادرست | پاسخ صحیح: ${item.ans} — ${item.exp}</div>`;
+      }
+    });
+
+    state.mcqSubmitted = true;
+    state.mcqScore = earned;
+    state.mcqDetails = details.join(" | ");
+    awardXP("mcq_done", earned, `اتمام آزمون تستی (${earned} از ${state.mcqMax})`, "تست‌زن برتر");
+    saveState();
+    renderSidebar();
+    const btn = document.getElementById("submit-mcq-btn");
+    btn.disabled = true;
+    btn.textContent = `آزمون تستی ثبت شده (نمره: ${state.mcqScore} از ${state.mcqMax})`;
+  }
+
+  // تصحیح آزمون تشریحی هوشمند
+  function gradeDescriptiveExam() {
+    if (state.descSubmitted) return;
+
+    const r1_1 = smartGradeAnswer(document.getElementById("desc_1_1").value, {
+      type: "concept",
+      maxScore: 4,
+      keywords: [["بله", "اره", "آره", "مساوی", "هم نهشت", "همنهشت"]],
+      displayAnswer: "بله، هر سه شکل با هم مساوی (هم‌نهشت) هستند."
+    });
+
+    const r1_2 = smartGradeAnswer(document.getElementById("desc_1_2").value, {
+      type: "concept",
+      maxScore: 4,
+      keywords: [["c", "سی", "قرینه", "تقارن"]],
+      displayAnswer: "شکل C (حاصل تقارن محوری)"
+    });
+
+    const r1_3 = smartGradeAnswer(document.getElementById("desc_1_3").value, {
+      type: "number",
+      maxScore: 4,
+      expectedNumber: 180,
+      displayAnswer: "۱۸۰ درجه (۹۰ + ۹۰ = ۱۸۰)"
+    });
+
+    const r2_1 = smartGradeAnswer(document.getElementById("desc_2_1").value, {
+      type: "concept",
+      maxScore: 6,
+      keywords: [["5", "پنج"], ["40", "چهل"]],
+      displayAnswer: "DE = 5 سانتی‌متر و زاویه F = 40 درجه"
+    });
+
+    const r2_2 = smartGradeAnswer(document.getElementById("desc_2_2").value, {
+      type: "concept",
+      maxScore: 7,
+      keywords: [["اندازه", "ضلع", "اجزا", "هم نهشت", "همنهشت", "منطبق"], ["تغییر نمیکند", "تغییر نمی کند", "برابر", "مساوی", "حفظ"]],
+      displayAnswer: "زیرا انتقال و تقارن اندازه ضلع‌ها و زاویه‌ها را تغییر نمی‌دهند و دو شکل هم‌نهشت کاملاً بر هم منطبق می‌شوند."
+    });
+
+    document.getElementById("fb_desc_1_1").innerHTML = `<div class="feedback-box ${r1_1.score > 0 ? "fb-ok" : "fb-err"}">${r1_1.feedback}</div>`;
+    document.getElementById("fb_desc_1_2").innerHTML = `<div class="feedback-box ${r1_2.score > 0 ? "fb-ok" : "fb-err"}">${r1_2.feedback}</div>`;
+    document.getElementById("fb_desc_1_3").innerHTML = `<div class="feedback-box ${r1_3.score > 0 ? "fb-ok" : "fb-err"}">${r1_3.feedback}</div>`;
+    document.getElementById("fb_desc_2_1").innerHTML = `<div class="feedback-box ${r2_1.score > 0 ? "fb-ok" : "fb-err"}">${r2_1.feedback}</div>`;
+    document.getElementById("fb_desc_2_2").innerHTML = `<div class="feedback-box ${r2_2.score > 0 ? "fb-ok" : "fb-err"}">${r2_2.feedback}</div>`;
+
+    const total = Math.round((r1_1.score + r1_2.score + r1_3.score + r2_1.score + r2_2.score) * 100) / 100;
+    state.descSubmitted = true;
+    state.descScore = total;
+    state.descDetails = `م1: ${r1_1.score + r1_2.score + r1_3.score}/12 | م2: ${r2_1.score + r2_2.score}/13`;
+    awardXP("desc_done", total, `اتمام آزمون تشریحی هوشمند (${total} از ${state.descMax})`, "استدلال‌گر برتر");
+    saveState();
+    renderSidebar();
+
+    const btn = document.getElementById("submit-desc-btn");
+    btn.disabled = true;
+    btn.textContent = `آزمون تشریحی تصحیح شد (نمره: ${state.descScore} از ${state.descMax})`;
+  }
+
+  // تصحیح آزمون نیمه‌تشریحی
+  function gradeSemiExam() {
+    if (state.semiSubmitted) return;
+
+    const s1 = smartGradeAnswer(document.getElementById("semi_1").value, {
+      type: "concept",
+      maxScore: 5,
+      keywords: [["انتقال"]],
+      displayAnswer: "انتقال"
+    });
+
+    const s2 = smartGradeAnswer(document.getElementById("semi_2").value, {
+      type: "formula",
+      maxScore: 5,
+      equivalents: ["mnp=xyz", "xyz=mnp", "mnp = xyz"],
+      keywords: [["mnp"], ["xyz"]],
+      displayAnswer: "MNP ≅ XYZ"
+    });
+
+    const s3 = smartGradeAnswer(document.getElementById("semi_3").value, {
+      type: "number",
+      maxScore: 5,
+      expectedNumber: 12,
+      displayAnswer: "۱۲ سانتی‌متر (۳ + ۴ + ۵ = ۱۲)"
+    });
+
+    document.getElementById("fb_semi_1").innerHTML = `<div class="feedback-box ${s1.score > 0 ? "fb-ok" : "fb-err"}">${s1.feedback}</div>`;
+    document.getElementById("fb_semi_2").innerHTML = `<div class="feedback-box ${s2.score > 0 ? "fb-ok" : "fb-err"}">${s2.feedback}</div>`;
+    document.getElementById("fb_semi_3").innerHTML = `<div class="feedback-box ${s3.score > 0 ? "fb-ok" : "fb-err"}">${s3.feedback}</div>`;
+
+    const total = Math.round((s1.score + s2.score + s3.score) * 100) / 100;
+    state.semiSubmitted = true;
+    state.semiScore = total;
+    state.semiDetails = `س1: ${s1.score}/5 | س2: ${s2.score}/5 | س3: ${s3.score}/5`;
+    awardXP("semi_done", total, `اتمام آزمون نیمه‌تشریحی (${total} از ${state.semiMax})`);
+    saveState();
+    renderSidebar();
+
+    const btn = document.getElementById("submit-semi-btn");
+    btn.disabled = true;
+    btn.textContent = `آزمون نیمه‌تشریحی ثبت شد (نمره: ${state.semiScore} از ${state.semiMax})`;
+  }
+
+  // =========================================================================
+  // ۸. ارسال گزارش نهایی به جدول Students در Supabase
+  // =========================================================================
+  async function submitFinalReportToSupabase() {
+    if (state.finalReportSent) return;
+
+    const ok = confirm("آیا از ثبت و ارسال گزارش نهایی مطمئن هستید؟ پس از ارسال، گزارش قفل می‌شود.");
+    if (!ok) return;
+
+    const btn = document.getElementById("send-final-supabase-btn");
+    const fb = document.getElementById("final-supabase-feedback");
+    btn.disabled = true;
+    btn.textContent = "در حال ارسال گزارش به Supabase...";
+
+    const nowTime = new Date().toLocaleTimeString("fa-IR");
+    const studyMin = Math.floor(state.studySeconds / 60);
+    const studySec = state.studySeconds % 60;
+    const progressPct = getProgressPercent();
+    const viewedSections = MENU_ITEMS.filter(m => m.flag && state.earnedFlags[m.flag]).map(m => m.label).join("، ");
+
+    const detailsSummary = [
+      `دبیر: ${PROJECT_CONFIG.teacherName}`,
+      `زمان ورود: ${state.firstLoginTime || nowTime}`,
+      `زمان خروج/ثبت: ${nowTime}`,
+      `مدت حضور: ${studyMin} دقیقه و ${studySec} ثانیه`,
+      `تعداد دفعات ورود: ${state.loginCount}`,
+      `بخش‌های مشاهده‌شده: ${viewedSections || "ورود اولیه"}`,
+      `آزمون تستی: ${state.mcqScore}/${state.mcqMax} (${state.mcqDetails || "انجام نشده"})`,
+      `آزمون تشریحی: ${state.descScore}/${state.descMax} (${state.descDetails || "انجام نشده"})`,
+      `آزمون نیمه‌تشریحی: ${state.semiScore}/${state.semiMax} (${state.semiDetails || "انجام نشده"})`,
+      `تکلیف: ${state.homeworkUploaded ? "بارگذاری شد (" + state.homeworkFileName + ")" : "بارگذاری نشده"}`,
+      `XP کل: ${state.xp}`,
+      `درصد پیشرفت: ${progressPct}%`,
+      `تعداد Badge: ${state.badges.length}`,
+      `تعداد Achievement: ${state.achievements.length}`
+    ].join(" | ");
+
+    const payload = {
+      Student_name: state.studentName,
+      School_name: `${PROJECT_CONFIG.grade} - ${PROJECT_CONFIG.schoolName}`,
+      Subject: PROJECT_CONFIG.subjectTitle,
+      Score: parseFloat(state.xp),
+      Total_score: parseInt(state.maxXp, 10),
+      Details: detailsSummary
+    };
+
+    try {
+      const response = await fetch(`${PROJECT_CONFIG.supabaseUrl}/rest/v1/Students`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": PROJECT_CONFIG.supabaseKey,
+          "Authorization": `Bearer ${PROJECT_CONFIG.supabaseKey}`,
+          "Prefer": "return=minimal"
+        },
+        body: JSON.stringify(payload)
+      });
+
+      if (!response.ok) {
+        throw new Error(`خطای سرور: ${response.status}`);
+      }
+
+      state.finalReportSent = true;
+      state.finalReportTime = nowTime;
+      state.earnedFlags["final_sent"] = true;
+      saveState();
+      renderSidebar();
+
+      btn.textContent = "✅ گزارش نهایی شما با موفقیت ثبت و ارسال شد";
+      fb.innerHTML = `<div class="feedback-box fb-ok">✅ گزارش عملکرد کامل شما در پایگاه داده Supabase ثبت شد (${nowTime}).</div>`;
+      playTone(780, 0.25);
+    } catch (err) {
+      btn.disabled = false;
+      btn.textContent = "تلاش مجدد برای ثبت و ارسال گزارش";
+      fb.innerHTML = `<div class="feedback-box fb-err">❌ خطا در اتصال به اینترنت یا سرور Supabase. اتصال اینترنت را بررسی کرده و دوباره دکمه را بزنید.</div>`;
+    }
+  }
+
+  // =========================================================================
+  // ۹. مدیریت ورود، تایمر حضور و پس‌زمینه ذرات متحرک (Canvas 60FPS)
+  // =========================================================================
+  document.getElementById("proceed-to-login-btn").onclick = () => {
+    if (!isSystemUnlocked()) return;
+    document.getElementById("lock-screen").classList.add("hidden");
+    document.getElementById("login-screen").classList.remove("hidden");
+    document.getElementById("inp-grade").value = PROJECT_CONFIG.grade;
+    document.getElementById("inp-school").value = PROJECT_CONFIG.schoolName;
+    document.getElementById("inp-subject").value = PROJECT_CONFIG.subjectTitle;
+  };
+
+  document.getElementById("student-login-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const name = document.getElementById("inp-student-name").value.trim();
+    const errBox = document.getElementById("login-err-msg");
+
+    if (name.length < 3) {
+      errBox.textContent = "وارد کردن نام و نام خانوادگی کامل الزامی است.";
+      errBox.classList.remove("hidden");
+      return;
+    }
+
+    errBox.classList.add("hidden");
+    state.loggedIn = true;
+    state.studentName = name;
+    state.loginCount = (state.loginCount || 0) + 1;
+    if (!state.firstLoginTime) {
+      state.firstLoginTime = new Date().toLocaleTimeString("fa-IR");
+    }
+
+    awardXP("login_bonus", 5, "ورود موفق به جلسه آموزشی");
+    saveState();
+    enterDashboard();
+  });
+
+  let studyTimerInterval = null;
+
+  function enterDashboard() {
+    document.getElementById("lock-screen").classList.add("hidden");
+    document.getElementById("login-screen").classList.add("hidden");
+    document.getElementById("dashboard-screen").classList.remove("hidden");
+
+    document.getElementById("dash-subject-title").textContent = PROJECT_CONFIG.subjectTitle;
+    document.getElementById("dash-student-meta").textContent = `${PROJECT_CONFIG.schoolName} | پایه ${PROJECT_CONFIG.grade} | دبیر: ${PROJECT_CONFIG.teacherName}`;
+
+    updateHUD();
+    renderSidebar();
+    renderModule(state.activeTab || "overview");
+
+    clearInterval(studyTimerInterval);
+    studyTimerInterval = setInterval(() => {
+      state.studySeconds++;
+      const m = String(Math.floor(state.studySeconds / 60)).padStart(2, "0");
+      const s = String(state.studySeconds % 60).padStart(2, "0");
+      const el = document.getElementById("live-study-timer");
+      if (el) el.textContent = `${m}:${s}`;
+      if (state.studySeconds % 10 === 0) saveState();
+    }, 1000);
+  }
+
+  document.getElementById("theme-toggle-btn").onclick = () => {
+    const isLight = document.documentElement.getAttribute("data-theme") === "light";
+    document.documentElement.setAttribute("data-theme", isLight ? "dark" : "light");
+    localStorage.setItem("bahar_math7_b3_theme", isLight ? "dark" : "light");
+  };
+
+  document.getElementById("sound-toggle-btn").onclick = () => {
+    state.soundEnabled = !state.soundEnabled;
+    saveState();
+    showToast(state.soundEnabled ? "صدای سامانه فعال شد." : "صدای سامانه بی‌صدا شد.");
+  };
+
+  function initParticleCanvas() {
+    const canvas = document.getElementById("bg-canvas");
+    const ctx = canvas.getContext("2d");
+    let w = (canvas.width = window.innerWidth);
+    let h = (canvas.height = window.innerHeight);
+
+    window.addEventListener("resize", () => {
+      w = canvas.width = window.innerWidth;
+      h = canvas.height = window.innerHeight;
+    });
+
+    const particles = Array.from({ length: 38 }, () => ({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      vx: (Math.random() - 0.5) * 0.45,
+      vy: (Math.random() - 0.5) * 0.45,
+      r: Math.random() * 2 + 1
+    }));
+
+    function animate() {
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = "rgba(6, 182, 212, 0.35)";
+      ctx.strokeStyle = "rgba(6, 182, 212, 0.08)";
+
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.x < 0 || p.x > w) p.vx *= -1;
+        if (p.y < 0 || p.y > h) p.vy *= -1;
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+
+        for (let j = i + 1; j < particles.length; j++) {
+          const p2 = particles[j];
+          const dist = Math.hypot(p.x - p2.x, p.y - p2.y);
+          if (dist < 130) {
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(p2.x, p2.y);
+            ctx.stroke();
+          }
+        }
+      }
+      requestAnimationFrame(animate);
+    }
+    animate();
+  }
+
+  (function bootstrap() {
+    const savedTheme = localStorage.getItem("bahar_math7_b3_theme");
+    if (savedTheme) {
+      document.documentElement.setAttribute("data-theme", savedTheme);
+    }
+
+    initParticleCanvas();
+    loadState();
+
+    if (state.loggedIn && isSystemUnlocked()) {
+      state.loginCount = (state.loginCount || 0) + 1;
+      saveState();
+      enterDashboard();
+    } else {
+      updateLockScreen();
+      lockTimerInterval = setInterval(updateLockScreen, 1000);
+    }
+  })();
+</script>
+</body>
+</html>
