@@ -1,0 +1,2067 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>سامانه آزمون آنلاین فیزیک | برزگری</title>
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 50%, #f8fafc 100%);
+      --glass-bg: rgba(255, 255, 255, 0.78);
+      --glass-border: rgba(255, 255, 255, 0.65);
+      --glass-shadow: 0 8px 32px rgba(30, 58, 138, 0.08);
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --secondary: #0ea5e9;
+      --accent: #6366f1;
+      --success: #16a34a;
+      --success-bg: rgba(22, 163, 74, 0.12);
+      --danger: #dc2626;
+      --danger-bg: rgba(220, 38, 38, 0.12);
+      --warning: #d97706;
+      --warning-bg: rgba(217, 119, 6, 0.12);
+      --input-bg: rgba(255, 255, 255, 0.9);
+      --input-border: #cbd5e1;
+      --card-hover: rgba(255, 255, 255, 0.95);
+    }
+
+    [data-theme="dark"] {
+      --bg-gradient: linear-gradient(135deg, #090d16 0%, #0f172a 50%, #1e1b4b 100%);
+      --glass-bg: rgba(15, 23, 42, 0.78);
+      --glass-border: rgba(255, 255, 255, 0.1);
+      --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #60a5fa;
+      --secondary: #38bdf8;
+      --accent: #818cf8;
+      --success: #22c55e;
+      --success-bg: rgba(34, 197, 94, 0.15);
+      --danger: #ef4444;
+      --danger-bg: rgba(239, 68, 68, 0.15);
+      --warning: #f59e0b;
+      --warning-bg: rgba(245, 158, 11, 0.15);
+      --input-bg: rgba(30, 41, 59, 0.85);
+      --input-border: #334155;
+      --card-hover: rgba(30, 41, 59, 0.92);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Vazirmatn', 'IRANSans', 'Segoe UI', Tahoma, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: var(--bg-gradient);
+      background-attachment: fixed;
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.7;
+      transition: background 0.35s ease, color 0.35s ease;
+      overflow-x: hidden;
+    }
+
+    /* Progress Bar Top */
+    .progress-wrapper {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: rgba(148, 163, 184, 0.2);
+      z-index: 1000;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+      transition: width 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      border-radius: 0 0 0 4px;
+    }
+
+    /* Glassmorphism Utilities */
+    .glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+    }
+
+    /* Buttons & Ripple */
+    .btn {
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 24px;
+      border-radius: 14px;
+      border: none;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+      user-select: none;
+    }
+    .btn:active {
+      transform: scale(0.97);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff;
+      box-shadow: 0 4px 15px rgba(29, 78, 216, 0.3);
+    }
+    .btn-primary:hover:not(:disabled) {
+      box-shadow: 0 6px 20px rgba(29, 78, 216, 0.45);
+      transform: translateY(-1px);
+    }
+    .btn-primary:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+    }
+    .btn-outline {
+      background: transparent;
+      border: 1.5px solid var(--input-border);
+      color: var(--text-main);
+    }
+    .btn-outline:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    span.ripple {
+      position: absolute;
+      border-radius: 50%;
+      transform: scale(0);
+      animation: rippleAnim 0.6s linear;
+      background-color: rgba(255, 255, 255, 0.45);
+      pointer-events: none;
+    }
+    @keyframes rippleAnim {
+      to {
+        transform: scale(4);
+        opacity: 0;
+      }
+    }
+
+    /* Header Bar */
+    .top-header {
+      position: sticky;
+      top: 5px;
+      z-index: 900;
+      margin: 10px auto;
+      max-width: 1180px;
+      width: calc(100% - 24px);
+      border-radius: 18px;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .brand-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .brand-titles h1 {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+    .brand-titles p {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .timer-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 12px;
+      background: var(--input-bg);
+      border: 1px solid var(--input-border);
+      font-weight: 800;
+      font-size: 14px;
+      font-variant-numeric: tabular-nums;
+    }
+    .timer-pill.warning {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border-color: var(--danger);
+      animation: pulseWarning 1.2s infinite;
+    }
+    @keyframes pulseWarning {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.7; }
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      border: 1px solid var(--input-border);
+      background: var(--input-bg);
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .icon-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* Login Screen */
+    .login-wrapper {
+      max-width: 560px;
+      margin: 35px auto;
+      padding: 0 16px;
+      animation: fadeSlideUp 0.5s ease;
+    }
+    .login-card {
+      border-radius: 24px;
+      padding: 32px 28px;
+    }
+    .school-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 99px;
+      background: rgba(29, 78, 216, 0.1);
+      color: var(--primary);
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 14px;
+      cursor: pointer;
+    }
+    .login-card h2 {
+      font-size: 22px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin: 20px 0;
+    }
+    .meta-item {
+      padding: 12px;
+      border-radius: 14px;
+      background: var(--input-bg);
+      border: 1px solid var(--input-border);
+      font-size: 13px;
+    }
+    .meta-item span {
+      display: block;
+      color: var(--text-muted);
+      font-size: 11.5px;
+      margin-bottom: 2px;
+    }
+    .meta-item strong {
+      color: var(--text-main);
+      font-size: 14px;
+    }
+
+    .schedule-box {
+      padding: 14px 16px;
+      border-radius: 16px;
+      margin-bottom: 22px;
+      font-size: 13.5px;
+      border: 1px solid var(--input-border);
+      background: var(--input-bg);
+    }
+    .schedule-box.active-slot {
+      border-color: var(--success);
+      background: var(--success-bg);
+    }
+    .schedule-box.locked-slot {
+      border-color: var(--warning);
+      background: var(--warning-bg);
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+    .form-group label {
+      display: block;
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .form-control {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 14px;
+      border: 1.5px solid var(--input-border);
+      background: var(--input-bg);
+      color: var(--text-main);
+      font-size: 15px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .form-control:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+    }
+
+    /* Exam Main Layout */
+    .exam-layout {
+      display: none;
+      max-width: 1180px;
+      margin: 20px auto 60px;
+      padding: 0 12px;
+      grid-template-columns: 1fr 270px;
+      gap: 22px;
+      align-items: start;
+    }
+    .exam-layout.visible {
+      display: grid;
+      animation: fadeSlideUp 0.45s ease;
+    }
+
+    @media (max-width: 900px) {
+      .exam-layout {
+        grid-template-columns: 1fr;
+      }
+      .sidebar-nav {
+        order: -1;
+      }
+    }
+
+    .section-banner {
+      border-radius: 20px;
+      padding: 18px 22px;
+      margin-bottom: 18px;
+      border-right: 5px solid var(--primary);
+    }
+    .section-banner h3 {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+    .section-banner p {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* Question Cards */
+    .q-card {
+      border-radius: 22px;
+      padding: 24px;
+      margin-bottom: 20px;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+      scroll-margin-top: 95px;
+    }
+    .q-card:hover {
+      background: var(--card-hover);
+      box-shadow: 0 12px 36px rgba(30, 58, 138, 0.12);
+    }
+    .q-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px dashed var(--input-border);
+    }
+    .q-num {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 15px;
+      color: var(--primary);
+    }
+    .q-badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 99px;
+      background: rgba(99, 102, 241, 0.12);
+      color: var(--accent);
+    }
+    .q-text {
+      font-size: 15.5px;
+      font-weight: 600;
+      margin-bottom: 16px;
+      line-height: 1.85;
+    }
+
+    /* Radio Options */
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .option-label {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      border: 1.5px solid var(--input-border);
+      background: var(--input-bg);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-size: 14.5px;
+    }
+    .option-label:hover {
+      border-color: var(--primary);
+      transform: translateX(-3px);
+    }
+    .option-label input[type="radio"] {
+      accent-color: var(--primary);
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+    }
+    .option-label.selected {
+      border-color: var(--primary);
+      background: rgba(59, 130, 246, 0.1);
+      font-weight: 700;
+    }
+
+    /* Inline Dropdown for Fill-in-the-blank */
+    .inline-select {
+      display: inline-block;
+      padding: 6px 12px;
+      margin: 0 4px;
+      border-radius: 10px;
+      border: 1.5px solid var(--primary);
+      background: var(--input-bg);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 14.5px;
+      cursor: pointer;
+    }
+
+    /* Step-by-Step Descriptive Problem */
+    .steps-container {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .step-row {
+      display: grid;
+      grid-template-columns: 210px 1fr auto;
+      gap: 12px;
+      align-items: center;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--input-bg);
+      border: 1px solid var(--input-border);
+    }
+    @media (max-width: 680px) {
+      .step-row {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+    }
+    .step-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .step-num-circle {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      font-size: 11.5px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .step-score-tag {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .ltr-input {
+      direction: ltr;
+      text-align: left;
+      font-family: 'Segoe UI', Tahoma, sans-serif;
+      font-weight: 600;
+    }
+
+    /* Feedback Badges after Submit */
+    .feedback-box {
+      margin-top: 14px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      font-size: 13.5px;
+      font-weight: 600;
+      display: none;
+    }
+    .feedback-box.correct {
+      display: block;
+      background: var(--success-bg);
+      color: var(--success);
+      border: 1px solid var(--success);
+    }
+    .feedback-box.partial {
+      display: block;
+      background: var(--warning-bg);
+      color: var(--warning);
+      border: 1px solid var(--warning);
+    }
+    .feedback-box.wrong {
+      display: block;
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid var(--danger);
+    }
+
+    /* Sidebar Navigation */
+    .sidebar-nav {
+      position: sticky;
+      top: 90px;
+      border-radius: 22px;
+      padding: 20px;
+    }
+    .sidebar-nav h4 {
+      font-size: 15px;
+      font-weight: 800;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .nav-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .nav-dot {
+      aspect-ratio: 1;
+      border-radius: 10px;
+      border: 1.5px solid var(--input-border);
+      background: var(--input-bg);
+      color: var(--text-main);
+      font-weight: 700;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .nav-dot:hover {
+      border-color: var(--primary);
+      transform: scale(1.06);
+    }
+    .nav-dot.answered {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .scroll-stat {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      padding-top: 10px;
+      border-top: 1px solid var(--input-border);
+    }
+
+    /* Result Summary Card */
+    .result-card {
+      display: none;
+      border-radius: 24px;
+      padding: 28px;
+      margin-bottom: 24px;
+      text-align: center;
+      border: 2px solid var(--primary);
+    }
+    .result-card.visible {
+      display: block;
+      animation: fadeSlideUp 0.5s ease;
+    }
+    .score-circle {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      margin: 14px auto;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 25px rgba(29, 78, 216, 0.3);
+    }
+    .score-circle strong {
+      font-size: 28px;
+      line-height: 1.1;
+    }
+    .score-circle span {
+      font-size: 13px;
+      opacity: 0.9;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+      padding: 16px;
+    }
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeIn 0.25s ease;
+    }
+    .modal-box {
+      max-width: 420px;
+      width: 100%;
+      border-radius: 22px;
+      padding: 24px;
+      text-align: center;
+    }
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+    }
+    .modal-actions .btn {
+      flex: 1;
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Live Scroll Progress Bar -->
+  <div class="progress-wrapper">
+    <div class="progress-bar" id="scroll-progress"></div>
+  </div>
+
+  <!-- Sticky Header -->
+  <header class="top-header glass">
+    <div class="brand-info">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83"></path>
+        </svg>
+      </div>
+      <div class="brand-titles">
+        <h1 id="header-title">فیزیک | امتحان فصل دوم</h1>
+        <p id="header-subtitle">مدرسه: رستمانی طبل • دبیر: برزگری</p>
+      </div>
+    </div>
+
+    <div class="header-controls">
+      <div class="timer-pill" id="header-timer" title="زمان باقی‌مانده">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <circle cx="12" cy="12" r="10"></circle>
+          <polyline points="12 6 12 12 16 14"></polyline>
+        </svg>
+        <span id="timer-display">--:--</span>
+      </div>
+
+      <button class="icon-btn" id="theme-toggle" title="تغییر تم روشن / تاریک" aria-label="تغییر تم">
+        <svg id="theme-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- LOGIN SCREEN -->
+  <main id="login-screen" class="login-wrapper">
+    <div class="login-card glass">
+      <div class="school-badge" id="secret-trigger" title="سامانه رسمی آزمون">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+          <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
+        </svg>
+        <span>رستمانی طبل</span>
+      </div>
+
+      <h2 id="login-subject-title">امتحان فصل دوم</h2>
+      <p style="color: var(--text-muted); font-size: 14px;">لطفاً مشخصات خود را به دقت وارد نمایید. پس از شروع، زمان آزمون محاسبه خواهد شد.</p>
+
+      <div class="meta-grid">
+        <div class="meta-item">
+          <span>نام درس</span>
+          <strong id="meta-course">فیزیک</strong>
+        </div>
+        <div class="meta-item">
+          <span>نام دبیر</span>
+          <strong id="meta-teacher">برزگری</strong>
+        </div>
+        <div class="meta-item">
+          <span>تاریخ برگزاری</span>
+          <strong id="meta-date">دوشنبه ۱۶ آذر ۱۴۰۵</strong>
+        </div>
+        <div class="meta-item">
+          <span>نوبت‌های آزمون</span>
+          <strong>صبح ۱۰:۴۵ | جبرانی ۲۰:۰۰</strong>
+        </div>
+      </div>
+
+      <div id="schedule-status-box" class="schedule-box">
+        در حال بررسی زمان‌بندی آزمون...
+      </div>
+
+      <form id="login-form" onsubmit="handleStartExam(event)">
+        <div class="form-group">
+          <label for="student-name">نام و نام خانوادگی (الزامی):</label>
+          <input type="text" id="student-name" class="form-control" placeholder="مثلاً: علی محمدی" required autocomplete="name">
+        </div>
+
+        <div class="form-group">
+          <label for="student-grade">پایه تحصیلی (الزامی):</label>
+          <select id="student-grade" class="form-control" required>
+            <option value="">-- انتخاب پایه تحصیلی --</option>
+            <option value="دهم تجربی">دهم تجربی</option>
+            <option value="دهم ریاضی">دهم ریاضی</option>
+            <option value="یازدهم تجربی">یازدهم تجربی</option>
+            <option value="دوازدهم تجربی">دوازدهم تجربی</option>
+          </select>
+        </div>
+
+        <button type="submit" id="start-btn" class="btn btn-primary" style="width: 100%; padding: 14px;">
+          <span>ورود به جلسه آزمون</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+        </button>
+      </form>
+    </div>
+  </main>
+
+  <!-- EXAM SCREEN -->
+  <section id="exam-screen" class="exam-layout">
+    <div class="questions-column">
+      <!-- Result Banner (Shown after submission) -->
+      <div id="result-card" class="result-card glass">
+        <h3 style="font-size: 20px; font-weight: 800;">کارنامه نهایی آزمون</h3>
+        <p id="result-student-info" style="color: var(--text-muted); font-size: 14px; margin-top: 4px;"></p>
+        <div class="score-circle">
+          <strong id="final-score-val">0</strong>
+          <span id="final-total-val">از 20 نمره</span>
+        </div>
+        <div id="db-sync-status" style="font-size: 14px; font-weight: 700; margin-top: 10px;"></div>
+      </div>
+
+      <!-- Dynamic Questions Container -->
+      <div id="questions-container"></div>
+
+      <!-- Final Submit Area -->
+      <div class="q-card glass" style="text-align: center;">
+        <p style="font-size: 14px; color: var(--text-muted); margin-bottom: 14px;">
+          قبل از ثبت نهایی، از پاسخ دادن به تمامی سوالات بخش اول و مراحل بخش دوم اطمینان حاصل فرمایید.
+        </p>
+        <button type="button" id="final-submit-btn" class="btn btn-primary" style="min-width: 240px; padding: 14px 28px;" onclick="openConfirmModal()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+          <span>ثبت نهایی و ارسال پاسخ‌برگ</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Sticky Sidebar Navigation -->
+    <aside class="sidebar-nav glass">
+      <h4>
+        <span>راهنمای سوالات</span>
+        <span id="answered-counter" style="font-size: 12.5px; color: var(--primary);">0 / 0</span>
+      </h4>
+      <div class="nav-grid" id="nav-grid"></div>
+      <div class="scroll-stat">
+        <span>پیشرفت مطالعه صفحه:</span>
+        <strong id="scroll-percent-text">0%</strong>
+      </div>
+      <div style="font-size: 12px; color: var(--text-muted); line-height: 1.6;">
+        <div>• نوبت فعال: <strong id="sidebar-slot-name" style="color: var(--text-main);">---</strong></div>
+        <div>• داوطلب: <strong id="sidebar-student-name" style="color: var(--text-main);">---</strong></div>
+      </div>
+    </aside>
+  </section>
+
+  <!-- Confirm Submit Modal -->
+  <div class="modal-backdrop" id="confirm-modal">
+    <div class="modal-box glass">
+      <div style="width: 52px; height: 52px; border-radius: 50%; background: var(--warning-bg); color: var(--warning); display: flex; align-items: center; justify-content: center; margin: 0 auto 12px;">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+          <line x1="12" y1="9" x2="12" y2="13"></line>
+          <line x1="12" y1="17" x2="12.01" y2="17"></line>
+        </svg>
+      </div>
+      <h3 style="font-size: 18px; font-weight: 800; margin-bottom: 8px;">تأیید ثبت نهایی آزمون</h3>
+      <p style="font-size: 14px; color: var(--text-muted);">
+        آیا از ثبت نهایی پاسخ‌ها مطمئن هستید؟ پس از تأیید، امکان ویرایش پاسخ‌ها وجود نخواهد داشت و آزمون قفل می‌شود.
+      </p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" onclick="closeConfirmModal()">بازگشت و بررسی</button>
+        <button type="button" class="btn btn-primary" onclick="finalizeAndGradeExam()">بله، ثبت نهایی</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Secret Teacher Reset Modal (Ctrl + Shift + R or 5 clicks on school badge) -->
+  <div class="modal-backdrop" id="reset-modal">
+    <div class="modal-box glass">
+      <h3 style="font-size: 18px; font-weight: 800; color: var(--danger); margin-bottom: 8px;">پنل مدیریت و ریست دبیر</h3>
+      <p style="font-size: 13.5px; color: var(--text-muted); margin-bottom: 14px;">
+        برای پاک‌سازی کامل پاسخ‌ها، باز کردن قفل آزمون و ریست تایمر، رمز عبور دبیر را وارد کنید:
+      </p>
+      <input type="password" id="teacher-pass-input" class="form-control ltr-input" style="text-align: center; letter-spacing: 4px; font-size: 18px;" placeholder="••••" maxlength="8">
+      <div id="reset-error-msg" style="color: var(--danger); font-size: 12.5px; margin-top: 8px; display: none;">رمز عبور اشتباه است!</div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" onclick="closeResetModal()">انصراف</button>
+        <button type="button" class="btn btn-danger" onclick="executeTeacherReset()">ریست کامل آزمون</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // ۱. تنظیمات پایه، زمان‌بندی آزمون و اتصال به دیتابیس (قابل ویرایش توسط دبیر)
+    // =========================================================================
+    const ACTIVE_COURSE = "فیزیک";
+    const ACTIVE_SCHOOL = "رستمانی طبل";
+    const ACTIVE_TEACHER = "برزگری";
+    const ACTIVE_SUBJECT = "امتحان فصل دوم"; // سابجکت ارسالی به دیتابیس
+
+    // تاریخ آزمون: دوشنبه ۱۶ آذر ۱۴۰۵ برابر با 2026-12-07
+    // در صورت خالی گذاشتن تاریخ ("") آزمون در هر زمانی آزاد خواهد بود.
+    const EXAM_DATE_ISO = "2026-12-07"; 
+    const EXAM_DATE_PERSIAN = "دوشنبه ۱۶ آذر ۱۴۰۵";
+
+    // بازه نوبت اول (صبح: 10:45 تا 11:35) -> مجموعه سوالات اصلی (A)
+    const MORNING_START = "10:45";
+    const MORNING_END   = "11:35";
+
+    // بازه نوبت دوم (جبرانی شب: 20:00 تا 20:50) -> مجموعه سوالات جدید (B)
+    const EVENING_START = "20:00";
+    const EVENING_END   = "20:50";
+
+    // مدت زمان پیش‌فرض آزمون (دقیقه) در صورت آزاد بودن تاریخ
+    const DEFAULT_DURATION_MINUTES = 50;
+
+    // حالت تست سریع برای دبیر (اگر true باشد، بدون محدودیت ساعت وارد آزمون می‌شود)
+    const TEST_MODE_UNLOCK = false;
+
+    // تنظیمات اتصال به دیتابیس Supabase
+    const SUPABASE_URL = "https://tpwdrzwfzdbmwqlblntu.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_ASPIzP1XV1iSweCV43Oy9Q_PCkz5htN";
+
+    // =========================================================================
+    // ۲. بانک سوالات استاندارد (برگرفته از امتحانات نهایی فیزیک ۳ - فصل دوم دینامیک)
+    // =========================================================================
+    
+    // سری اول: مخصوص نوبت صبح (10:45 تا 11:35)
+    const QUESTIONS_MORNING = [
+      {
+        id: "m1",
+        section: 1,
+        type: "tf",
+        score: 1.5,
+        text: "درستی یا نادرستی عبارت زیر را مشخص کنید:<br>«نیروهای کنش و واکنش هم‌اندازه، هم‌راستا و در خلاف جهت یکدیگرند؛ بنابراین برآیند آن‌ها برابر صفر است.»",
+        options: [
+          { value: "true", label: "درست" },
+          { value: "false", label: "نادرست (چون به دو جسم متفاوت وارد می‌شوند)" }
+        ],
+        correct: "false",
+        explanation: "نیروهای کنش و واکنش به دو جسم مختلف وارد می‌شوند و هرگز یکدیگر را خنثی نمی‌کنند."
+      },
+      {
+        id: "m2",
+        section: 1,
+        type: "mcq",
+        score: 2,
+        text: "شخصی درون آسانسوری روی یک ترازوی فنری ایستاده است. اگر حرکت آسانسور <strong>کندشونده به طرف پایین</strong> باشد، ترازو چه عددی را نشان می‌دهد؟",
+        options: [
+          { value: "1", label: "عددی بزرگ‌تر از وزن واقعی شخص" },
+          { value: "2", label: "عددی کوچک‌تر از وزن واقعی شخص" },
+          { value: "3", label: "دقیقاً برابر با وزن واقعی شخص" },
+          { value: "4", label: "عدد صفر را نشان می‌دهد" }
+        ],
+        correct: "1",
+        explanation: "در حرکت کندشونده رو به پایین، جهت شتاب رو به بالا است؛ بنابراین F_N = m(g + a) > mg."
+      },
+      {
+        id: "m3",
+        section: 1,
+        type: "fill",
+        score: 2,
+        textBefore: "اگر فاصله یک ماهواره از مرکز زمین نصف شود، نیروی گرانشی وارد بر آن از طرف زمین",
+        inlineOptions: [
+          { value: "2", label: "۲ برابر" },
+          { value: "4", label: "۴ برابر" },
+          { value: "0.5", label: "نصف" },
+          { value: "0.25", label: "یک‌چهارم" }
+        ],
+        textAfter: "می‌شود.",
+        correct: "4",
+        explanation: "طبق قانون گرانش عمومی نیوتن، نیرو با مجذور فاصله نسبت وارون دارد: (1 / (1/2)²) = 4."
+      },
+      {
+        id: "m4",
+        section: 1,
+        type: "mcq",
+        score: 2,
+        text: "کدام‌یک از گزینه‌های زیر درباره نیروی اصطکاک ایستایی و جنبشی بین دو سطح خشک صحیح است؟",
+        options: [
+          { value: "1", label: "با افزایش مساحت سطح تماس، نیروی اصطکاک جنبشی افزایش می‌یابد." },
+          { value: "2", label: "بیشینه نیروی اصطکاک ایستایی به جنس دو سطح و نیروی عمودی سطح بستگی دارد." },
+          { value: "3", label: "ضریب اصطکاک جنبشی معمولاً از ضریب اصطکاک ایستایی بزرگ‌تر است." },
+          { value: "4", label: "نیروی اصطکاک همواره در خلاف جهت حرکت جسم به آن وارد می‌شود." }
+        ],
+        correct: "2",
+        explanation: "رابطه بیشینه اصطکاک ایستایی f_s,max = μ_s × F_N است که مستقل از مساحت سطح تماس می‌باشد."
+      },
+      {
+        id: "m5",
+        section: 1,
+        type: "mcq",
+        score: 2,
+        text: "مساحت سطح زیر نمودار نیروی خالص بر حسب زمان (F - t) کدام کمیت فیزیکی را نشان می‌دهد؟",
+        options: [
+          { value: "1", label: "کار نیروی خالص" },
+          { value: "2", label: "تغییر انرژی جنبشی جسم" },
+          { value: "3", label: "تغییر تکانه جسم (Δp)" },
+          { value: "4", label: "شتاب متوسط جسم" }
+        ],
+        correct: "3",
+        explanation: "طبق قانون دوم نیوتن بر حسب تکانه، F_net = Δp / Δt است پس مساحت زیر نمودار F-t برابر Δp است."
+      },
+      {
+        id: "m6",
+        section: 2,
+        type: "step_problem",
+        score: 5.25,
+        text: "<strong>مسئله اول (دینامیک و اصطکاک):</strong><br>جسمی به جرم <strong>4 kg</strong> روی سطح افقی در حال حرکت است. اگر نیروی افقی کشش طناب <strong>T = 20 N</strong> و ضریب اصطکاک جنبشی بین جسم و سطح <strong>μ_k = 0.3</strong> باشد، شتاب حرکت جسم را بیابید. (g = 10 N/kg)",
+        steps: [
+          {
+            label: "۱. استخراج داده‌ها",
+            inputType: "select",
+            score: 0.75,
+            options: [
+              { value: "ok", label: "m = 4 kg , T = 20 N , μ_k = 0.3 , g = 10 N/kg" },
+              { value: "w1", label: "m = 20 kg , T = 4 N , μ_s = 0.3 , g = 10 N/kg" },
+              { value: "w2", label: "m = 4 kg , T = 20 N , μ_k = 3 , g = 9.8 N/kg" }
+            ],
+            correct: "ok"
+          },
+          {
+            label: "۲. تعیین مجهول مسئله",
+            inputType: "select",
+            score: 0.5,
+            options: [
+              { value: "ok", label: "شتاب حرکت جسم (a)" },
+              { value: "w1", label: "نیروی عمودی سطح (F_N)" },
+              { value: "w2", label: "ضریب اصطکاک ایستایی (μ_s)" }
+            ],
+            correct: "ok"
+          },
+          {
+            label: "۳. انتخاب فرمول اصلی",
+            inputType: "select",
+            score: 1.0,
+            options: [
+              { value: "ok", label: "T - f_k = m × a   و   f_k = μ_k × m × g" },
+              { value: "w1", label: "T + f_k = m × a   و   f_k = μ_k / m × g" },
+              { value: "w2", label: "T = m × g × a" }
+            ],
+            correct: "ok"
+          },
+          {
+            label: "۴. انتخاب تبدیل واحد",
+            inputType: "select",
+            score: 0.5,
+            options: [
+              { value: "ok", label: "تمام کمیت‌ها در SI هستند (نیاز به تبدیل ندارد)" },
+              { value: "w1", label: "تبدیل گرم به کیلوگرم (تقسیم بر ۱۰۰۰)" },
+              { value: "w2", label: "تبدیل سانتی‌متر به متر (تقسیم بر ۱۰۰)" }
+            ],
+            correct: "ok"
+          },
+          {
+            label: "۵. مقدار نیروی اصطکاک جنبشی (N)",
+            inputType: "number",
+            step: "0.1",
+            placeholder: "عدد f_k را وارد کنید",
+            score: 1.0,
+            correct: 12
+          },
+          {
+            label: "۶. رابطه محاسباتی نهایی",
+            inputType: "select",
+            score: 0.75,
+            options: [
+              { value: "ok", label: "20 - 12 = 4 × a  ⇒  a = 8 / 4" },
+              { value: "w1", label: "20 + 12 = 4 × a  ⇒  a = 32 / 4" },
+              { value: "w2", label: "20 - 1.2 = 4 × a  ⇒  a = 18.8 / 4" }
+            ],
+            correct: "ok"
+          },
+          {
+            label: "۷. جواب نهایی و یکا",
+            inputType: "select",
+            score: 0.75,
+            options: [
+              { value: "ok", label: "2 m/s²" },
+              { value: "w1", label: "8 m/s²" },
+              { value: "w2", label: "2 N" }
+            ],
+            correct: "ok"
+          }
+        ]
+      },
+      {
+        id: "m7",
+        section: 2,
+        type: "step_problem",
+        score: 5.25,
+        text: "<strong>مسئله دوم (قانون هوک و تعادل فنر):</strong><br>وزنه‌ای به جرم <strong>4 kg</strong> را به انتهای فنری آویزان می‌کنیم. پس از رسیدن به تعادل، طول فنر به <strong>14 cm</strong> می‌رسد. اگر ثابت فنر <strong>k = 1000 N/m</strong> باشد، طول اولیه (عادی) فنر چند سانتی‌متر است؟ (g = 10 N/kg)",
+        steps: [
+          {
+            label: "۱. استخراج داده‌ها",
+            inputType: "select",
+            score: 0.75,
+            options: [
+              { value: "ok", label: "m = 4 kg , L = 14 cm , k = 1000 N/m , g = 10 N/kg" },
+              { value: "w1", label: "m = 40 kg , L₀ = 14 cm , k = 100 N/m" },
+              { value: "w2", label: "F = 4 N , L = 14 m , k = 1000 N/m" }
+            ],
+            correct: "ok"
+          },
+          {
+            label: "۲. تعیین مجهول مسئله",
+            inputType: "select",
+            score: 0.5,
+            options: [
+              { value: "ok", label: "طول اولیه فنر (L₀) بر حسب سانتی‌متر" },
+              { value: "w1", label: "تغییر طول فنر (ΔL)" },
+              { value: "w2", label: "نیروی کشسانی فنر (F_e)" }
+            ],
+            correct: "ok"
+          },
+          {
+            label: "۳. انتخاب فرمول اصلی",
+            inputType: "select",
+            score: 1.0,
+            options: [
+              { value: "ok", label: "F_e = m × g   و   F_e = k × (L - L₀)" },
+              { value: "w1", label: "F_e = k / Δx" },
+              { value: "w2", label: "m × g = k × (L + L₀)" }
+            ],
+            correct: "ok"
+          },
+          {
+            label: "۴. انتخاب تبدیل واحد",
+            inputType: "select",
+            score: 0.5,
+            options: [
+              { value: "ok", label: "تبدیل تغییر طول از متر به سانتی‌متر (ضرب در ۱۰۰)" },
+              { value: "w1", label: "تبدیل جرم از کیلوگرم به تن" },
+              { value: "w2", label: "نیازی به تبدیل واحد نیست" }
+            ],
+            correct: "ok"
+          },
+          {
+            label: "۵. مقدار افزایش طول فنر (ΔL) به سانتی‌متر",
+            inputType: "number",
+            step: "0.1",
+            placeholder: "عدد ΔL بر حسب cm",
+            score: 1.0,
+            correct: 4
+          },
+          {
+            label: "۶. رابطه محاسباتی نهایی",
+            inputType: "select",
+            score: 0.75,
+            options: [
+              { value: "ok", label: "L₀ = L - ΔL = 14 - 4" },
+              { value: "w1", label: "L₀ = L + ΔL = 14 + 4" },
+              { value: "w2", label: "L₀ = 40 - 14" }
+            ],
+            correct: "ok"
+          },
+          {
+            label: "۷. جواب نهایی و یکا",
+            inputType: "select",
+            score: 0.75,
+            options: [
+              { value: "ok", label: "10 cm" },
+              { value: "w1", label: "18 cm" },
+              { value: "w2", label: "0.4 cm" }
+            ],
+            correct: "ok"
+          }
+        ]
+      }
+    ];
+
+    // سری دوم: مخصوص نوبت جبرانی شب (20:00 تا 20:50) با سوالات کاملاً جدید و هم‌تراز
+    const QUESTIONS_EVENING = [
+      {
+        id: "e1",
+        section: 1,
+        type: "tf",
+        score: 1.5,
+        text: "درستی یا نادرستی عبارت زیر را مشخص کنید:<br>«هرچه لختی (جرم) یک جسم بیشتر باشد، هنگام اعمال یک نیروی خالص معین، شتاب حرکت جسم بیشتر می‌شود.»",
+        options: [
+          { value: "true", label: "درست" },
+          { value: "false", label: "نادرست (با افزایش جرم، شتاب کاهش می‌یابد)" }
+        ],
+        correct: "false",
+        explanation: "طبق رابطه a = F_net / m، شتاب با جرم (لختی) جسم نسبت وارون دارد."
+      },
+      {
+        id: "e2",
+        section: 1,
+        type: "mcq",
+        score: 2,
+        text: "شخصی به جرم <strong>60 kg</strong> روی یک ترازوی فنری داخل آسانسور ایستاده است. اگر ترازو عدد <strong>500 N</strong> را نشان دهد، حرکت آسانسور چگونه می‌تواند باشد؟ (g = 10 N/kg)",
+        options: [
+          { value: "1", label: "حرکت آسانسور کندشونده رو به پایین است." },
+          { value: "2", label: "حرکت آسانسور تندشونده رو به بالا است." },
+          { value: "3", label: "حرکت آسانسور تندشونده رو به پایین یا کندشونده رو به بالا است." },
+          { value: "4", label: "آسانسور با سرعت ثابت در حال حرکت است." }
+        ],
+        correct: "3",
+        explanation: "چون وزن ظاهری (500N) از وزن واقعی (600N) کمتر است، شتاب رو به پایین است (تندشونده پایین یا کندشونده بالا)."
+      },
+      {
+        id: "e3",
+        section: 1,
+        type: "fill",
+        score: 2,
+        textBefore: "با دو برابر کردن اندازه تکانه یک جسم بدون تغییر جرم آن، انرژی جنبشی جسم",
+        inlineOptions: [
+          { value: "2", label: "۲ برابر" },
+          { value: "4", label: "۴ برابر" },
+          { value: "0.5", label: "نصف" },
+          { value: "8", label: "۸ برابر" }
+        ],
+        textAfter: "می‌شود.",
+        correct: "4",
+        explanation: "طبق رابطه K = p² / 2m، انرژی جنبشی با مجذور تکانه متناسب است: 2² = 4."
+      },
+      {
+        id: "e4",
+        section: 1,
+        type: "mcq",
+        score: 2,
+        text: "نقش اصلی کیسه هوا (ایربگ) در خودروها هنگام تصادف و کاهش آسیب به سرنشینان چیست؟",
+        options: [
+          { value: "1", label: "کاهش تغییر تکانه کل سرنشین در برخورد" },
+          { value: "2", label: "افزایش زمان تماس (Δt) و در نتیجه کاهش نیروی متوسط وارد بر بدن" },
+          { value: "3", label: "افزایش شتاب توقف خودرو" },
+          { value: "4", label: "خنثی کردن نیروی گرانش زمین" }
+        ],
+        correct: "2",
+        explanation: "با باز شدن کیسه هوا، زمان برخورد Δt افزایش یافته و طبق F_av = Δp / Δt نیروی متوسط کاهش می‌یابد."
+      },
+      {
+        id: "e5",
+        section: 1,
+        type: "mcq",
+        score: 2,
+        text: "چتربازی که در حال سقوط آزاد است، در چه شرایطی به <strong>تندی حدی</strong> خود می‌رسد؟",
+        options: [
+          { value: "1", label: "زمانی که نیروی مقاومت هوا برابر صفر شود." },
+          { value: "2", label: "زمانی که نیروی مقاومت هوا از نیروی وزن بزرگ‌تر شود." },
+          { value: "3", label: "زمانی که اندازه نیروی مقاومت هوا با نیروی وزن برابر (متوازن) شود." },
+          { value: "4", label: "در همان لحظه اول رها شدن از هواپیما." }
+        ],
+        correct: "3",
+        explanation: "وقتی f_D = mg شود، نیروی خالص صفر شده و چترباز با تندی ثابت (تندی حدی) سقوط می‌کند."
+      },
+      {
+        id: "e6",
+        section: 2,
+        type: "step_problem",
+        score: 5.25,
+        text: "<strong>مسئله اول (نیروی اصطکاک ایستایی و تکانه):</strong><br>شخصی بر جعبه ساکنی به جرم <strong>75 kg</strong> روی سطح افقی، نیروی افقی <strong>F = 500 N</strong> وارد می‌کند و جعبه به حرکت درمی‌آید. اگر ضریب اصطکاک جنبشی بین جعبه و سطح <strong>μ_k = 0.5</strong> باشد، تغییر تکانه جعبه <strong>2 ثانیه</strong> پس از شروع حرکت چند کیلوگرم‌متر بر ثانیه است؟ (g = 10 N/kg)",
+        steps: [
+          {
+            label: "۱. استخراج داده‌ها",
+            inputType: "select",
+            score: 0.75,
+            options: [
+              { value: "ok", label: "m = 75 kg , F = 500 N , μ_k = 0.5 , Δt = 2 s , g = 10 N/kg" },
+              { value: "w1", label: "m = 500 kg , F = 75 N , μ_k = 0.5 , Δt = 2 s" },
+              { value: "w2", label: "m = 75 kg , F = 500 N , μ_k = 5 , Δt = 20 s" }
+            ],
+            correct: "ok"
+          },
+          {
+            label: "۲. تعیین مجهول مسئله",
+            inputType: "select",
+            score: 0.5,
+            options: [
+              { value: "ok", label: "تغییر تکانه جسم (Δp)" },
+              { value: "w1", label: "شتاب گرانش (g)" },
+              { value: "w2", label: "ضریب اصطکاک ایستایی (μ_s)" }
+            ],
+            correct: "ok"
+          },
+          {
+            label: "۳. انتخاب فرمول اصلی",
+            inputType: "select",
+            score: 1.0,
+            options: [
+              { value: "ok", label: "F_net = F - μ_k × m × g   و   Δp = F_net × Δt" },
+              { value: "w1", label: "Δp = F_net / Δt" },
+              { value: "w2", label: "F_net = F + μ_k × m × g" }
+            ],
+            correct: "ok"
+          },
+          {
+            label: "۴. انتخاب تبدیل واحد",
+            inputType: "select",
+            score: 0.5,
+            options: [
+              { value: "ok", label: "تمام کمیت‌ها در SI هستند (نیاز به تبدیل ندارد)" },
+              { value: "w1", label: "تبدیل دقیقه به ثانیه" },
+              { value: "w2", label: "تبدیل گرم به کیلوگرم" }
+            ],
+            correct: "ok"
+          },
+          {
+            label: "۵. مقدار نیروی خالص افقی (F_net) به نیوتن",
+            inputType: "number",
+            step: "1",
+            placeholder: "عدد F_net را وارد کنید",
+            score: 1.0,
+            correct: 125
+          },
+          {
+            label: "۶. رابطه محاسباتی نهایی",
+            inputType: "select",
+            score: 0.75,
+            options: [
+              { value: "ok", label: "Δp = 125 × 2" },
+              { value: "w1", label: "Δp = 125 / 2" },
+              { value: "w2", label: "Δp = 500 × 2" }
+            ],
+            correct: "ok"
+          },
+          {
+            label: "۷. جواب نهایی و یکا",
+            inputType: "select",
+            score: 0.75,
+            options: [
+              { value: "ok", label: "250 kg·m/s" },
+              { value: "w1", label: "62.5 kg·m/s" },
+              { value: "w2", label: "1000 N·s" }
+            ],
+            correct: "ok"
+          }
+        ]
+      },
+      {
+        id: "e7",
+        section: 2,
+        type: "step_problem",
+        score: 5.25,
+        text: "<strong>مسئله دوم (گرانش و شتاب جاذبه):</strong><br>ماهواره‌ای در ارتفاع <strong>h = 1600 km</strong> از سطح زمین به دور زمین می‌چرخد. اگر شعاع کره زمین <strong>R_e = 6400 km</strong> و شتاب گرانش در سطح زمین <strong>g₀ = 10 m/s²</strong> باشد، اندازه شتاب گرانشی وارد بر ماهواره در این ارتفاع چند متر بر مجذور ثانیه است؟",
+        steps: [
+          {
+            label: "۱. استخراج داده‌ها",
+            inputType: "select",
+            score: 0.75,
+            options: [
+              { value: "ok", label: "h = 1600 km , R_e = 6400 km , g₀ = 10 m/s²" },
+              { value: "w1", label: "h = 6400 km , R_e = 1600 km , g₀ = 10 m/s²" },
+              { value: "w2", label: "r = 1600 km , R_e = 6400 km , g = 10 m/s²" }
+            ],
+            correct: "ok"
+          },
+          {
+            label: "۲. تعیین مجهول مسئله",
+            inputType: "select",
+            score: 0.5,
+            options: [
+              { value: "ok", label: "شتاب گرانشی در ارتفاع h (g)" },
+              { value: "w1", label: "جرم کره زمین (M_e)" },
+              { value: "w2", label: "تندی مداری ماهواره (v)" }
+            ],
+            correct: "ok"
+          },
+          {
+            label: "۳. انتخاب فرمول اصلی",
+            inputType: "select",
+            score: 1.0,
+            options: [
+              { value: "ok", label: "g / g₀ = (R_e / (R_e + h))²" },
+              { value: "w1", label: "g / g₀ = (R_e / h)²" },
+              { value: "w2", label: "g / g₀ = ((R_e + h) / R_e)²" }
+            ],
+            correct: "ok"
+          },
+          {
+            label: "۴. انتخاب تبدیل واحد",
+            inputType: "select",
+            score: 0.5,
+            options: [
+              { value: "ok", label: "نیازی به تبدیل نیست (کیلومتر در صورت و مخرج ساده می‌شود)" },
+              { value: "w1", label: "تبدیل کیلومتر به سانتی‌متر" },
+              { value: "w2", label: "تبدیل متر بر مجذور ثانیه به کیلومتر بر ساعت" }
+            ],
+            correct: "ok"
+          },
+          {
+            label: "۵. فاصله ماهواره تا مرکز زمین (r) بر حسب km",
+            inputType: "number",
+            step: "1",
+            placeholder: "مقدار R_e + h",
+            score: 1.0,
+            correct: 8000
+          },
+          {
+            label: "۶. رابطه محاسباتی نهایی",
+            inputType: "select",
+            score: 0.75,
+            options: [
+              { value: "ok", label: "g = 10 × (6400 / 8000)² = 10 × (0.8)²" },
+              { value: "w1", label: "g = 10 × (1600 / 6400)² = 10 × (0.25)²" },
+              { value: "w2", label: "g = 10 × (6400 / 8000)" }
+            ],
+            correct: "ok"
+          },
+          {
+            label: "۷. جواب نهایی و یکا",
+            inputType: "select",
+            score: 0.75,
+            options: [
+              { value: "ok", label: "6.4 m/s²" },
+              { value: "w1", label: "8 m/s²" },
+              { value: "w2", label: "2.5 m/s²" }
+            ],
+            correct: "ok"
+          }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // ۳. مدیریت وضعیت برنامه، ذخیره‌سازی آفلاین و کنترل زمان
+    // =========================================================================
+    const STORAGE_KEY = "physics_exam_ch2_rostamani_v1";
+
+    let appState = {
+      started: false,
+      submitted: false,
+      slotType: "MORNING", // MORNING | EVENING
+      studentName: "",
+      studentGrade: "",
+      endTimeTimestamp: null,
+      answers: {},
+      theme: "light"
+    };
+
+    let activeQuestions = [];
+    let timerInterval = null;
+    let scheduleInterval = null;
+
+    // Initialize App on Load
+    document.addEventListener("DOMContentLoaded", () => {
+      initTheme();
+      loadStateFromStorage();
+      setupDynamicHeaders();
+      attachRippleEffects();
+      setupScrollProgress();
+      setupSecretResetTriggers();
+
+      if (appState.started) {
+        resumeExamSession();
+      } else {
+        evaluateScheduleWindow();
+        scheduleInterval = setInterval(evaluateScheduleWindow, 1000);
+      }
+    });
+
+    function setupDynamicHeaders() {
+      document.getElementById("header-title").textContent = `${ACTIVE_COURSE} | ${ACTIVE_SUBJECT}`;
+      document.getElementById("header-subtitle").textContent = `مدرسه: ${ACTIVE_SCHOOL} • دبیر: ${ACTIVE_TEACHER}`;
+      document.getElementById("login-subject-title").textContent = ACTIVE_SUBJECT;
+      document.getElementById("meta-course").textContent = ACTIVE_COURSE;
+      document.getElementById("meta-teacher").textContent = ACTIVE_TEACHER;
+      document.getElementById("meta-date").textContent = EXAM_DATE_ISO ? EXAM_DATE_PERSIAN : "آزاد (بدون محدودیت تاریخ)";
+    }
+
+    function loadStateFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          appState = { ...appState, ...parsed };
+          if (appState.theme === "dark") {
+            document.documentElement.setAttribute("data-theme", "dark");
+            updateThemeIcon(true);
+          }
+        }
+      } catch (e) {
+        console.warn("Storage read error:", e);
+      }
+    }
+
+    function saveStateToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.warn("Storage write error:", e);
+      }
+    }
+
+    // Parse HH:MM on EXAM_DATE_ISO into Date object
+    function parseSlotDateTime(dateIso, timeStr) {
+      const [y, m, d] = dateIso.split("-").map(Number);
+      const [hh, mm] = timeStr.split(":").map(Number);
+      return new Date(y, m - 1, d, hh, mm, 0, 0);
+    }
+
+    function formatCountdown(ms) {
+      if (ms <= 0) return "00:00:00";
+      const totalSec = Math.floor(ms / 1000);
+      const hrs = Math.floor(totalSec / 3600);
+      const mins = Math.floor((totalSec % 3600) / 60);
+      const secs = totalSec % 60;
+      const pad = (n) => String(n).padStart(2, "0");
+      return hrs > 0 ? `${pad(hrs)}:${pad(mins)}:${pad(secs)}` : `${pad(mins)}:${pad(secs)}`;
+    }
+
+    // Evaluate which slot is active (Morning vs Evening vs Locked)
+    function evaluateScheduleWindow() {
+      const statusBox = document.getElementById("schedule-status-box");
+      const startBtn = document.getElementById("start-btn");
+      const timerDisplay = document.getElementById("timer-display");
+
+      if (!EXAM_DATE_ISO || TEST_MODE_UNLOCK) {
+        appState.slotType = "MORNING";
+        statusBox.className = "schedule-box active-slot";
+        statusBox.innerHTML = `✅ <strong>وضعیت آزمون:</strong> در حال حاضر باز است (نوبت استاندارد • مدت زمان: ${DEFAULT_DURATION_MINUTES} دقیقه)`;
+        startBtn.disabled = false;
+        timerDisplay.textContent = `${DEFAULT_DURATION_MINUTES}:00`;
+        return;
+      }
+
+      const now = new Date();
+      const mStart = parseSlotDateTime(EXAM_DATE_ISO, MORNING_START);
+      const mEnd   = parseSlotDateTime(EXAM_DATE_ISO, MORNING_END);
+      const eStart = parseSlotDateTime(EXAM_DATE_ISO, EVENING_START);
+      const eEnd   = parseSlotDateTime(EXAM_DATE_ISO, EVENING_END);
+
+      if (now >= mStart && now < mEnd) {
+        appState.slotType = "MORNING";
+        const rem = mEnd - now;
+        statusBox.className = "schedule-box active-slot";
+        statusBox.innerHTML = `🟢 <strong>نوبت صبح فعال است (۱۰:۴۵ تا ۱۱:۳۵)</strong><br>زمان باقی‌مانده تا پایان نوبت: <strong>${formatCountdown(rem)}</strong>`;
+        timerDisplay.textContent = formatCountdown(rem);
+        startBtn.disabled = false;
+      } else if (now >= eStart && now < eEnd) {
+        appState.slotType = "EVENING";
+        const rem = eEnd - now;
+        statusBox.className = "schedule-box active-slot";
+        statusBox.innerHTML = `🟢 <strong>نوبت جبرانی شب فعال است (۲۰:۰۰ تا ۲۰:۵۰)</strong><br>مجموعه سوالات جدید بارگذاری شد. زمان باقی‌مانده: <strong>${formatCountdown(rem)}</strong>`;
+        timerDisplay.textContent = formatCountdown(rem);
+        startBtn.disabled = false;
+      } else if (now < mStart) {
+        const diff = mStart - now;
+        statusBox.className = "schedule-box locked-slot";
+        statusBox.innerHTML = `⏳ <strong>آزمون هنوز شروع نشده است.</strong><br>زمان باقی‌مانده تا شروع نوبت صبح (${MORNING_START}): <strong>${formatCountdown(diff)}</strong>`;
+        timerDisplay.textContent = formatCountdown(diff);
+        startBtn.disabled = true;
+      } else if (now >= mEnd && now < eStart) {
+        const diff = eStart - now;
+        statusBox.className = "schedule-box locked-slot";
+        statusBox.innerHTML = `🔒 <strong>نوبت صبح به پایان رسید.</strong><br>زمان باقی‌مانده تا شروع آزمون جبرانی شب (${EVENING_START}) با سوالات جدید: <strong>${formatCountdown(diff)}</strong>`;
+        timerDisplay.textContent = formatCountdown(diff);
+        startBtn.disabled = true;
+      } else {
+        statusBox.className = "schedule-box locked-slot";
+        statusBox.innerHTML = `⛔ <strong>مهلت هر دو نوبت آزمون به پایان رسیده است.</strong><br>ورود به آزمون قفل شده است.`;
+        timerDisplay.textContent = "پایان";
+        startBtn.disabled = true;
+      }
+    }
+
+    // Start Exam Handler
+    function handleStartExam(e) {
+      e.preventDefault();
+      const nameInput = document.getElementById("student-name").value.trim();
+      const gradeInput = document.getElementById("student-grade").value;
+
+      if (!nameInput || !gradeInput) {
+        alert("لطفاً نام و نام خانوادگی و پایه تحصیلی خود را به صورت کامل وارد نمایید.");
+        return;
+      }
+
+      if (scheduleInterval) clearInterval(scheduleInterval);
+
+      appState.started = true;
+      appState.studentName = nameInput;
+      appState.studentGrade = gradeInput;
+
+      // Determine exact end timestamp
+      if (!EXAM_DATE_ISO || TEST_MODE_UNLOCK) {
+        appState.endTimeTimestamp = Date.now() + DEFAULT_DURATION_MINUTES * 60 * 1000;
+      } else {
+        const endStr = appState.slotType === "EVENING" ? EVENING_END : MORNING_END;
+        appState.endTimeTimestamp = parseSlotDateTime(EXAM_DATE_ISO, endStr).getTime();
+      }
+
+      saveStateToStorage();
+      resumeExamSession();
+    }
+
+    function resumeExamSession() {
+      if (scheduleInterval) clearInterval(scheduleInterval);
+
+      activeQuestions = appState.slotType === "EVENING" ? QUESTIONS_EVENING : QUESTIONS_MORNING;
+
+      document.getElementById("login-screen").style.display = "none";
+      document.getElementById("exam-screen").classList.add("visible");
+
+      document.getElementById("sidebar-student-name").textContent = `${appState.studentName} (${appState.studentGrade})`;
+      document.getElementById("sidebar-slot-name").textContent = appState.slotType === "EVENING" ? "جبرانی شب (سری B)" : "نوبت صبح (سری A)";
+
+      renderQuestions();
+      renderSidebarNav();
+      updateAnsweredCount();
+
+      if (appState.submitted) {
+        lockExamUI();
+        gradeExam(false); // Re-display scores without re-sending to DB
+      } else {
+        startExamCountdown();
+      }
+    }
+
+    function startExamCountdown() {
+      const updateTick = () => {
+        const rem = appState.endTimeTimestamp - Date.now();
+        const timerEl = document.getElementById("timer-display");
+        const pillEl = document.getElementById("header-timer");
+
+        if (rem <= 0) {
+          clearInterval(timerInterval);
+          timerEl.textContent = "00:00";
+          pillEl.classList.add("warning");
+          if (!appState.submitted) {
+            finalizeAndGradeExam(true);
+          }
+          return;
+        }
+
+        timerEl.textContent = formatCountdown(rem);
+        if (rem <= 5 * 60 * 1000) {
+          pillEl.classList.add("warning");
+        }
+      };
+
+      updateTick();
+      timerInterval = setInterval(updateTick, 1000);
+    }
+
+    // =========================================================================
+    // ۴. رندر سوالات و مدیریت پاسخ‌ها
+    // =========================================================================
+    function renderQuestions() {
+      const container = document.getElementById("questions-container");
+      container.innerHTML = "";
+
+      let currentSec = 0;
+
+      activeQuestions.forEach((q, idx) => {
+        if (q.section !== currentSec) {
+          currentSec = q.section;
+          const banner = document.createElement("div");
+          banner.className = "section-banner glass";
+          if (currentSec === 1) {
+            banner.innerHTML = `
+              <h3>بخش اول: سوالات مفهومی، صحیح/غلط، جای‌خالی و چندگزینه‌ای</h3>
+              <p>پاسخ صحیح را از میان گزینه‌ها انتخاب کنید. تصحیح این بخش کاملاً خودکار است.</p>
+            `;
+          } else {
+            banner.innerHTML = `
+              <h3>بخش دوم: مسائل تشریحی مرحله‌ای (بدون نیاز به فرمول‌نویسی)</h3>
+              <p>هر مرحله از حل مسئله دارای بارم مستقل است. مراحل را به ترتیب از ۱ تا ۷ تکمیل نمایید.</p>
+            `;
+          }
+          container.appendChild(banner);
+        }
+
+        const card = document.createElement("article");
+        card.className = "q-card glass";
+        card.id = `question-card-${idx}`;
+
+        let bodyHtml = "";
+
+        if (q.type === "tf" || q.type === "mcq") {
+          const savedVal = appState.answers[q.id] || "";
+          bodyHtml = `<div class="options-list">`;
+          q.options.forEach((opt) => {
+            const isChecked = savedVal === opt.value ? "checked" : "";
+            const isSelectedClass = savedVal === opt.value ? "selected" : "";
+            bodyHtml += `
+              <label class="option-label ${isSelectedClass}" id="opt-lbl-${q.id}-${opt.value}">
+                <input type="radio" name="${q.id}" value="${opt.value}" ${isChecked} onchange="recordSimpleAnswer('${q.id}', '${opt.value}', ${idx})">
+                <span>${opt.label}</span>
+              </label>
+            `;
+          });
+          bodyHtml += `</div>`;
+        } else if (q.type === "fill") {
+          const savedVal = appState.answers[q.id] || "";
+          let optsHtml = `<option value="">-- انتخاب کنید --</option>`;
+          q.inlineOptions.forEach((opt) => {
+            const sel = savedVal === opt.value ? "selected" : "";
+            optsHtml += `<option value="${opt.value}" ${sel}>${opt.label}</option>`;
+          });
+          bodyHtml = `
+            <div class="q-text" style="background: var(--input-bg); padding: 14px; border-radius: 14px; border: 1px solid var(--input-border);">
+              ${q.textBefore}
+              <select class="inline-select" id="select-${q.id}" onchange="recordSimpleAnswer('${q.id}', this.value, ${idx})">
+                ${optsHtml}
+              </select>
+              ${q.textAfter}
+            </div>
+          `;
+        } else if (q.type === "step_problem") {
+          const savedSteps = appState.answers[q.id] || {};
+          bodyHtml = `<div class="steps-container">`;
+          q.steps.forEach((st, sIdx) => {
+            const stepVal = savedSteps[sIdx] !== undefined ? savedSteps[sIdx] : "";
+            let controlHtml = "";
+            if (st.inputType === "select") {
+              let opts = `<option value="">-- انتخاب گزینه مناسب --</option>`;
+              st.options.forEach((o) => {
+                const sel = stepVal === o.value ? "selected" : "";
+                opts += `<option value="${o.value}" ${sel}>${o.label}</option>`;
+              });
+              controlHtml = `<select class="form-control" style="padding: 9px 12px; font-size: 13.5px;" id="step-${q.id}-${sIdx}" onchange="recordStepAnswer('${q.id}', ${sIdx}, this.value, ${idx})">${opts}</select>`;
+            } else {
+              controlHtml = `<input type="number" step="${st.step || 'any'}" class="form-control ltr-input" style="padding: 9px 12px; font-size: 14px;" id="step-${q.id}-${sIdx}" placeholder="${st.placeholder || ''}" value="${stepVal}" oninput="recordStepAnswer('${q.id}', ${sIdx}, this.value, ${idx})">`;
+            }
+
+            bodyHtml += `
+              <div class="step-row">
+                <div class="step-title">
+                  <span class="step-num-circle">${sIdx + 1}</span>
+                  <span>${st.label.replace(/^[۰-۹0-9]+\.\s*/, '')}</span>
+                </div>
+                <div>${controlHtml}</div>
+                <div class="step-score-tag">${st.score} نمره</div>
+              </div>
+            `;
+          });
+          bodyHtml += `</div>`;
+        }
+
+        card.innerHTML = `
+          <div class="q-header">
+            <span class="q-num">سوال ${idx + 1}</span>
+            <span class="q-badge">بارم: ${q.score} نمره</span>
+          </div>
+          ${q.type !== "fill" ? `<div class="q-text">${q.text}</div>` : ""}
+          ${bodyHtml}
+          <div class="feedback-box" id="feedback-${q.id}"></div>
+        `;
+
+        container.appendChild(card);
+      });
+    }
+
+    function recordSimpleAnswer(qId, val, qIdx) {
+      if (appState.submitted) return;
+      appState.answers[qId] = val;
+      saveStateToStorage();
+
+      // Update visual radio highlight
+      const radios = document.querySelectorAll(`input[name="${qId}"]`);
+      radios.forEach((r) => {
+        const lbl = r.closest(".option-label");
+        if (lbl) lbl.classList.toggle("selected", r.checked);
+      });
+
+      updateAnsweredCount();
+    }
+
+    function recordStepAnswer(qId, stepIdx, val, qIdx) {
+      if (appState.submitted) return;
+      if (!appState.answers[qId] || typeof appState.answers[qId] !== "object") {
+        appState.answers[qId] = {};
+      }
+      appState.answers[qId][stepIdx] = val;
+      saveStateToStorage();
+      updateAnsweredCount();
+    }
+
+    function isQuestionAnswered(q) {
+      const ans = appState.answers[q.id];
+      if (!ans) return false;
+      if (q.type === "step_problem") {
+        const keys = Object.keys(ans).filter((k) => String(ans[k]).trim() !== "");
+        return keys.length === q.steps.length;
+      }
+      return String(ans).trim() !== "";
+    }
+
+    function renderSidebarNav() {
+      const grid = document.getElementById("nav-grid");
+      grid.innerHTML = "";
+      activeQuestions.forEach((q, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "nav-dot";
+        btn.id = `nav-dot-${idx}`;
+        btn.textContent = idx + 1;
+        btn.onclick = () => {
+          document.getElementById(`question-card-${idx}`).scrollIntoView({ behavior: "smooth" });
+        };
+        grid.appendChild(btn);
+      });
+    }
+
+    function updateAnsweredCount() {
+      let done = 0;
+      activeQuestions.forEach((q, idx) => {
+        const answered = isQuestionAnswered(q);
+        if (answered) done++;
+        const dot = document.getElementById(`nav-dot-${idx}`);
+        if (dot) dot.classList.toggle("answered", answered);
+      });
+      document.getElementById("answered-counter").textContent = `${done} / ${activeQuestions.length}`;
+    }
+
+    // =========================================================================
+    // ۵. تصحیح هوشمند، قفل نهایی و ارسال به Supabase
+    // =========================================================================
+    function openConfirmModal() {
+      if (appState.submitted) return;
+      document.getElementById("confirm-modal").classList.add("open");
+    }
+
+    function closeConfirmModal() {
+      document.getElementById("confirm-modal").classList.remove("open");
+    }
+
+    function lockExamUI() {
+      const inputs = document.querySelectorAll("#questions-container input, #questions-container select");
+      inputs.forEach((el) => (el.disabled = true));
+      const submitBtn = document.getElementById("final-submit-btn");
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = `<span>آزمون ثبت نهایی و قفل شده است</span>`;
+    }
+
+    async function finalizeAndGradeExam(autoTimeUp = false) {
+      closeConfirmModal();
+      if (appState.submitted) return;
+
+      if (timerInterval) clearInterval(timerInterval);
+      appState.submitted = true;
+      saveStateToStorage();
+      lockExamUI();
+
+      const { earnedScore, totalScore, detailsSummary } = gradeExam(true);
+
+      // Scroll smoothly to result card
+      const resCard = document.getElementById("result-card");
+      resCard.scrollIntoView({ behavior: "smooth" });
+
+      // Send results to Supabase
+      const syncEl = document.getElementById("db-sync-status");
+      syncEl.style.color = "var(--primary)";
+      syncEl.textContent = autoTimeUp
+        ? "⏰ زمان آزمون به پایان رسید. در حال ارسال خودکار نمره به سامانه دبیر..."
+        : "⏳ در حال ثبت نمره در سامانه دبیر...";
+
+      try {
+        await sendToSupabase(appState.studentName, earnedScore, totalScore, detailsSummary);
+        syncEl.style.color = "var(--success)";
+        syncEl.textContent = "✅ پاسخ‌برگ و نمره شما با موفقیت در دیتابیس دبیر ثبت شد.";
+      } catch (err) {
+        syncEl.style.color = "var(--danger)";
+        syncEl.textContent = "⚠️ خطا در اتصال به اینترنت/سرور هنگام ارسال نمره. نمره شما در این صفحه محفوظ است؛ لطفاً از صفحه اسکرین‌شات بگیرید.";
+      }
+    }
+
+    function gradeExam(generateLogs) {
+      let earnedScore = 0;
+      let totalScore = 0;
+      let detailLines = [];
+
+      activeQuestions.forEach((q, idx) => {
+        totalScore += q.score;
+        const fbEl = document.getElementById(`feedback-${q.id}`);
+        let qEarned = 0;
+
+        if (q.type === "tf" || q.type === "mcq" || q.type === "fill") {
+          const userVal = appState.answers[q.id];
+          if (userVal === q.correct) {
+            qEarned = q.score;
+            fbEl.className = "feedback-box correct";
+            fbEl.innerHTML = `✅ پاسخ صحیح (+${q.score} نمره) — ${q.explanation}`;
+          } else {
+            fbEl.className = "feedback-box wrong";
+            fbEl.innerHTML = `❌ پاسخ نادرست (0 از ${q.score} نمره) — ${q.explanation}`;
+          }
+        } else if (q.type === "step_problem") {
+          const userSteps = appState.answers[q.id] || {};
+          let passedSteps = 0;
+
+          q.steps.forEach((st, sIdx) => {
+            const uVal = userSteps[sIdx];
+            const stepEl = document.getElementById(`step-${q.id}-${sIdx}`);
+            let isStepOk = false;
+
+            if (st.inputType === "number") {
+              const numVal = parseFloat(uVal);
+              if (!isNaN(numVal) && Math.abs(numVal - st.correct) <= 0.05) {
+                isStepOk = true;
+              }
+            } else {
+              if (uVal === st.correct) {
+                isStepOk = true;
+              }
+            }
+
+            if (isStepOk) {
+              qEarned += st.score;
+              passedSteps++;
+              if (stepEl) stepEl.style.borderColor = "var(--success)";
+            } else {
+              if (stepEl) stepEl.style.borderColor = "var(--danger)";
+            }
+          });
+
+          if (passedSteps === q.steps.length) {
+            fbEl.className = "feedback-box correct";
+            fbEl.innerHTML = `✅ تمام ${q.steps.length} مرحله کاملاً صحیح حل شد (+${qEarned.toFixed(2)} از ${q.score} نمره).`;
+          } else if (qEarned > 0) {
+            fbEl.className = "feedback-box partial";
+            fbEl.innerHTML = `⚠️ حل نیمه‌تمام: ${passedSteps} مرحله از ${q.steps.length} مرحله صحیح بود (+${qEarned.toFixed(2)} از ${q.score} نمره).`;
+          } else {
+            fbEl.className = "feedback-box wrong";
+            fbEl.innerHTML = `❌ هیچ‌یک از مراحل به درستی تکمیل نشد (0 از ${q.score} نمره).`;
+          }
+        }
+
+        earnedScore += qEarned;
+        detailLines.push(`سوال${idx + 1}: ${qEarned.toFixed(2)}/${q.score}`);
+      });
+
+      earnedScore = Math.round(earnedScore * 100) / 100;
+      totalScore = Math.round(totalScore * 100) / 100;
+
+      // Display Result Card
+      const resCard = document.getElementById("result-card");
+      resCard.classList.add("visible");
+      document.getElementById("result-student-info").textContent =
+        `دانش‌آموز: ${appState.studentName} | پایه: ${appState.studentGrade} | نوبت: ${appState.slotType === "EVENING" ? "جبرانی شب" : "صبح"}`;
+      document.getElementById("final-score-val").textContent = earnedScore;
+      document.getElementById("final-total-val").textContent = `از ${totalScore} نمره`;
+
+      const slotLabel = appState.slotType === "EVENING" ? "نوبت جبرانی شب" : "نوبت صبح";
+      const detailsSummary = `پایه: ${appState.studentGrade} | ${slotLabel} | ${detailLines.join(" ، ")}`;
+
+      return { earnedScore, totalScore, detailsSummary };
+    }
+
+    // Supabase Integration Function (Matches exact schema)
+    async function sendToSupabase(studentName, score, totalScore, detailsText) {
+      const payload = {
+        Student_name: studentName,
+        School_name: ACTIVE_SCHOOL,
+        Subject: ACTIVE_SUBJECT,
+        Score: parseFloat(score),
+        Total_score: parseFloat(totalScore),
+        Details: detailsText
+      };
+
+      const response = await fetch(`${SUPABASE_URL}/rest/v1/Students`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": SUPABASE_KEY,
+          "Authorization": `Bearer ${SUPABASE_KEY}`,
+          "Prefer": "return=minimal"
+        },
+        body: JSON.stringify(payload)
+      });
+
+      if (!response.ok) {
+        throw new Error(`خطای سرور: ${response.status}`);
+      }
+      return true;
+    }
+
+    // =========================================================================
+    // ۶. پنل مخفی ریست دبیر (رمز عبور: 9162)
+    // =========================================================================
+    function setupSecretResetTriggers() {
+      // Shortcut: Ctrl + Shift + R (prevents browser hard reload when pressed inside exam)
+      document.addEventListener("keydown", (e) => {
+        if (e.ctrlKey && e.shiftKey && (e.key === "R" || e.key === "r" || e.code === "KeyR")) {
+          e.preventDefault();
+          openResetModal();
+        }
+      });
+
+      // Mobile / Touch fallback: 5 rapid clicks on school badge
+      let clickCount = 0;
+      let clickTimer = null;
+      const badge = document.getElementById("secret-trigger");
+      if (badge) {
+        badge.addEventListener("click", () => {
+          clickCount++;
+          clearTimeout(clickTimer);
+          clickTimer = setTimeout(() => { clickCount = 0; }, 1500);
+          if (clickCount >= 5) {
+            clickCount = 0;
+            openResetModal();
+          }
+        });
+      }
+    }
+
+    function openResetModal() {
+      document.getElementById("reset-error-msg").style.display = "none";
+      document.getElementById("teacher-pass-input").value = "";
+      document.getElementById("reset-modal").classList.add("open");
+      setTimeout(() => document.getElementById("teacher-pass-input").focus(), 100);
+    }
+
+    function closeResetModal() {
+      document.getElementById("reset-modal").classList.remove("open");
+    }
+
+    function executeTeacherReset() {
+      const pass = document.getElementById("teacher-pass-input").value.trim();
+      if (pass === "9162") {
+        localStorage.removeItem(STORAGE_KEY);
+        location.reload();
+      } else {
+        document.getElementById("reset-error-msg").style.display = "block";
+      }
+    }
+
+    // =========================================================================
+    // ۷. امکانات UI/UX (تم تاریک/روشن، نوار پیشرفت اسکرول و افکت Ripple)
+    // =========================================================================
+    function initTheme() {
+      const toggleBtn = document.getElementById("theme-toggle");
+      toggleBtn.addEventListener("click", () => {
+        const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+        if (isDark) {
+          document.documentElement.removeAttribute("data-theme");
+          appState.theme = "light";
+          updateThemeIcon(false);
+        } else {
+          document.documentElement.setAttribute("data-theme", "dark");
+          appState.theme = "dark";
+          updateThemeIcon(true);
+        }
+        saveStateToStorage();
+      });
+    }
+
+    function updateThemeIcon(isDark) {
+      const icon = document.getElementById("theme-icon");
+      if (isDark) {
+        icon.innerHTML = `<circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>`;
+      } else {
+        icon.innerHTML = `<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>`;
+      }
+    }
+
+    function setupScrollProgress() {
+      window.addEventListener("scroll", () => {
+        const scrollTop = window.scrollY || document.documentElement.scrollTop;
+        const docHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        const pct = docHeight > 0 ? Math.min(100, Math.round((scrollTop / docHeight) * 100)) : 0;
+        document.getElementById("scroll-progress").style.width = pct + "%";
+        const pctText = document.getElementById("scroll-percent-text");
+        if (pctText) pctText.textContent = pct + "%";
+      }, { passive: true });
+    }
+
+    function attachRippleEffects() {
+      document.addEventListener("click", (e) => {
+        const btn = e.target.closest(".btn");
+        if (!btn || btn.disabled) return;
+        const circle = document.createElement("span");
+        const diameter = Math.max(btn.clientWidth, btn.clientHeight);
+        const radius = diameter / 2;
+        const rect = btn.getBoundingClientRect();
+        circle.style.width = circle.style.height = `${diameter}px`;
+        circle.style.left = `${e.clientX - rect.left - radius}px`;
+        circle.style.top = `${e.clientY - rect.top - radius}px`;
+        circle.classList.add("ripple");
+        const existing = btn.querySelector(".ripple");
+        if (existing) existing.remove();
+        btn.appendChild(circle);
+      });
+    }
+  </script>
+</body>
+</html>
