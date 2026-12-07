@@ -1,0 +1,2182 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>آزمون آنلاین فیزیک | برزگری - رستمانی طبل</title>
+  <style>
+    :root {
+      --bg-grad-1: #eef2ff;
+      --bg-grad-2: #e0f2fe;
+      --bg-grad-3: #f5f3ff;
+      --surface: rgba(255, 255, 255, 0.80);
+      --surface-strong: rgba(255, 255, 255, 0.96);
+      --surface-muted: rgba(241, 245, 249, 0.88);
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: rgba(148, 163, 184, 0.30);
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: rgba(37, 99, 235, 0.12);
+      --accent: #0ea5e9;
+      --success: #16a34a;
+      --success-soft: rgba(22, 163, 74, 0.12);
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.12);
+      --warning: #d97706;
+      --warning-soft: rgba(217, 119, 6, 0.14);
+      --shadow: 0 12px 32px -8px rgba(15, 23, 42, 0.12);
+      --shadow-sm: 0 4px 14px -2px rgba(15, 23, 42, 0.07);
+      --radius-lg: 22px;
+      --radius-md: 15px;
+      --radius-sm: 10px;
+      --font-fa: "Vazirmatn", "IRANSans", "Tahoma", "Segoe UI", sans-serif;
+    }
+
+    [data-theme="dark"] {
+      --bg-grad-1: #090d16;
+      --bg-grad-2: #0f172a;
+      --bg-grad-3: #171936;
+      --surface: rgba(18, 26, 44, 0.78);
+      --surface-strong: rgba(22, 32, 54, 0.96);
+      --surface-muted: rgba(30, 41, 66, 0.78);
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: rgba(148, 163, 184, 0.20);
+      --primary: #3b82f6;
+      --primary-hover: #60a5fa;
+      --primary-soft: rgba(59, 130, 246, 0.18);
+      --accent: #38bdf8;
+      --success: #22c55e;
+      --success-soft: rgba(34, 197, 94, 0.16);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.16);
+      --warning: #fbbf24;
+      --warning-soft: rgba(251, 191, 36, 0.16);
+      --shadow: 0 16px 36px -10px rgba(0, 0, 0, 0.55);
+      --shadow-sm: 0 6px 16px -4px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: var(--font-fa);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 12% 10%, var(--bg-grad-1), transparent 48%),
+        radial-gradient(circle at 88% 18%, var(--bg-grad-2), transparent 50%),
+        radial-gradient(circle at 50% 95%, var(--bg-grad-3), transparent 55%),
+        var(--bg-grad-2);
+      background-attachment: fixed;
+      transition: background 0.35s ease, color 0.25s ease;
+      overflow-x: hidden;
+    }
+
+    .progress-wrap {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: rgba(148, 163, 184, 0.2);
+      z-index: 1200;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      transition: width 0.12s linear;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 5px;
+      z-index: 1000;
+      margin: 12px auto 0;
+      max-width: 1320px;
+      padding: 12px 18px;
+      border-radius: var(--radius-lg);
+      background: var(--surface);
+      backdrop-filter: blur(16px) saturate(150%);
+      -webkit-backdrop-filter: blur(16px) saturate(150%);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      transform: translateZ(0);
+    }
+
+    .brand-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.3);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1rem;
+      font-weight: 800;
+      margin: 0;
+      line-height: 1.3;
+    }
+
+    .brand-meta {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid rgba(59, 130, 246, 0.22);
+    }
+
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .timer-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      font-variant-numeric: tabular-nums;
+      transition: all 0.25s ease;
+    }
+    .timer-pill.warning {
+      background: var(--warning-soft);
+      color: var(--warning);
+      border-color: rgba(217, 119, 6, 0.35);
+    }
+    .timer-pill.danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: rgba(220, 38, 38, 0.35);
+      animation: pulseWarn 1s infinite;
+    }
+    @keyframes pulseWarn {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+    }
+
+    .scroll-pct {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .btn {
+      position: relative;
+      overflow: hidden;
+      border: none;
+      outline: none;
+      cursor: pointer;
+      border-radius: var(--radius-sm);
+      padding: 10px 16px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+      will-change: transform;
+    }
+    .btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-sm);
+    }
+    .btn:active:not(:disabled) {
+      transform: translateY(0) scale(0.98);
+    }
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.28);
+    }
+    .btn-ghost {
+      background: var(--surface-muted);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-success {
+      background: linear-gradient(135deg, #16a34a, #15803d);
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(22, 163, 74, 0.25);
+    }
+    .btn-danger {
+      background: linear-gradient(135deg, #dc2626, #b91c1c);
+      color: #fff;
+    }
+    .btn-icon {
+      padding: 9px;
+      border-radius: 12px;
+    }
+
+    .ripple {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.45);
+      transform: scale(0);
+      animation: rippleAnim 0.55s linear;
+      pointer-events: none;
+    }
+    @keyframes rippleAnim {
+      to {
+        transform: scale(4);
+        opacity: 0;
+      }
+    }
+
+    .main-container {
+      max-width: 1320px;
+      margin: 22px auto 60px;
+      padding: 0 16px;
+    }
+
+    .glass-card {
+      background: var(--surface);
+      backdrop-filter: blur(18px) saturate(150%);
+      -webkit-backdrop-filter: blur(18px) saturate(150%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      animation: fadeSlideUp 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .entry-box {
+      max-width: 680px;
+      margin: 24px auto;
+      padding: 32px 28px;
+    }
+
+    .entry-header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .entry-header h1 {
+      margin: 10px 0 6px;
+      font-size: 1.55rem;
+      font-weight: 900;
+    }
+    .entry-info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 10px;
+      margin: 18px 0 24px;
+    }
+    .info-tile {
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      text-align: center;
+    }
+    .info-tile small {
+      display: block;
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      margin-bottom: 4px;
+    }
+    .info-tile strong {
+      font-size: 0.93rem;
+      font-weight: 800;
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+    .form-label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 8px;
+      font-size: 0.92rem;
+    }
+    .form-control, .form-select {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      background: var(--surface-strong);
+      color: var(--text);
+      font-size: 0.95rem;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .form-control:focus, .form-select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px var(--primary-soft);
+    }
+
+    .lock-banner {
+      background: var(--danger-soft);
+      border: 1px solid rgba(220, 38, 38, 0.35);
+      color: var(--danger);
+      padding: 16px;
+      border-radius: var(--radius-md);
+      margin-bottom: 18px;
+      font-weight: 700;
+      text-align: center;
+      line-height: 1.8;
+    }
+
+    .countdown-sub {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--surface-strong);
+      color: var(--text);
+      font-size: 0.85rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .exam-layout {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .exam-layout {
+        grid-template-columns: 1fr;
+      }
+      .sidebar-nav {
+        position: static !important;
+      }
+    }
+
+    .sidebar-nav {
+      position: sticky;
+      top: 84px;
+      padding: 18px;
+    }
+    .sidebar-title {
+      font-size: 0.95rem;
+      font-weight: 800;
+      margin: 0 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .nav-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .nav-q-btn {
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--text);
+      font-weight: 800;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      font-variant-numeric: tabular-nums;
+    }
+    .nav-q-btn:hover {
+      border-color: var(--primary);
+      transform: translateY(-1px);
+    }
+    .nav-q-btn.answered {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .nav-q-btn.active {
+      box-shadow: 0 0 0 3px var(--primary-soft);
+      border-color: var(--accent);
+    }
+
+    .legend-list {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 4px;
+      display: inline-block;
+    }
+
+    .section-banner {
+      padding: 18px 22px;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .section-banner h2 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 900;
+    }
+    .section-banner p {
+      margin: 4px 0 0;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .q-card {
+      padding: 22px 24px;
+      margin-bottom: 16px;
+      border: 1px solid var(--border);
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+    .q-card:hover {
+      border-color: rgba(59, 130, 246, 0.45);
+      box-shadow: var(--shadow);
+    }
+
+    .q-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px dashed var(--border);
+      flex-wrap: wrap;
+    }
+    .q-num-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: var(--primary);
+    }
+    .q-pts {
+      font-size: 0.8rem;
+      font-weight: 800;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+    }
+
+    .q-text {
+      font-size: 1rem;
+      font-weight: 700;
+      line-height: 1.85;
+      margin-bottom: 16px;
+    }
+
+    .options-list {
+      display: grid;
+      gap: 10px;
+    }
+    .option-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 15px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      background: var(--surface-muted);
+      cursor: pointer;
+      transition: all 0.18s ease;
+      font-weight: 600;
+    }
+    .option-item:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+    .option-item input[type="radio"] {
+      accent-color: var(--primary);
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+    .step-box {
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+    }
+    .step-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 0.86rem;
+      font-weight: 800;
+    }
+    .step-pts {
+      font-size: 0.74rem;
+      color: var(--accent);
+      background: var(--primary-soft);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .step-data-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .data-pill {
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: var(--surface-strong);
+      border: 1px solid var(--border);
+    }
+
+    .result-card {
+      padding: 28px;
+      margin-top: 24px;
+    }
+    .score-hero {
+      text-align: center;
+      padding: 22px;
+      border-radius: var(--radius-md);
+      background: var(--primary-soft);
+      border: 1px solid rgba(59, 130, 246, 0.25);
+      margin-bottom: 20px;
+    }
+    .score-num {
+      font-size: 2.4rem;
+      font-weight: 900;
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .db-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 10px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 800;
+    }
+    .db-status-pill.pending {
+      background: var(--warning-soft);
+      color: var(--warning);
+    }
+    .db-status-pill.ok {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+    .db-status-pill.err {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .review-item {
+      padding: 14px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+      background: var(--surface-muted);
+    }
+    .review-item.ok {
+      border-right: 5px solid var(--success);
+    }
+    .review-item.partial {
+      border-right: 5px solid var(--warning);
+    }
+    .review-item.bad {
+      border-right: 5px solid var(--danger);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.65);
+      backdrop-filter: blur(8px);
+      z-index: 2000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+    .modal-panel {
+      width: 100%;
+      max-width: 680px;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 24px;
+      border-radius: var(--radius-lg);
+      background: var(--surface-strong);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      animation: fadeSlideUp 0.25s ease;
+    }
+    .secret-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      padding: 0;
+    }
+    .secret-dot:hover {
+      background: var(--text-muted);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--surface-strong);
+      color: var(--text);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 3000;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="progress-wrap">
+    <div class="progress-bar" id="scrollProgressBar"></div>
+  </div>
+
+  <!-- Top Header -->
+  <header class="topbar">
+    <div class="brand-info">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="2.5"></circle>
+          <ellipse cx="12" cy="12" rx="10" ry="4.5" transform="rotate(28 12 12)"></ellipse>
+          <ellipse cx="12" cy="12" rx="10" ry="4.5" transform="rotate(-28 12 12)"></ellipse>
+        </svg>
+      </div>
+      <div>
+        <p class="brand-title" id="headerTitle">آزمون فیزیک — فصل دوم</p>
+        <div class="brand-meta">
+          <span class="chip" id="headerSchool">رستمانی طبل</span>
+          <span class="chip" id="headerTeacher">دبیر: برزگری</span>
+          <span id="headerStudentBadge" style="display:none;" class="chip"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="topbar-controls">
+      <div class="timer-pill" id="timerPill" title="زمان باقی‌مانده آزمون">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <circle cx="12" cy="13" r="8"></circle>
+          <path d="M12 9v4l2.5 2.5M9 2h6"></path>
+        </svg>
+        <span id="timerDisplay">--:--</span>
+      </div>
+
+      <span class="scroll-pct" id="scrollPct">۰٪</span>
+
+      <button class="btn btn-ghost btn-icon" id="themeToggleBtn" type="button" title="تغییر حالت شب / روز">
+        <svg id="themeIconSun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"></path>
+        </svg>
+        <svg id="themeIconMoon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+      </button>
+
+      <!-- دکمه مخفی پنل دبیر (همچنین کلید میانبر Ctrl+Shift+K) -->
+      <button class="secret-dot" id="secretTeacherTrigger" type="button" title="مدیریت"></button>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <!-- صفحه ورود رسمی و الزامی -->
+    <section id="entrySection" class="glass-card entry-box">
+      <div class="entry-header">
+        <span class="chip">سامانه رسمی آزمون آنلاین</span>
+        <h1 id="entryHeading">آزمون درس فیزیک</h1>
+        <p style="color:var(--text-muted); margin:0; font-size:0.9rem;" id="entryTopicText"></p>
+      </div>
+
+      <div class="entry-info-grid">
+        <div class="info-tile">
+          <small>نام درس</small>
+          <strong id="infoSubject">فیزیک</strong>
+        </div>
+        <div class="info-tile">
+          <small>نام مدرسه</small>
+          <strong id="infoSchool">رستمانی طبل</strong>
+        </div>
+        <div class="info-tile">
+          <small>دبیر</small>
+          <strong id="infoTeacher">برزگری</strong>
+        </div>
+        <div class="info-tile">
+          <small>بازه برگزاری</small>
+          <strong id="infoSchedule">دوشنبه ۱۶ آذر | ۱۹:۰۰ تا ۲۰:۳۰</strong>
+        </div>
+        <div class="info-tile">
+          <small>مدت آزمون</small>
+          <strong id="infoDuration">۳۰ دقیقه</strong>
+        </div>
+      </div>
+
+      <div id="timeLockNotice" class="lock-banner" style="display:none;"></div>
+
+      <form id="entryForm" onsubmit="handleStartExam(event)">
+        <div class="form-group">
+          <label class="form-label" for="studentNameInput">نام و نام خانوادگی (الزامی)</label>
+          <input
+            type="text"
+            id="studentNameInput"
+            class="form-control"
+            placeholder="نام و نام خانوادگی کامل خود را وارد کنید..."
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="gradeSelect">پایه تحصیلی (الزامی)</label>
+          <select id="gradeSelect" class="form-select" required>
+            <option value="">-- انتخاب پایه تحصیلی --</option>
+            <option value="دهم تجربی">دهم تجربی</option>
+            <option value="دهم ریاضی">دهم ریاضی</option>
+            <option value="یازدهم تجربی">یازدهم تجربی</option>
+            <option value="دوازدهم تجربی">دوازدهم تجربی</option>
+          </select>
+        </div>
+
+        <button type="submit" id="startExamBtn" class="btn btn-primary" style="width:100%; padding:13px;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <polygon points="5 3 19 12 5 21 5 3"></polygon>
+          </svg>
+          ورود و شروع آزمون
+        </button>
+      </form>
+    </section>
+
+    <!-- محیط تک‌صفحه‌ای و پیوسته آزمون -->
+    <section id="examWorkspace" style="display:none;">
+      <div class="exam-layout">
+        <!-- پنل کناری ناوبری سریع -->
+        <aside class="glass-card sidebar-nav">
+          <div class="sidebar-title">
+            <span>ناوبری سریع سوالات</span>
+            <span class="chip" id="answeredCountBadge">۰ از ۱۰</span>
+          </div>
+          <div class="nav-grid" id="navGrid"></div>
+          <div class="legend-list">
+            <div class="legend-item"><span class="dot" style="background:var(--primary);"></span> پاسخ داده‌شده</div>
+            <div class="legend-item"><span class="dot" style="background:var(--surface-muted); border:1px solid var(--border);"></span> بدون پاسخ</div>
+          </div>
+
+          <div style="margin-top:16px; display:flex; flex-direction:column; gap:8px;">
+            <button type="button" id="submitExamBtn" class="btn btn-success" onclick="confirmAndSubmitExam()">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M20 6L9 17l-5-5"></path>
+              </svg>
+              ثبت نهایی آزمون
+            </button>
+          </div>
+        </aside>
+
+        <!-- لیست پیوسته سوالات -->
+        <div id="questionsColumn">
+          <div class="glass-card section-banner">
+            <div>
+              <h2>بخش اول: سوالات تستی، صحیح/غلط، جای‌خالی و مفهومی</h2>
+              <p>تصحیح کاملاً خودکار با بارم متغیر — پاسخ‌ها به‌صورت خودکار ذخیره می‌شوند</p>
+            </div>
+            <span class="chip" id="part1TotalPts"></span>
+          </div>
+          <div id="part1Container"></div>
+
+          <div class="glass-card section-banner" style="margin-top:26px;">
+            <div>
+              <h2>بخش دوم: سوالات تشریحی مرحله‌ای (حل مسئله)</h2>
+              <p>هر مرحله دارای بارم مستقل است؛ گزینه‌ها و اعداد را با دقت انتخاب کنید</p>
+            </div>
+            <span class="chip" id="part2TotalPts"></span>
+          </div>
+          <div id="part2Container"></div>
+
+          <div class="glass-card" style="padding:22px; margin-top:20px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+            <div>
+              <strong style="font-size:1rem;">پایان پاسخ‌گویی به سوالات</strong>
+              <div style="font-size:0.84rem; color:var(--text-muted);">پس از ثبت نهایی، نمره در سامانه ثبت شده و امکان تغییر پاسخ‌ها وجود ندارد.</div>
+            </div>
+            <button type="button" id="bottomSubmitBtn" class="btn btn-success" onclick="confirmAndSubmitExam()">
+              ثبت نهایی و ارسال نمره
+            </button>
+          </div>
+
+          <!-- کارنامه و نتیجه ثبت -->
+          <div id="resultSection" class="glass-card result-card" style="display:none;"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- پنل مخفی دبیر (رمز: 9162) -->
+  <div class="modal-backdrop" id="teacherModal" role="dialog" aria-modal="true" aria-labelledby="teacherModalTitle">
+    <div class="modal-panel">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; padding-bottom:12px; border-bottom:1px solid var(--border);">
+        <h3 id="teacherModalTitle" style="margin:0; font-weight:900;">پنل مخفی دبیر</h3>
+        <button type="button" class="btn btn-ghost btn-icon" onclick="closeTeacherModal()">✕</button>
+      </div>
+
+      <div id="teacherAuthBox">
+        <p style="font-size:0.9rem; color:var(--text-muted); margin-top:0;">
+          برای دسترسی به <strong>حالت تست دبیر</strong>، تست اتصال Supabase و ریست کل آزمون و تایمر، رمز عبور را وارد کنید.
+        </p>
+        <div class="form-group">
+          <label class="form-label" for="teacherPassInput">رمز عبور دبیر</label>
+          <input type="password" id="teacherPassInput" class="form-control" placeholder="رمز عبور..." onkeydown="if(event.key==='Enter') verifyTeacherPass()" />
+        </div>
+        <div id="teacherAuthError" style="color:var(--danger); font-size:0.85rem; font-weight:700; margin-bottom:12px; display:none;">
+          رمز عبور نادرست است.
+        </div>
+        <button type="button" class="btn btn-primary" onclick="verifyTeacherPass()">ورود به پنل دبیر</button>
+      </div>
+
+      <div id="teacherDashboardBox" style="display:none;">
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px;">
+          <button type="button" class="btn btn-primary" onclick="runTeacherTestMode()">
+            🧪 حالت تست دبیر (عبور از قفل زمانی + تکمیل پاسخ‌ها)
+          </button>
+          <button type="button" class="btn btn-ghost" onclick="testSupabaseConnection()">
+            🔌 تست اتصال دیتابیس Supabase
+          </button>
+          <button type="button" class="btn btn-ghost" onclick="toggleAnswerKeyPreview()">
+            📋 کلید پاسخ و بارم‌ها
+          </button>
+          <button type="button" class="btn btn-danger" onclick="resetEntireExamAndTimer()">
+            ♻️ ریست کل آزمون و تایمر
+          </button>
+        </div>
+
+        <div id="teacherTestSummary" style="display:none; padding:14px; border-radius:var(--radius-md); background:var(--primary-soft); border:1px solid rgba(59,130,246,0.3); margin-bottom:14px; font-size:0.88rem; line-height:1.8;"></div>
+
+        <div id="teacherAnswerKeyBox" style="display:none; background:var(--surface-muted); border:1px solid var(--border); border-radius:var(--radius-md); padding:14px; font-size:0.85rem; line-height:1.8;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- هشدار قبل از ثبت نهایی -->
+  <div class="modal-backdrop" id="confirmSubmitModal" role="dialog" aria-modal="true">
+    <div class="modal-panel" style="max-width:460px;">
+      <h3 style="margin:0 0 10px; font-weight:900;">هشدار ثبت نهایی آزمون</h3>
+      <p style="font-size:0.92rem; color:var(--text-muted); line-height:1.7; margin:0 0 18px;">
+        پس از ثبت نهایی، نمره شما به سامانه دبیر ارسال شده و آزمون به‌طور کامل قفل می‌شود. آیا از ثبت نهایی اطمینان دارید؟
+      </p>
+      <div style="display:flex; justify-content:flex-end; gap:10px;">
+        <button type="button" class="btn btn-ghost" onclick="closeConfirmModal()">انصراف</button>
+        <button type="button" class="btn btn-success" onclick="finalizeExamSubmission()">بله، ثبت نهایی شود</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toastBox"></div>
+
+  <script>
+    // =========================================================================
+    // ۱. تنظیمات پایه، زمان‌بندی آزمون و اتصال به دیتابیس Supabase
+    // =========================================================================
+    const FIXED_SUBJECT = "فیزیک";
+    const FIXED_SCHOOL = "رستمانی طبل";
+    const DEFAULT_TEACHER = "برزگری";
+    const DEFAULT_TOPIC = "فصل دوم: ویژگی‌های فیزیکی مواد (فشار، شناوری، پیوستگی و برنولی)";
+
+    // تنظیم دقیق زمان: دوشنبه ۱۶ آذر ۱۴۰۵ (2026-12-07) از ساعت ۱۹:۰۰ تا ۲۰:۳۰ به وقت ایران (+03:30)
+    // اگر هر دو خالی ("") باشند، آزمون بدون محدودیت زمانی باز است.
+    const EXAM_START = "2026-12-07T19:00:00+03:30";
+    const EXAM_END   = "2026-12-07T20:30:00+03:30";
+    const EXAM_DURATION_MINUTES = 60;
+
+    // اطلاعات اتصال Supabase
+    const SUPABASE_URL = "https://tpwdrzwfzdbmwqlblntu.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_ASPIzP1XV1iSweCV43Oy9Q_PCkz5htN";
+    const SUPABASE_TABLE = "Students";
+
+    const TEACHER_SECRET_PASS = "9162";
+    const STORAGE_KEY = "physics_ch2_barzegari_rastmani_20261207_v2";
+
+    // =========================================================================
+    // ۲. بانک سوالات فصل دوم فیزیک دهم
+    // =========================================================================
+    const PART1_QUESTIONS = [
+      {
+        id: "q1",
+        num: 1,
+        type: "mcq",
+        points: 1.5,
+        text: "هنگامی که مایعی را به آهستگی سرد می‌کنیم، اغلب کدام نوع جامد تشکیل می‌شود؟",
+        options: ["جامد بلورین", "جامد بی شکل (آمورف)", "گاز متراکم", "پلاسما"],
+        correctIndex: 0,
+        explanation: "سرد کردن آهسته به ذرات فرصت می‌دهد در طرح‌های منظم سه‌بعدی قرار گیرند و جامد بلورین تشکیل شود."
+      },
+      {
+        id: "q2",
+        num: 2,
+        type: "tf",
+        points: 1.0,
+        text: "درستی یا نادرستی عبارت زیر را مشخص کنید: «فاصله ذرات سازنده در جامد و مایع تقریباً برابر است.»",
+        options: ["درست", "نادرست"],
+        correctIndex: 0,
+        explanation: "فاصله بین مولکول‌ها در مایعات بسیار کم و در حد جامدات است؛ بنابراین مایعات تراکم‌ناپذیرند."
+      },
+      {
+        id: "q3",
+        num: 3,
+        type: "fill",
+        points: 1.5,
+        text: "جای خالی را کامل کنید: «فشار ناشی از مایع در یک عمق معین به شکل ظرف ...... و با افزایش تندی شاره، فشار آن ...... می‌یابد.»",
+        options: [
+          "بستگی ندارد — کاهش",
+          "بستگی دارد — افزایش",
+          "بستگی ندارد — افزایش",
+          "بستگی دارد — کاهش"
+        ],
+        correctIndex: 0,
+        explanation: "فشار هیدرواستاتیکی به شکل ظرف بستگی ندارد و طبق اصل برنولی با افزایش تندی شاره، فشار کاهش می‌یابد."
+      },
+      {
+        id: "q4",
+        num: 4,
+        type: "mcq",
+        points: 1.5,
+        text: "چرا سطح جیوه در لوله مویین شیشه‌ای پایین‌تر از سطح جیوه درون ظرف قرار می‌گیرد؟",
+        options: [
+          "نیروی هم‌چسبی مولکول‌های جیوه بیشتر از نیروی دگرچسبی جیوه و شیشه است",
+          "نیروی دگرچسبی جیوه و شیشه بیشتر از نیروی هم‌چسبی جیوه است",
+          "چگالی جیوه از هوا کمتر است",
+          "در لوله مویین فشار جو صفر است"
+        ],
+        correctIndex: 0,
+        explanation: "در جیوه و شیشه، نیروی هم‌چسبی بر دگرچسبی غلبه دارد؛ پس جیوه شیشه را تر نمی‌کند و سطح آن پایین‌تر می‌رود."
+      },
+      {
+        id: "q5",
+        num: 5,
+        type: "conceptual",
+        points: 1.5,
+        text: "چرا توریچلی در آزمایش خود به جای آب از جیوه استفاده کرد؟",
+        options: [
+          "زیرا چگالی جیوه زیاد است و ارتفاع ستون آن حدود ۷۶ سانتی‌متر می‌شود (با آب حدود ۱۰ متر نیاز بود)",
+          "زیرا آب در دمای اتاق بخار نمی‌شود",
+          "زیرا فشار هوا به جیوه وارد نمی‌شود",
+          "زیرا جیوه تراکم‌پذیرتر از آب است"
+        ],
+        correctIndex: 0,
+        explanation: "به دلیل چگالی بالای جیوه، ارتفاع ستون جیوه مناسب و قابل اندازه‌گیری است، در حالی که ستون آب حدود ۱۰ متر می‌شود."
+      },
+      {
+        id: "q6",
+        num: 6,
+        type: "tf",
+        points: 1.0,
+        text: "درستی یا نادرستی عبارت زیر را مشخص کنید: «در خلأ نسبی و شاره‌ای که فشار آن کمتر از فشار جو است، فشار پیمانه‌ای منفی است.»",
+        options: ["درست", "نادرست"],
+        correctIndex: 0,
+        explanation: "فشار پیمانه‌ای برابر P_g = P - P_0 است؛ وقتی P < P_0 باشد، فشار پیمانه‌ای منفی می‌شود."
+      },
+      {
+        id: "q7",
+        num: 7,
+        type: "conceptual",
+        points: 1.5,
+        text: "چرا پدیده پخش در گازها سریع‌تر از مایعات رخ می‌دهد؟",
+        options: [
+          "زیرا حرکت مولکول‌ها در گازها سریع‌تر است و فاصله بین آن‌ها بیشتر است",
+          "زیرا مولکول‌های گاز در جای خود ثابت‌اند",
+          "زیرا چگالی گازها از جامدات بیشتر است",
+          "زیرا در گازها نیروی کشش سطحی وجود دارد"
+        ],
+        correctIndex: 0,
+        explanation: "تندی حرکت نامنظم مولکول‌ها در گازها بیشتر است و در نتیجه پخش سریع‌تر انجام می‌شود."
+      },
+      {
+        id: "q8",
+        num: 8,
+        type: "mcq",
+        points: 1.5,
+        text: "وقتی در روزهای طوفانی باد می‌وزد، بر اساس اصل برنولی چرا ارتفاع موج افزایش می‌یابد؟",
+        options: [
+          "افزایش تندی باد باعث کاهش فشار هوا بر سطح آب می‌شود و اختلاف فشار به بالا رفتن آب کمک می‌کند",
+          "کاهش تندی باد فشار هوا را بی‌نهایت می‌کند",
+          "باد چگالی آب را کاهش می‌دهد",
+          "در طوفان نیروی شناوری صفر می‌شود"
+        ],
+        correctIndex: 0,
+        explanation: "با افزایش تندی شاره (هوا)، فشار آن کاهش می‌یابد و اختلاف فشار سطح آب را بالا می‌کشد."
+      }
+    ];
+
+    const PART2_QUESTIONS = [
+      {
+        id: "p1",
+        num: 9,
+        text: "شاره تراکم‌ناپذیری در لوله‌ای با جریان لایه‌ای در حرکت است. در نقطه (۱) تندی شاره 0.5 m/s و سطح مقطع لوله 20 cm² است. اگر در نقطه (۲) تندی شاره به 0.1 m/s برسد، سطح مقطع لوله در نقطه (۲) چند سانتی‌متر مربع است؟",
+        givenPills: ["v₁ = 0.5 m/s", "A₁ = 20 cm²", "v₂ = 0.1 m/s"],
+        unknownLabel: "سطح مقطع در نقطه (۲) → A₂",
+        formulaOptions: [
+          "-- انتخاب فرمول --",
+          "A₁ · v₁ = A₂ · v₂ (معادله پیوستگی)",
+          "P₁ + ρgh₁ = P₂ + ρgh₂",
+          "F_b = ρ · V · g"
+        ],
+        correctFormula: "A₁ · v₁ = A₂ · v₂ (معادله پیوستگی)",
+        conversionOptions: [
+          "-- انتخاب تبدیل واحد --",
+          "نیازی به تبدیل نیست؛ A₂ بر حسب cm² به دست می‌آید",
+          "تبدیل m/s به km/h",
+          "تبدیل cm² به m³"
+        ],
+        correctConversion: "نیازی به تبدیل نیست؛ A₂ بر حسب cm² به دست می‌آید",
+        calcHintText: "محاسبه: A₂ = (20 × 0.5) / 0.1 = 10 / 0.1 = 100",
+        correctNumber: 100,
+        numberTolerance: 0.5,
+        unitOptions: ["-- انتخاب واحد --", "cm²", "m/s", "Pa", "kg/m³"],
+        correctUnit: "cm²",
+        stepPoints: {
+          data: 0.5,
+          unknown: 0.5,
+          formula: 1.0,
+          conversion: 0.5,
+          substitution: 0.5,
+          calculation: 0.5,
+          finalUnit: 0.5
+        },
+        explanation: "از معادله پیوستگی: 20 × 0.5 = A₂ × 0.1 ⇒ A₂ = 100 cm²."
+      },
+      {
+        id: "p2",
+        num: 10,
+        text: "ارتفاع برجی در تهران حدود 20 m است. اگر چگالی متوسط هوای تهران 1 kg/m³ و شتاب گرانش g = 10 N/kg فرض شود، اختلاف فشار (ΔP) بین پایین‌ترین و بالاترین سطح برج چند پاسکال است؟",
+        givenPills: ["Δh = 20 m", "ρ = 1 kg/m³", "g = 10 N/kg"],
+        unknownLabel: "اختلاف فشار هوا → ΔP",
+        formulaOptions: [
+          "-- انتخاب فرمول --",
+          "ΔP = ρ · g · Δh",
+          "A₁ · v₁ = A₂ · v₂",
+          "P = F / A"
+        ],
+        correctFormula: "ΔP = ρ · g · Δh",
+        conversionOptions: [
+          "-- انتخاب تبدیل واحد --",
+          "همه یکاها در SI هستند؛ نیازی به تبدیل واحد نیست",
+          "تبدیل متر به سانتی‌متر",
+          "تبدیل پاسکال به اتمسفر"
+        ],
+        correctConversion: "همه یکاها در SI هستند؛ نیازی به تبدیل واحد نیست",
+        calcHintText: "محاسبه: ΔP = 1 × 10 × 20 = 200",
+        correctNumber: 200,
+        numberTolerance: 1,
+        unitOptions: ["-- انتخاب واحد --", "Pa", "cm", "kg/m³", "N"],
+        correctUnit: "Pa",
+        stepPoints: {
+          data: 0.5,
+          unknown: 0.5,
+          formula: 1.0,
+          conversion: 0.5,
+          substitution: 0.5,
+          calculation: 0.5,
+          finalUnit: 0.5
+        },
+        explanation: "ΔP = ρ g Δh = 1 × 10 × 20 = 200 Pa."
+      }
+    ];
+
+    // =========================================================================
+    // ۳. وضعیت برنامه و LocalStorage
+    // =========================================================================
+    function getDefaultState() {
+      return {
+        theme: localStorage.getItem("exam_theme_pref") || "light",
+        started: false,
+        submitted: false,
+        studentName: "",
+        grade: "",
+        startTimeMs: null,
+        remainingSeconds: EXAM_DURATION_MINUTES * 60,
+        answers: {},
+        result: null,
+        dbSynced: false,
+        dbError: "",
+        teacherBypass: false
+      };
+    }
+
+    let state = loadState();
+    let timerInterval = null;
+    let lockWatchInterval = null;
+    let teacherUnlocked = false;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getDefaultState();
+        return { ...getDefaultState(), ...JSON.parse(raw) };
+      } catch (e) {
+        return getDefaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // ۴. بررسی قفل زمانی و شمارش معکوس تا شروع (ساعت ۱۹:۰۰ تا ۲۰:۳۰)
+    // =========================================================================
+    function getTimeStatus() {
+      if (state.teacherBypass) {
+        return { locked: false, reason: "", secondsToStart: 0 };
+      }
+      const now = Date.now();
+      if (EXAM_START) {
+        const startMs = new Date(EXAM_START).getTime();
+        if (!isNaN(startMs) && now < startMs) {
+          const diffSec = Math.ceil((startMs - now) / 1000);
+          return {
+            locked: true,
+            phase: "before",
+            secondsToStart: diffSec,
+            reason: "آزمون هنوز آغاز نشده است. زمان شروع: دوشنبه ۱۶ آذر ساعت ۱۹:۰۰"
+          };
+        }
+      }
+      if (EXAM_END) {
+        const endMs = new Date(EXAM_END).getTime();
+        if (!isNaN(endMs) && now > endMs) {
+          return {
+            locked: true,
+            phase: "after",
+            secondsToStart: 0,
+            reason: "مهلت شرکت در آزمون به پایان رسیده است (ساعت ۲۰:۳۰)."
+          };
+        }
+      }
+      return { locked: false, phase: "open", secondsToStart: 0, reason: "" };
+    }
+
+    function formatDurationHMS(totalSec) {
+      const h = Math.floor(totalSec / 3600);
+      const m = Math.floor((totalSec % 3600) / 60);
+      const s = totalSec % 60;
+      return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function updateEntryLockUI() {
+      const status = getTimeStatus();
+      const noticeEl = document.getElementById("timeLockNotice");
+      const startBtn = document.getElementById("startExamBtn");
+
+      if (status.locked && !state.started) {
+        noticeEl.style.display = "block";
+        if (status.phase === "before") {
+          noticeEl.innerHTML = `
+            <div>🔒 ${status.reason}</div>
+            <div class="countdown-sub">زمان باقی‌مانده تا باز شدن آزمون: <strong>${toPersianDigits(formatDurationHMS(status.secondsToStart))}</strong></div>
+          `;
+        } else {
+          noticeEl.textContent = `🔒 ${status.reason}`;
+        }
+        startBtn.disabled = true;
+      } else {
+        noticeEl.style.display = "none";
+        startBtn.disabled = false;
+        if (lockWatchInterval) {
+          clearInterval(lockWatchInterval);
+          lockWatchInterval = null;
+        }
+      }
+    }
+
+    function initApp() {
+      applyTheme(state.theme);
+      renderStaticMetadata();
+      renderQuestionsDOM();
+      restoreAnswersToDOM();
+      updateSidebarProgress();
+
+      updateEntryLockUI();
+      if (getTimeStatus().locked && !state.started) {
+        lockWatchInterval = setInterval(updateEntryLockUI, 1000);
+      }
+
+      if (state.started) {
+        document.getElementById("studentNameInput").value = state.studentName;
+        document.getElementById("gradeSelect").value = state.grade;
+        showExamWorkspace();
+        if (!state.submitted) {
+          startTimer();
+        } else {
+          lockAllInputs();
+          if (state.result) {
+            renderResultCard(state.result);
+          }
+        }
+      } else {
+        updateTimerDisplay(state.remainingSeconds);
+      }
+
+      window.addEventListener("scroll", updateScrollProgress, { passive: true });
+      document.addEventListener("keydown", handleGlobalShortcuts);
+      document.addEventListener("click", createRippleEffect);
+      updateScrollProgress();
+    }
+
+    function renderStaticMetadata() {
+      document.getElementById("headerTitle").textContent = `آزمون ${FIXED_SUBJECT} — ${DEFAULT_TOPIC.split(":")[0]}`;
+      document.getElementById("headerSchool").textContent = FIXED_SCHOOL;
+      document.getElementById("headerTeacher").textContent = `دبیر: ${DEFAULT_TEACHER}`;
+
+      document.getElementById("entryHeading").textContent = `آزمون درس ${FIXED_SUBJECT}`;
+      document.getElementById("entryTopicText").textContent = DEFAULT_TOPIC;
+      document.getElementById("infoSubject").textContent = FIXED_SUBJECT;
+      document.getElementById("infoSchool").textContent = FIXED_SCHOOL;
+      document.getElementById("infoTeacher").textContent = DEFAULT_TEACHER;
+      document.getElementById("infoDuration").textContent = `${toPersianDigits(EXAM_DURATION_MINUTES)} دقیقه`;
+
+      const p1Pts = PART1_QUESTIONS.reduce((s, q) => s + q.points, 0);
+      const p2Pts = PART2_QUESTIONS.reduce(
+        (s, q) => s + Object.values(q.stepPoints).reduce((a, b) => a + b, 0),
+        0
+      );
+      document.getElementById("part1TotalPts").textContent = `مجموع بارم بخش اول: ${toPersianDigits(p1Pts)} نمره`;
+      document.getElementById("part2TotalPts").textContent = `مجموع بارم بخش دوم: ${toPersianDigits(p2Pts)} نمره`;
+    }
+
+    // =========================================================================
+    // ۵. رندر سوالات بخش اول و بخش دوم
+    // =========================================================================
+    function renderQuestionsDOM() {
+      const p1Container = document.getElementById("part1Container");
+      const p2Container = document.getElementById("part2Container");
+      const navGrid = document.getElementById("navGrid");
+
+      p1Container.innerHTML = "";
+      p2Container.innerHTML = "";
+      navGrid.innerHTML = "";
+
+      const allQuestions = [...PART1_QUESTIONS, ...PART2_QUESTIONS];
+      allQuestions.forEach((q) => {
+        const navBtn = document.createElement("button");
+        navBtn.type = "button";
+        navBtn.className = "nav-q-btn";
+        navBtn.id = `nav-btn-${q.id}`;
+        navBtn.textContent = toPersianDigits(q.num);
+        navBtn.onclick = () => {
+          const el = document.getElementById(`card-${q.id}`);
+          if (el) {
+            el.scrollIntoView({ behavior: "smooth", block: "center" });
+            highlightNavButton(q.id);
+          }
+        };
+        navGrid.appendChild(navBtn);
+      });
+
+      PART1_QUESTIONS.forEach((q) => {
+        const card = document.createElement("article");
+        card.className = "glass-card q-card";
+        card.id = `card-${q.id}`;
+
+        const optionsHtml = q.options
+          .map(
+            (opt, idx) => `
+          <label class="option-item">
+            <input
+              type="radio"
+              name="${q.id}"
+              value="${idx}"
+              onchange="onPart1Change('${q.id}', ${idx})"
+            />
+            <span>${opt}</span>
+          </label>
+        `
+          )
+          .join("");
+
+        card.innerHTML = `
+          <div class="q-header">
+            <span class="q-num-badge">سوال ${toPersianDigits(q.num)}</span>
+            <span class="q-pts">بارم: ${toPersianDigits(q.points)} نمره</span>
+          </div>
+          <div class="q-text">${q.text}</div>
+          <div class="options-list">${optionsHtml}</div>
+        `;
+        p1Container.appendChild(card);
+      });
+
+      PART2_QUESTIONS.forEach((q) => {
+        const totalQPoints = Object.values(q.stepPoints).reduce((a, b) => a + b, 0);
+        const pillsHtml = q.givenPills.map((p) => `<span class="data-pill">${p}</span>`).join("");
+        const formulaOptsHtml = q.formulaOptions
+          .map((o) => `<option value="${escapeAttr(o)}">${o}</option>`)
+          .join("");
+        const convOptsHtml = q.conversionOptions
+          .map((o) => `<option value="${escapeAttr(o)}">${o}</option>`)
+          .join("");
+        const unitOptsHtml = q.unitOptions
+          .map((o) => `<option value="${escapeAttr(o)}">${o}</option>`)
+          .join("");
+
+        const card = document.createElement("article");
+        card.className = "glass-card q-card";
+        card.id = `card-${q.id}`;
+
+        card.innerHTML = `
+          <div class="q-header">
+            <span class="q-num-badge">مسئله تشریحی ${toPersianDigits(q.num)}</span>
+            <span class="q-pts">بارم کل: ${toPersianDigits(totalQPoints)} نمره</span>
+          </div>
+          <div class="q-text">${q.text}</div>
+
+          <div class="steps-grid">
+            <div class="step-box">
+              <div class="step-head">
+                <span>۱. استخراج داده‌ها</span>
+                <span class="step-pts">${toPersianDigits(q.stepPoints.data)} نمره</span>
+              </div>
+              <div class="step-data-pills">${pillsHtml}</div>
+              <label style="display:flex; align-items:center; gap:7px; margin-top:10px; font-size:0.82rem; font-weight:700; cursor:pointer;">
+                <input type="checkbox" id="${q.id}_dataChecked" onchange="onPart2Change('${q.id}')" />
+                <span>داده‌های مسئله را بررسی و استخراج کردم</span>
+              </label>
+            </div>
+
+            <div class="step-box">
+              <div class="step-head">
+                <span>۲. تعیین مجهول</span>
+                <span class="step-pts">${toPersianDigits(q.stepPoints.unknown)} نمره</span>
+              </div>
+              <div class="data-pill" style="margin-bottom:8px;">${q.unknownLabel}</div>
+              <label style="display:flex; align-items:center; gap:7px; font-size:0.82rem; font-weight:700; cursor:pointer;">
+                <input type="checkbox" id="${q.id}_unknownChecked" onchange="onPart2Change('${q.id}')" />
+                <span>مجهول مسئله را مشخص کردم</span>
+              </label>
+            </div>
+
+            <div class="step-box">
+              <div class="step-head">
+                <span>۳. انتخاب فرمول</span>
+                <span class="step-pts">${toPersianDigits(q.stepPoints.formula)} نمره</span>
+              </div>
+              <select id="${q.id}_formula" class="form-select" onchange="onPart2Change('${q.id}')">
+                ${formulaOptsHtml}
+              </select>
+            </div>
+
+            <div class="step-box">
+              <div class="step-head">
+                <span>۴. انتخاب تبدیل واحد</span>
+                <span class="step-pts">${toPersianDigits(q.stepPoints.conversion)} نمره</span>
+              </div>
+              <select id="${q.id}_conversion" class="form-select" onchange="onPart2Change('${q.id}')">
+                ${convOptsHtml}
+              </select>
+            </div>
+
+            <div class="step-box">
+              <div class="step-head">
+                <span>۵. جایگذاری و اعداد</span>
+                <span class="step-pts">${toPersianDigits(q.stepPoints.substitution)} نمره</span>
+              </div>
+              <input
+                type="number"
+                step="any"
+                id="${q.id}_number"
+                class="form-control"
+                placeholder="عدد نهایی را وارد کنید..."
+                oninput="onPart2Change('${q.id}')"
+              />
+            </div>
+
+            <div class="step-box">
+              <div class="step-head">
+                <span>۶. محاسبات</span>
+                <span class="step-pts">${toPersianDigits(q.stepPoints.calculation)} نمره</span>
+              </div>
+              <div style="font-size:0.82rem; color:var(--text-muted); margin-bottom:8px;">${q.calcHintText}</div>
+              <label style="display:flex; align-items:center; gap:7px; font-size:0.82rem; font-weight:700; cursor:pointer;">
+                <input type="checkbox" id="${q.id}_calcChecked" onchange="onPart2Change('${q.id}')" />
+                <span>عملیات محاسباتی را انجام دادم</span>
+              </label>
+            </div>
+
+            <div class="step-box" style="grid-column: 1 / -1;">
+              <div class="step-head">
+                <span>۷. جواب نهایی و واحد</span>
+                <span class="step-pts">${toPersianDigits(q.stepPoints.finalUnit)} نمره</span>
+              </div>
+              <select id="${q.id}_unit" class="form-select" style="max-width:320px;" onchange="onPart2Change('${q.id}')">
+                ${unitOptsHtml}
+              </select>
+            </div>
+          </div>
+        `;
+        p2Container.appendChild(card);
+      });
+    }
+
+    function escapeAttr(str) {
+      return String(str).replace(/"/g, "&quot;");
+    }
+
+    // =========================================================================
+    // ۶. شروع آزمون، ذخیره خودکار و تایمر
+    // =========================================================================
+    function handleStartExam(e) {
+      e.preventDefault();
+      if (state.submitted) return;
+
+      const status = getTimeStatus();
+      if (status.locked) {
+        showToast(status.reason);
+        return;
+      }
+
+      const nameVal = document.getElementById("studentNameInput").value.trim();
+      const gradeVal = document.getElementById("gradeSelect").value;
+
+      if (!nameVal || !gradeVal) {
+        showToast("لطفاً نام و نام خانوادگی و پایه تحصیلی را تکمیل کنید.");
+        return;
+      }
+
+      state.studentName = nameVal;
+      state.grade = gradeVal;
+      state.started = true;
+      if (!state.startTimeMs) {
+        state.startTimeMs = Date.now();
+        state.remainingSeconds = EXAM_DURATION_MINUTES * 60;
+      }
+
+      saveState();
+      showExamWorkspace();
+      startTimer();
+      showToast("آزمون آغاز شد. پاسخ‌ها به‌صورت خودکار ذخیره می‌شوند.");
+    }
+
+    function showExamWorkspace() {
+      document.getElementById("entrySection").style.display = "none";
+      document.getElementById("examWorkspace").style.display = "block";
+      const badge = document.getElementById("headerStudentBadge");
+      badge.style.display = "inline-flex";
+      badge.textContent = `${state.studentName} (${state.grade})`;
+      updateScrollProgress();
+    }
+
+    function onPart1Change(qId, optIdx) {
+      if (state.submitted) return;
+      state.answers[qId] = optIdx;
+      saveState();
+      updateSidebarProgress();
+    }
+
+    function onPart2Change(qId) {
+      if (state.submitted) return;
+      state.answers[qId] = {
+        dataChecked: !!document.getElementById(`${qId}_dataChecked`)?.checked,
+        unknownChecked: !!document.getElementById(`${qId}_unknownChecked`)?.checked,
+        formula: document.getElementById(`${qId}_formula`)?.value || "",
+        conversion: document.getElementById(`${qId}_conversion`)?.value || "",
+        number: document.getElementById(`${qId}_number`)?.value ?? "",
+        calcChecked: !!document.getElementById(`${qId}_calcChecked`)?.checked,
+        unit: document.getElementById(`${qId}_unit`)?.value || ""
+      };
+      saveState();
+      updateSidebarProgress();
+    }
+
+    function restoreAnswersToDOM() {
+      PART1_QUESTIONS.forEach((q) => {
+        const val = state.answers[q.id];
+        if (val !== undefined && val !== null) {
+          const radio = document.querySelector(`input[name="${q.id}"][value="${val}"]`);
+          if (radio) radio.checked = true;
+        }
+      });
+
+      PART2_QUESTIONS.forEach((q) => {
+        const ans = state.answers[q.id];
+        if (!ans) return;
+        const dc = document.getElementById(`${q.id}_dataChecked`);
+        const uc = document.getElementById(`${q.id}_unknownChecked`);
+        const fm = document.getElementById(`${q.id}_formula`);
+        const cv = document.getElementById(`${q.id}_conversion`);
+        const nm = document.getElementById(`${q.id}_number`);
+        const cc = document.getElementById(`${q.id}_calcChecked`);
+        const un = document.getElementById(`${q.id}_unit`);
+
+        if (dc) dc.checked = !!ans.dataChecked;
+        if (uc) uc.checked = !!ans.unknownChecked;
+        if (fm && ans.formula) fm.value = ans.formula;
+        if (cv && ans.conversion) cv.value = ans.conversion;
+        if (nm && ans.number !== undefined) nm.value = ans.number;
+        if (cc) cc.checked = !!ans.calcChecked;
+        if (un && ans.unit) un.value = ans.unit;
+      });
+    }
+
+    function isQuestionAnswered(q) {
+      const ans = state.answers[q.id];
+      if (q.type) {
+        return ans !== undefined && ans !== null && ans !== "";
+      }
+      if (!ans) return false;
+      return (
+        ans.dataChecked ||
+        ans.unknownChecked ||
+        (ans.formula && !ans.formula.startsWith("--")) ||
+        (ans.conversion && !ans.conversion.startsWith("--")) ||
+        (ans.number !== "" && ans.number !== undefined) ||
+        ans.calcChecked ||
+        (ans.unit && !ans.unit.startsWith("--"))
+      );
+    }
+
+    function updateSidebarProgress() {
+      const allQ = [...PART1_QUESTIONS, ...PART2_QUESTIONS];
+      let answeredCount = 0;
+      allQ.forEach((q) => {
+        const btn = document.getElementById(`nav-btn-${q.id}`);
+        const done = isQuestionAnswered(q);
+        if (done) answeredCount++;
+        if (btn) btn.classList.toggle("answered", done);
+      });
+      const badge = document.getElementById("answeredCountBadge");
+      if (badge) {
+        badge.textContent = `${toPersianDigits(answeredCount)} از ${toPersianDigits(allQ.length)}`;
+      }
+    }
+
+    function highlightNavButton(qId) {
+      document.querySelectorAll(".nav-q-btn").forEach((b) => b.classList.remove("active"));
+      const btn = document.getElementById(`nav-btn-${qId}`);
+      if (btn) btn.classList.add("active");
+    }
+
+    function startTimer() {
+      clearInterval(timerInterval);
+      updateTimerDisplay(state.remainingSeconds);
+
+      timerInterval = setInterval(() => {
+        if (state.submitted) {
+          clearInterval(timerInterval);
+          return;
+        }
+        state.remainingSeconds = Math.max(0, state.remainingSeconds - 1);
+        updateTimerDisplay(state.remainingSeconds);
+        saveState();
+
+        if (state.remainingSeconds <= 0) {
+          clearInterval(timerInterval);
+          showToast("زمان آزمون به پایان رسید؛ آزمون به‌صورت خودکار ثبت شد.");
+          finalizeExamSubmission();
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay(sec) {
+      const mins = Math.floor(sec / 60);
+      const rem = sec % 60;
+      const formatted = `${String(mins).padStart(2, "0")}:${String(rem).padStart(2, "0")}`;
+      document.getElementById("timerDisplay").textContent = toPersianDigits(formatted);
+
+      const pill = document.getElementById("timerPill");
+      pill.classList.remove("warning", "danger");
+      if (sec <= 60) {
+        pill.classList.add("danger");
+      } else if (sec <= 300) {
+        pill.classList.add("warning");
+      }
+    }
+
+    // =========================================================================
+    // ۷. تصحیح هوشمند، ارسال به Supabase و قفل نهایی
+    // =========================================================================
+    function confirmAndSubmitExam() {
+      if (state.submitted) return;
+      document.getElementById("confirmSubmitModal").classList.add("open");
+    }
+
+    function closeConfirmModal() {
+      document.getElementById("confirmSubmitModal").classList.remove("open");
+    }
+
+    function gradeExam() {
+      let earned = 0;
+      let maxScore = 0;
+      const details = [];
+      const compactSummary = [];
+
+      PART1_QUESTIONS.forEach((q) => {
+        maxScore += q.points;
+        const userChoice = state.answers[q.id];
+        const isCorrect = userChoice !== undefined && userChoice !== null && Number(userChoice) === q.correctIndex;
+        const pts = isCorrect ? q.points : 0;
+        earned += pts;
+        compactSummary.push(`س${q.num}:${pts}/${q.points}`);
+        details.push({
+          num: q.num,
+          title: q.text,
+          earned: pts,
+          max: q.points,
+          status: isCorrect ? "ok" : "bad",
+          note: q.explanation
+        });
+      });
+
+      PART2_QUESTIONS.forEach((q) => {
+        const ans = state.answers[q.id] || {};
+        const sp = q.stepPoints;
+        const qMax = Object.values(sp).reduce((a, b) => a + b, 0);
+        maxScore += qMax;
+
+        let qEarned = 0;
+        const stepNotes = [];
+
+        if (ans.dataChecked) {
+          qEarned += sp.data;
+          stepNotes.push(`داده‌ها (${sp.data}) ✔`);
+        } else {
+          stepNotes.push(`داده‌ها (0/${sp.data})`);
+        }
+
+        if (ans.unknownChecked) {
+          qEarned += sp.unknown;
+          stepNotes.push(`مجهول (${sp.unknown}) ✔`);
+        } else {
+          stepNotes.push(`مجهول (0/${sp.unknown})`);
+        }
+
+        if (ans.formula === q.correctFormula) {
+          qEarned += sp.formula;
+          stepNotes.push(`فرمول (${sp.formula}) ✔`);
+        } else {
+          stepNotes.push(`فرمول (0/${sp.formula})`);
+        }
+
+        if (ans.conversion === q.correctConversion) {
+          qEarned += sp.conversion;
+          stepNotes.push(`تبدیل واحد (${sp.conversion}) ✔`);
+        } else {
+          stepNotes.push(`تبدیل واحد (0/${sp.conversion})`);
+        }
+
+        const numVal = parseFloat(ans.number);
+        const numOk = !isNaN(numVal) && Math.abs(numVal - q.correctNumber) <= q.numberTolerance;
+        if (numOk) {
+          qEarned += sp.substitution;
+          stepNotes.push(`جایگذاری/عدد (${sp.substitution}) ✔`);
+        } else {
+          stepNotes.push(`جایگذاری/عدد (0/${sp.substitution})`);
+        }
+
+        if (ans.calcChecked && numOk) {
+          qEarned += sp.calculation;
+          stepNotes.push(`محاسبات (${sp.calculation}) ✔`);
+        } else if (ans.calcChecked) {
+          qEarned += +(sp.calculation * 0.5).toFixed(2);
+          stepNotes.push(`محاسبات جزئی (${+(sp.calculation * 0.5).toFixed(2)}/${sp.calculation})`);
+        } else {
+          stepNotes.push(`محاسبات (0/${sp.calculation})`);
+        }
+
+        if (ans.unit === q.correctUnit) {
+          qEarned += sp.finalUnit;
+          stepNotes.push(`جواب نهایی و واحد (${sp.finalUnit}) ✔`);
+        } else {
+          stepNotes.push(`جواب نهایی و واحد (0/${sp.finalUnit})`);
+        }
+
+        qEarned = +qEarned.toFixed(2);
+        earned += qEarned;
+        compactSummary.push(`س${q.num}:${qEarned}/${qMax}`);
+
+        let status = "bad";
+        if (qEarned >= qMax - 0.01) status = "ok";
+        else if (qEarned > 0) status = "partial";
+
+        details.push({
+          num: q.num,
+          title: `مسئله تشریحی ${q.num}`,
+          earned: qEarned,
+          max: qMax,
+          status,
+          note: `${stepNotes.join(" | ")} — پاسخ تشریحی: ${q.explanation}`
+        });
+      });
+
+      const roundedEarned = +earned.toFixed(2);
+      const scoreOutOf20 = maxScore > 0 ? +((roundedEarned / maxScore) * 20).toFixed(2) : 0;
+
+      return {
+        earned: roundedEarned,
+        maxScore: +maxScore.toFixed(2),
+        scoreOutOf20,
+        submittedAt: new Date().toLocaleString("fa-IR"),
+        compactText: `${state.grade} | نمره: ${scoreOutOf20}/20 | ${compactSummary.join(" , ")}`,
+        details
+      };
+    }
+
+    async function sendResultToSupabase(res) {
+      const payload = {
+        Student_name: `${state.studentName} (${state.grade})`,
+        School_name: `${state.grade} - ${FIXED_SCHOOL}`,
+        Subject: `${FIXED_SUBJECT} - فصل دوم`,
+        Score: parseFloat(res.scoreOutOf20),
+        Total_score: 20,
+        Details: res.compactText
+      };
+
+      const response = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": SUPABASE_KEY,
+          "Authorization": `Bearer ${SUPABASE_KEY}`,
+          "Prefer": "return=minimal"
+        },
+        body: JSON.stringify(payload)
+      });
+
+      if (!response.ok) {
+        const errText = await response.text().catch(() => "");
+        throw new Error(`HTTP ${response.status} ${errText}`);
+      }
+      return true;
+    }
+
+    async function finalizeExamSubmission() {
+      closeConfirmModal();
+      clearInterval(timerInterval);
+
+      state.submitted = true;
+      state.result = gradeExam();
+      state.dbSynced = false;
+      state.dbError = "";
+      saveState();
+
+      lockAllInputs();
+      renderResultCard(state.result);
+
+      try {
+        await sendResultToSupabase(state.result);
+        state.dbSynced = true;
+        saveState();
+        renderResultCard(state.result);
+        showToast("✅ نمره با موفقیت در سامانه Supabase ثبت شد.");
+      } catch (err) {
+        state.dbSynced = false;
+        state.dbError = err.message || "خطای ارتباط با سرور";
+        saveState();
+        renderResultCard(state.result);
+        showToast("⚠️ آزمون قفل شد اما ارسال به سرور ناموفق بود. دکمه تلاش مجدد فعال است.");
+      }
+    }
+
+    async function retrySupabaseSync() {
+      if (!state.result) return;
+      state.dbError = "";
+      renderResultCard(state.result);
+      try {
+        await sendResultToSupabase(state.result);
+        state.dbSynced = true;
+        saveState();
+        renderResultCard(state.result);
+        showToast("✅ نمره با موفقیت در سامانه ثبت شد.");
+      } catch (err) {
+        state.dbError = err.message || "خطای ارتباط با سرور";
+        saveState();
+        renderResultCard(state.result);
+        showToast("❌ خطا در ارسال مجدد. اتصال اینترنت یا VPN را بررسی کنید.");
+      }
+    }
+
+    function lockAllInputs() {
+      document
+        .querySelectorAll("#examWorkspace input, #examWorkspace select, #submitExamBtn, #bottomSubmitBtn")
+        .forEach((el) => {
+          el.disabled = true;
+        });
+    }
+
+    function renderResultCard(res) {
+      const box = document.getElementById("resultSection");
+      box.style.display = "block";
+
+      let dbBadgeHtml = "";
+      if (state.dbSynced) {
+        dbBadgeHtml = `<div class="db-status-pill ok">✅ نمره شما با موفقیت در دیتابیس دبیر ثبت شد.</div>`;
+      } else if (state.dbError) {
+        dbBadgeHtml = `
+          <div class="db-status-pill err">❌ خطا در ارسال به سرور (${state.dbError})</div>
+          <div style="margin-top:10px;">
+            <button type="button" class="btn btn-primary" onclick="retrySupabaseSync()">🔄 تلاش مجدد برای ارسال نمره</button>
+          </div>
+        `;
+      } else {
+        dbBadgeHtml = `<div class="db-status-pill pending">⏳ در حال ارسال نمره به سامانه...</div>`;
+      }
+
+      const reviewHtml = res.details
+        .map(
+          (d) => `
+        <div class="review-item ${d.status}">
+          <div style="display:flex; justify-content:space-between; gap:10px; font-weight:800; margin-bottom:6px;">
+            <span>سوال ${toPersianDigits(d.num)}: ${d.title}</span>
+            <span>${toPersianDigits(d.earned)} / ${toPersianDigits(d.max)} نمره</span>
+          </div>
+          <div style="font-size:0.84rem; color:var(--text-muted); line-height:1.7;">${d.note}</div>
+        </div>
+      `
+        )
+        .join("");
+
+      box.innerHTML = `
+        <div class="score-hero">
+          <div style="font-size:0.88rem; color:var(--text-muted); margin-bottom:6px;">
+            کارنامه آزمون — ${state.studentName} (${state.grade}) | ثبت‌شده در ${toPersianDigits(res.submittedAt)}
+          </div>
+          <div class="score-num">${toPersianDigits(res.scoreOutOf20)} <span style="font-size:1.1rem;">از ۲۰</span></div>
+          <div style="font-size:0.9rem; font-weight:700; margin-top:6px;">
+            امتیاز خام کسب‌شده: ${toPersianDigits(res.earned)} از ${toPersianDigits(res.maxScore)}
+          </div>
+          ${dbBadgeHtml}
+        </div>
+        <h3 style="margin:0 0 12px; font-weight:900;">ریز تصحیح و پاسخ‌نامه تشریحی</h3>
+        ${reviewHtml}
+      `;
+
+      box.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    // =========================================================================
+    // ۸. پنل مخفی دبیر (رمز 9162): حالت تست دبیر، تست Supabase و ریست کل آزمون
+    // =========================================================================
+    function openTeacherModal() {
+      teacherUnlocked = false;
+      document.getElementById("teacherPassInput").value = "";
+      document.getElementById("teacherAuthError").style.display = "none";
+      document.getElementById("teacherAuthBox").style.display = "block";
+      document.getElementById("teacherDashboardBox").style.display = "none";
+      document.getElementById("teacherTestSummary").style.display = "none";
+      document.getElementById("teacherAnswerKeyBox").style.display = "none";
+      document.getElementById("teacherModal").classList.add("open");
+      setTimeout(() => document.getElementById("teacherPassInput").focus(), 100);
+    }
+
+    function closeTeacherModal() {
+      document.getElementById("teacherModal").classList.remove("open");
+    }
+
+    function verifyTeacherPass() {
+      const val = document.getElementById("teacherPassInput").value.trim();
+      if (val === TEACHER_SECRET_PASS) {
+        teacherUnlocked = true;
+        document.getElementById("teacherAuthBox").style.display = "none";
+        document.getElementById("teacherDashboardBox").style.display = "block";
+      } else {
+        document.getElementById("teacherAuthError").style.display = "block";
+      }
+    }
+
+    function runTeacherTestMode() {
+      if (!teacherUnlocked) return;
+
+      // عبور از قفل زمانی جهت تست توسط دبیر پیش از ساعت ۱۹
+      state.teacherBypass = true;
+      updateEntryLockUI();
+
+      if (!state.started) {
+        state.studentName = "تست دبیر - برزگری";
+        state.grade = "دهم تجربی";
+        state.started = true;
+        state.startTimeMs = Date.now();
+        state.remainingSeconds = EXAM_DURATION_MINUTES * 60;
+        showExamWorkspace();
+        startTimer();
+      }
+
+      PART1_QUESTIONS.forEach((q) => {
+        state.answers[q.id] = q.correctIndex;
+      });
+      PART2_QUESTIONS.forEach((q) => {
+        state.answers[q.id] = {
+          dataChecked: true,
+          unknownChecked: true,
+          formula: q.correctFormula,
+          conversion: q.correctConversion,
+          number: q.correctNumber,
+          calcChecked: true,
+          unit: q.correctUnit
+        };
+      });
+
+      saveState();
+      restoreAnswersToDOM();
+      updateSidebarProgress();
+
+      const previewGrade = gradeExam();
+      const summaryEl = document.getElementById("teacherTestSummary");
+      summaryEl.style.display = "block";
+      summaryEl.innerHTML = `
+        <strong>🧪 حالت تست دبیر فعال شد:</strong><br/>
+        • قفل زمانی موقتاً برای این مرورگر باز شد.<br/>
+        • تمام سوالات بخش اول و مراحل ۷گانه بخش دوم با پاسخ کلیدی پر شدند.<br/>
+        • نمره شبیه‌سازی‌شده: <strong>${toPersianDigits(previewGrade.scoreOutOf20)} از ۲۰</strong> (${toPersianDigits(previewGrade.earned)} از ${toPersianDigits(previewGrade.maxScore)} امتیاز خام).
+      `;
+      showToast("حالت تست دبیر فعال شد.");
+    }
+
+    async function testSupabaseConnection() {
+      if (!teacherUnlocked) return;
+      const summaryEl = document.getElementById("teacherTestSummary");
+      summaryEl.style.display = "block";
+      summaryEl.innerHTML = "⏳ در حال بررسی اتصال به جدول <strong>Students</strong> در Supabase...";
+
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?select=Student_name&limit=1`, {
+          method: "GET",
+          headers: {
+            "apikey": SUPABASE_KEY,
+            "Authorization": `Bearer ${SUPABASE_KEY}`
+          }
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        summaryEl.innerHTML = `✅ <strong>اتصال به Supabase برقرار است!</strong> (کد وضعیت: ${res.status} — جدول ${SUPABASE_TABLE} در دسترس است)`;
+      } catch (err) {
+        summaryEl.innerHTML = `❌ <strong>خطا در اتصال به Supabase:</strong> ${err.message}`;
+      }
+    }
+
+    function toggleAnswerKeyPreview() {
+      if (!teacherUnlocked) return;
+      const box = document.getElementById("teacherAnswerKeyBox");
+      if (box.style.display === "block") {
+        box.style.display = "none";
+        return;
+      }
+
+      const p1Lines = PART1_QUESTIONS.map(
+        (q) => `<li>سوال ${toPersianDigits(q.num)} (${toPersianDigits(q.points)} نمره): <strong>${q.options[q.correctIndex]}</strong></li>`
+      ).join("");
+
+      const p2Lines = PART2_QUESTIONS.map(
+        (q) =>
+          `<li>مسئله ${toPersianDigits(q.num)}: فرمول «${q.correctFormula}» | تبدیل «${q.correctConversion}» | عدد <strong>${q.correctNumber}</strong> | واحد <strong>${q.correctUnit}</strong></li>`
+      ).join("");
+
+      box.innerHTML = `
+        <strong>کلید بخش اول:</strong><ul>${p1Lines}</ul>
+        <strong>کلید بخش دوم (مرحله‌ای):</strong><ul>${p2Lines}</ul>
+      `;
+      box.style.display = "block";
+    }
+
+    function resetEntireExamAndTimer() {
+      if (!teacherUnlocked) return;
+      clearInterval(timerInterval);
+      const currentTheme = state.theme;
+      localStorage.removeItem(STORAGE_KEY);
+      state = getDefaultState();
+      state.theme = currentTheme;
+      saveState();
+
+      closeTeacherModal();
+      document.getElementById("examWorkspace").style.display = "none";
+      document.getElementById("entrySection").style.display = "block";
+      document.getElementById("resultSection").style.display = "none";
+      document.getElementById("headerStudentBadge").style.display = "none";
+      document.getElementById("studentNameInput").value = "";
+      document.getElementById("gradeSelect").value = "";
+
+      document
+        .querySelectorAll("#examWorkspace input, #examWorkspace select, #submitExamBtn, #bottomSubmitBtn")
+        .forEach((el) => {
+          el.disabled = false;
+        });
+
+      renderQuestionsDOM();
+      updateTimerDisplay(state.remainingSeconds);
+      updateSidebarProgress();
+      updateEntryLockUI();
+      if (getTimeStatus().locked && !lockWatchInterval) {
+        lockWatchInterval = setInterval(updateEntryLockUI, 1000);
+      }
+      showToast("کل آزمون و تایمر با موفقیت ریست شدند.");
+    }
+
+    // =========================================================================
+    // ۹. تم شب/روز، پیشرفت اسکرول، شورتکات‌ها و افکت Ripple
+    // =========================================================================
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      const sun = document.getElementById("themeIconSun");
+      const moon = document.getElementById("themeIconMoon");
+      if (theme === "dark") {
+        sun.style.display = "block";
+        moon.style.display = "none";
+      } else {
+        sun.style.display = "none";
+        moon.style.display = "block";
+      }
+      localStorage.setItem("exam_theme_pref", theme);
+    }
+
+    document.getElementById("themeToggleBtn").addEventListener("click", () => {
+      state.theme = state.theme === "light" ? "dark" : "light";
+      applyTheme(state.theme);
+      saveState();
+    });
+
+    document.getElementById("secretTeacherTrigger").addEventListener("click", openTeacherModal);
+
+    function handleGlobalShortcuts(e) {
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === "K" || e.key === "k")) {
+        e.preventDefault();
+        openTeacherModal();
+      } else if (e.key === "Escape") {
+        closeTeacherModal();
+        closeConfirmModal();
+      }
+    }
+
+    function updateScrollProgress() {
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? Math.min(100, Math.max(0, Math.round((window.scrollY / docHeight) * 100))) : 0;
+      document.getElementById("scrollProgressBar").style.width = `${pct}%`;
+      document.getElementById("scrollPct").textContent = `${toPersianDigits(pct)}٪`;
+    }
+
+    function createRippleEffect(e) {
+      const btn = e.target.closest(".btn");
+      if (!btn || btn.disabled) return;
+      const rect = btn.getBoundingClientRect();
+      const size = Math.max(rect.width, rect.height);
+      const ripple = document.createElement("span");
+      ripple.className = "ripple";
+      ripple.style.width = ripple.style.height = `${size}px`;
+      ripple.style.left = `${e.clientX - rect.left - size / 2}px`;
+      ripple.style.top = `${e.clientY - rect.top - size / 2}px`;
+      btn.appendChild(ripple);
+      setTimeout(() => ripple.remove(), 580);
+    }
+
+    function toPersianDigits(val) {
+      return String(val).replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[d]);
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toastBox");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => toast.classList.remove("show"), 3400);
+    }
+
+    window.addEventListener("DOMContentLoaded", initApp);
+  </script>
+</body>
+</html>
