@@ -1,0 +1,2266 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>آزمون زبان انگلیسی نهم - درس سوم | برزگری</title>
+  <style>
+    /* ==========================================================================
+       1. متغیرهای طراحی و سیستم تم (CSS Variables & Glassmorphism)
+       ========================================================================== */
+    :root {
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: rgba(29, 78, 216, 0.12);
+      --accent: #0ea5e9;
+      --success: #059669;
+      --success-bg: rgba(5, 150, 105, 0.12);
+      --warning: #d97706;
+      --warning-bg: rgba(217, 119, 6, 0.12);
+      --danger: #dc2626;
+      --danger-bg: rgba(220, 38, 38, 0.12);
+      --bg-gradient: linear-gradient(135deg, #f0f4f8 0%, #e2e8f0 100%);
+      --glass-bg: rgba(255, 255, 255, 0.88);
+      --glass-border: rgba(255, 255, 255, 0.7);
+      --card-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --input-bg: #ffffff;
+      --input-border: #cbd5e1;
+      --radius-lg: 20px;
+      --radius-md: 12px;
+      --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    [data-theme="dark"] {
+      --primary: #3b82f6;
+      --primary-hover: #60a5fa;
+      --primary-soft: rgba(59, 130, 246, 0.18);
+      --accent: #38bdf8;
+      --success: #10b981;
+      --success-bg: rgba(16, 185, 129, 0.15);
+      --warning: #f59e0b;
+      --warning-bg: rgba(245, 158, 11, 0.15);
+      --danger: #ef4444;
+      --danger-bg: rgba(239, 68, 68, 0.15);
+      --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      --glass-bg: rgba(30, 41, 59, 0.86);
+      --glass-border: rgba(255, 255, 255, 0.1);
+      --card-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --input-bg: #0f172a;
+      --input-border: #334155;
+    }
+
+    /* ==========================================================================
+       2. تنظیمات پایه و تایپوگرافی فارسی و انگلیسی
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-family: 'Vazirmatn', 'IRANSans', Tahoma, 'Segoe UI', Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background: var(--bg-gradient);
+      color: var(--text-main);
+      line-height: 1.7;
+      transition: background 0.3s ease, color 0.3s ease;
+      overflow-x: hidden;
+    }
+
+    .en {
+      direction: ltr;
+      unicode-bidi: isolate;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      text-align: left;
+    }
+
+    #scroll-progress-bar {
+      position: fixed;
+      top: 0;
+      right: 0;
+      height: 4px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      z-index: 9999;
+      transition: width 0.1s linear;
+    }
+
+    /* ==========================================================================
+       3. کامپوننت‌های Glassmorphism، دکمه‌ها و انیمیشن‌ها
+       ========================================================================== */
+    .glass-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--card-shadow);
+      transition: var(--transition);
+    }
+
+    .btn {
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 22px;
+      border-radius: var(--radius-md);
+      border: none;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--transition);
+      user-select: none;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(29, 78, 216, 0.3);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #ffffff;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #ffffff;
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1.5px solid var(--input-border);
+      color: var(--text-main);
+    }
+
+    .btn-outline:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none !important;
+    }
+
+    .ripple {
+      position: absolute;
+      border-radius: 50%;
+      transform: scale(0);
+      animation: ripple-anim 0.6s linear;
+      background-color: rgba(255, 255, 255, 0.4);
+      pointer-events: none;
+    }
+
+    @keyframes ripple-anim {
+      to {
+        transform: scale(4);
+        opacity: 0;
+      }
+    }
+
+    /* ==========================================================================
+       4. صفحه ورود رسمی (Login View)
+       ========================================================================== */
+    .container {
+      width: 100%;
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 20px 16px 90px;
+    }
+
+    #login-screen {
+      max-width: 580px;
+      margin: 30px auto;
+      padding: 32px 26px;
+    }
+
+    .exam-brand {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .exam-brand h1 {
+      margin: 0;
+      font-size: 1.45rem;
+      color: var(--primary);
+      cursor: pointer;
+    }
+
+    .exam-brand p {
+      margin: 6px 0 0;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 24px;
+      background: var(--primary-soft);
+      padding: 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(59, 130, 246, 0.2);
+    }
+
+    .info-item {
+      display: flex;
+      flex-direction: column;
+      font-size: 0.86rem;
+    }
+
+    .info-item span.label {
+      color: var(--text-muted);
+      font-size: 0.78rem;
+    }
+
+    .info-item strong {
+      color: var(--text-main);
+      font-size: 0.94rem;
+    }
+
+    .schedule-banner {
+      text-align: center;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      margin-bottom: 20px;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .schedule-open {
+      background: var(--success-bg);
+      color: var(--success);
+      border: 1px solid var(--success);
+    }
+
+    .schedule-locked {
+      background: var(--warning-bg);
+      color: var(--warning);
+      border: 1px solid var(--warning);
+    }
+
+    .schedule-closed {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid var(--danger);
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--input-border);
+      background: var(--input-bg);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.95rem;
+      transition: var(--transition);
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+
+    /* ==========================================================================
+       5. هدر ثابت آزمون و کنترل‌های ناوبری (Exam Header & Controls)
+       ========================================================================== */
+    .sticky-header {
+      position: sticky;
+      top: 8px;
+      z-index: 100;
+      padding: 12px 18px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .timer-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 800;
+      font-size: 1.05rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .timer-box.warning {
+      background: var(--warning-bg);
+      color: var(--warning);
+    }
+
+    .timer-box.danger {
+      background: var(--danger-bg);
+      color: var(--danger);
+      animation: pulse 1s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+
+    .progress-wrapper {
+      flex: 1;
+      min-width: 180px;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .progress-track {
+      height: 8px;
+      background: var(--input-border);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--success));
+      transition: width 0.35s ease;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+      padding: 14px;
+    }
+
+    .toolbar input {
+      flex: 1;
+      min-width: 200px;
+    }
+
+    /* ==========================================================================
+       6. کارت‌های سؤالات (Question Cards)
+       ========================================================================== */
+    .section-divider {
+      margin: 28px 0 14px;
+      padding: 10px 16px;
+      background: var(--primary);
+      color: #fff;
+      border-radius: var(--radius-md);
+      font-weight: 700;
+      font-size: 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .question-card {
+      padding: 22px;
+      margin-bottom: 18px;
+      border-right: 4px solid transparent;
+    }
+
+    .question-card.answered {
+      border-right-color: var(--success);
+    }
+
+    .question-card.flagged {
+      border-right-color: var(--warning);
+    }
+
+    .q-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--input-border);
+    }
+
+    .q-badge-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .badge-num {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .badge-score {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .badge-type {
+      background: rgba(148, 163, 184, 0.2);
+      color: var(--text-muted);
+    }
+
+    .flag-btn {
+      background: transparent;
+      border: 1px solid var(--input-border);
+      color: var(--text-muted);
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-family: inherit;
+      transition: var(--transition);
+    }
+
+    .flag-btn.active {
+      background: var(--warning-bg);
+      color: var(--warning);
+      border-color: var(--warning);
+      font-weight: 700;
+    }
+
+    .q-prompt-fa {
+      font-weight: 700;
+      font-size: 0.98rem;
+      margin-bottom: 8px;
+    }
+
+    .q-prompt-en {
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+      padding: 10px 14px;
+      background: rgba(148, 163, 184, 0.08);
+      border-radius: 10px;
+    }
+
+    .reading-passage {
+      background: var(--input-bg);
+      border: 1px solid var(--input-border);
+      padding: 16px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      line-height: 1.85;
+      font-size: 1rem;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+
+    .option-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border: 1.5px solid var(--input-border);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: var(--transition);
+      background: var(--input-bg);
+    }
+
+    .option-label:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .option-label input[type="radio"] {
+      accent-color: var(--primary);
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+    }
+
+    .word-bank {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+      direction: ltr;
+    }
+
+    .word-chip {
+      padding: 7px 14px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--primary);
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      user-select: none;
+    }
+
+    .word-chip:hover {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .matching-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 10px;
+      direction: ltr;
+    }
+
+    .feedback-box {
+      margin-top: 14px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      display: none;
+    }
+
+    .feedback-correct {
+      background: var(--success-bg);
+      border: 1px solid var(--success);
+      color: var(--success);
+    }
+
+    .feedback-partial {
+      background: var(--warning-bg);
+      border: 1px solid var(--warning);
+      color: var(--warning);
+    }
+
+    .feedback-wrong {
+      background: var(--danger-bg);
+      border: 1px solid var(--danger);
+      color: var(--danger);
+    }
+
+    /* ==========================================================================
+       7. پنل ناوبری شناور (Floating Question Navigator)
+       ========================================================================== */
+    .floating-nav-toggle {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      z-index: 200;
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      box-shadow: 0 8px 24px rgba(29, 78, 216, 0.4);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .nav-drawer {
+      position: fixed;
+      bottom: 82px;
+      left: 20px;
+      width: 280px;
+      max-height: 360px;
+      overflow-y: auto;
+      padding: 16px;
+      z-index: 200;
+      display: none;
+    }
+
+    .nav-drawer.open {
+      display: block;
+    }
+
+    .nav-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .nav-dot {
+      aspect-ratio: 1;
+      border-radius: 8px;
+      border: 1px solid var(--input-border);
+      background: var(--input-bg);
+      color: var(--text-main);
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+
+    .nav-dot.answered {
+      background: var(--success);
+      color: #fff;
+      border-color: var(--success);
+    }
+
+    .nav-dot.flagged {
+      background: var(--warning);
+      color: #fff;
+      border-color: var(--warning);
+    }
+
+    /* ==========================================================================
+       8. کارنامه نهایی و وضعیت ارسال به Supabase
+       ========================================================================== */
+    #result-card {
+      padding: 28px;
+      margin-bottom: 24px;
+      text-align: center;
+      display: none;
+    }
+
+    .score-circle {
+      width: 130px;
+      height: 130px;
+      border-radius: 50%;
+      margin: 0 auto 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: var(--primary-soft);
+      border: 4px solid var(--primary);
+    }
+
+    .score-circle .big-score {
+      font-size: 2rem;
+      font-weight: 900;
+      color: var(--primary);
+      line-height: 1.1;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 12px;
+      margin: 20px 0;
+    }
+
+    .stat-box {
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(148, 163, 184, 0.1);
+    }
+
+    .supabase-status-box {
+      margin-top: 18px;
+      padding: 16px;
+      border-radius: 12px;
+      border: 1.5px solid var(--input-border);
+      background: var(--input-bg);
+    }
+
+    /* ==========================================================================
+       9. مودال‌ها و پنل مخفی دبیر (Modals & Hidden Teacher Panel)
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(6px);
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 500px;
+      padding: 24px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 600px) {
+      .info-grid { grid-template-columns: 1fr; }
+      .matching-row { grid-template-columns: 1fr; }
+      .sticky-header { padding: 10px 12px; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="scroll-progress-bar"></div>
+
+<!-- ==========================================================================
+     بخش ۱: صفحه ورود رسمی دانش‌آموز
+     ========================================================================== -->
+<div class="container">
+  <section id="login-screen" class="glass-card">
+    <div class="exam-brand">
+      <h1 id="secret-trigger-title" title="سامانه آزمون">سامانه هوشمند آزمون آنلاین</h1>
+      <p>ویژه دانش‌آموزان متوسطه اول | طراحی استاندارد آموزش‌وپرورش</p>
+    </div>
+
+    <div class="info-grid" id="exam-meta-grid"></div>
+
+    <div id="schedule-status-box" class="schedule-banner"></div>
+
+    <form id="login-form" novalidate>
+      <div class="form-group">
+        <label for="student-fullname">نام و نام خانوادگی (اجباری):</label>
+        <input type="text" id="student-fullname" class="form-control" autocomplete="off" required />
+      </div>
+
+      <div class="form-group">
+        <label for="student-grade">پایه تحصیلی (اجباری):</label>
+        <select id="student-grade" class="form-control" required>
+          <option value="">-- انتخاب پایه تحصیلی --</option>
+          <option value="نهم">پایه نهم</option>
+          <option value="هشتم">پایه هشتم</option>
+          <option value="هفتم">پایه هفتم</option>
+        </select>
+      </div>
+
+      <div style="display: flex; gap: 10px; align-items: center; margin-top: 22px;">
+        <button type="submit" id="start-exam-btn" class="btn btn-primary" style="flex: 1;">
+          ورود و شروع آزمون
+        </button>
+        <button type="button" id="theme-toggle-login" class="btn btn-outline" aria-label="تغییر تم">
+          🌓
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <!-- ==========================================================================
+       بخش ۲: محیط اصلی آزمون (Single Page Exam)
+       ========================================================================== -->
+  <main id="exam-screen" class="hidden">
+    <header class="sticky-header glass-card">
+      <div>
+        <div style="font-weight: 800; font-size: 0.95rem;" id="header-student-info"></div>
+        <div style="font-size: 0.78rem; color: var(--text-muted);" id="header-exam-topic"></div>
+      </div>
+
+      <div class="progress-wrapper">
+        <div class="progress-meta">
+          <span id="progress-text">پاسخ‌داده‌شده: ۰ از ۰</span>
+          <span id="progress-percent">۰٪</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 8px;">
+        <div class="timer-box" id="timer-display" aria-live="polite">
+          <span>⏱</span>
+          <span id="time-remaining">45:00</span>
+        </div>
+        <button type="button" id="theme-toggle-exam" class="btn btn-outline" style="padding: 8px 12px;" aria-label="تغییر حالت شب و روز">🌓</button>
+      </div>
+    </header>
+
+    <section id="result-card" class="glass-card">
+      <h2 style="margin-top: 0; color: var(--primary);">کارنامه رسمی پایان آزمون</h2>
+      <div class="score-circle">
+        <span class="big-score" id="final-score-val">0</span>
+        <span style="font-size: 0.82rem; color: var(--text-muted);">از ۲۰ نمره</span>
+      </div>
+      <div id="final-percent-badge" class="badge badge-score" style="font-size: 0.95rem;"></div>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div style="color: var(--success); font-weight: 800; font-size: 1.2rem;" id="stat-correct">0</div>
+          <div style="font-size: 0.8rem;">پاسخ صحیح</div>
+        </div>
+        <div class="stat-box">
+          <div style="color: var(--warning); font-weight: 800; font-size: 1.2rem;" id="stat-partial">0</div>
+          <div style="font-size: 0.8rem;">نمره جزئی</div>
+        </div>
+        <div class="stat-box">
+          <div style="color: var(--danger); font-weight: 800; font-size: 1.2rem;" id="stat-wrong">0</div>
+          <div style="font-size: 0.8rem;">پاسخ غلط</div>
+        </div>
+        <div class="stat-box">
+          <div style="color: var(--text-muted); font-weight: 800; font-size: 1.2rem;" id="stat-unanswered">0</div>
+          <div style="font-size: 0.8rem;">بدون پاسخ</div>
+        </div>
+        <div class="stat-box">
+          <div style="color: var(--primary); font-weight: 800; font-size: 1.1rem;" id="stat-time">00:00</div>
+          <div style="font-size: 0.8rem;">زمان صرف‌شده</div>
+        </div>
+      </div>
+
+      <div class="supabase-status-box">
+        <div id="supabase-status-text" style="font-weight: 700; margin-bottom: 10px;">
+          در حال آماده‌سازی ارسال کارنامه...
+        </div>
+        <button type="button" id="retry-supabase-btn" class="btn btn-primary hidden">
+          🔄 ارسال مجدد نتیجه به سرور
+        </button>
+      </div>
+    </section>
+
+    <div class="toolbar glass-card" id="exam-toolbar">
+      <input type="search" id="question-search" class="form-control" placeholder="جستجو در متن سؤالات..." />
+      <select id="question-filter" class="form-control" style="max-width: 200px;">
+        <option value="all">همه سؤالات</option>
+        <option value="unanswered">فقط پاسخ‌نداده</option>
+        <option value="flagged">علامت‌گذاری‌شده (مرور)</option>
+      </select>
+    </div>
+
+    <div id="questions-container"></div>
+
+    <div class="glass-card" style="padding: 22px; text-align: center; margin-top: 24px;" id="submit-section">
+      <p style="margin-top: 0; font-size: 0.9rem; color: var(--text-muted);">
+        لطفاً پیش از ثبت نهایی، پاسخ‌های خود را مرور کنید. پس از ثبت، امکان ویرایش وجود نخواهد داشت.
+      </p>
+      <button type="button" id="final-submit-btn" class="btn btn-success" style="width: 100%; max-width: 340px; font-size: 1.05rem;">
+        ✅ ثبت نهایی و دریافت نمره
+      </button>
+    </div>
+  </main>
+</div>
+
+<!-- پنل ناوبری شناور -->
+<button type="button" id="floating-nav-btn" class="floating-nav-toggle hidden" aria-label="ناوبری سریع سؤالات">
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+    <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+    <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+    <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+    <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+  </svg>
+</button>
+
+<div id="nav-drawer" class="nav-drawer glass-card">
+  <div style="display: flex; justify-content: space-between; align-items: center;">
+    <strong style="font-size: 0.9rem;">ناوبری سریع سؤالات</strong>
+    <span style="font-size: 0.75rem; color: var(--text-muted);">سبز: پاسخ | زرد: مرور</span>
+  </div>
+  <div class="nav-grid" id="nav-grid"></div>
+</div>
+
+<!-- مودال تأیید ثبت نهایی -->
+<div id="confirm-modal" class="modal-backdrop">
+  <div class="modal-box glass-card">
+    <h3 style="margin-top: 0; color: var(--primary);">تأیید ثبت نهایی آزمون</h3>
+    <p id="confirm-modal-summary" style="font-size: 0.95rem;"></p>
+    <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px;">
+      <button type="button" id="cancel-submit-btn" class="btn btn-outline">بازگشت به آزمون</button>
+      <button type="button" id="confirm-submit-btn" class="btn btn-success">بله، ثبت نهایی شود</button>
+    </div>
+  </div>
+</div>
+
+<!-- پنل مخفی دبیر -->
+<div id="teacher-modal" class="modal-backdrop">
+  <div class="modal-box glass-card">
+    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--input-border); padding-bottom: 10px; margin-bottom: 16px;">
+      <h3 style="margin: 0; color: var(--primary);">🔐 پنل مدیریت و تست دبیر</h3>
+      <button type="button" id="close-teacher-modal" class="btn btn-outline" style="padding: 4px 10px;">✕</button>
+    </div>
+
+    <div id="teacher-auth-view">
+      <div class="form-group">
+        <label for="teacher-pin-input">رمز عبور دبیر را وارد کنید:</label>
+        <input type="password" id="teacher-pin-input" class="form-control en" inputmode="numeric" maxlength="10" />
+      </div>
+      <div id="teacher-pin-error" style="color: var(--danger); font-size: 0.85rem; margin-bottom: 10px;"></div>
+      <button type="button" id="teacher-pin-submit" class="btn btn-primary" style="width: 100%;">ورود به پنل</button>
+    </div>
+
+    <div id="teacher-controls-view" class="hidden">
+      <div style="background: var(--primary-soft); padding: 12px; border-radius: 10px; margin-bottom: 16px; font-size: 0.86rem;">
+        <strong>وضعیت فعلی زمان‌بندی:</strong> <span id="teacher-schedule-info"></span>
+      </div>
+
+      <div style="display: grid; gap: 10px;">
+        <button type="button" id="t-bypass-time" class="btn btn-primary">
+          ⚡ فعال‌سازی حالت تست دبیر (باز کردن قفل زمان)
+        </button>
+        <button type="button" id="t-unlock-exam" class="btn btn-success">
+          🔓 باز کردن قفل آزمون و فعال‌سازی شرکت مجدد
+        </button>
+        <button type="button" id="t-reset-timer" class="btn btn-outline">
+          ⏱ ریست کامل تایمر آزمون
+        </button>
+        <button type="button" id="t-view-storage" class="btn btn-outline">
+          📋 مشاهده داده‌های ذخیره‌شده
+        </button>
+        <button type="button" id="t-full-reset" class="btn btn-danger">
+          🗑 ریست کامل آزمون و پاک‌سازی حافظه
+        </button>
+      </div>
+
+      <pre id="teacher-storage-dump" class="en hidden" style="margin-top: 14px; background: #0f172a; color: #38bdf8; padding: 12px; border-radius: 10px; font-size: 0.75rem; max-height: 180px; overflow: auto;"></pre>
+    </div>
+  </div>
+</div>
+
+<script>
+/**
+ * ============================================================================
+ * 1. تنظیمات اولیه و پیکربندی آزمون (EXAM CONFIGURATION)
+ *    دبیر محترم: فقط مقادیر این بخش را در صورت نیاز ویرایش نمایید.
+ * ============================================================================
+ */
+const EXAM_CONFIG = Object.freeze({
+  subject: "زبان انگلیسی",
+  gradeTitle: "پایه نهم",
+  schoolName: "",
+  teacherName: "برزگری",
+  topic: "درس سوم: جشن‌ها و مراسم (Festivals & Ceremonies)",
+
+  supabase: {
+    url: "https://tpwdrzwfzdbmwqlblntu.supabase.co",
+    key: "sb_publishable_ASPIzP1XV1iSweCV43Oy9Q_PCkz5htN",
+    table: "Students"
+  },
+
+  // زمان‌بندی: سه‌شنبه ۱۷ آذر — ساعت ۱۱ الی ۱۲ صبح و جبرانی ساعت ۲۰ الی ۲۱ شب
+  schedule: {
+    enabled: true,
+    shamsiMonth: 9,   // آذر = ۹
+    shamsiDay: 17,    // ۱۷ آذر
+    windows: [
+      { label: "نوبت اصلی صبح", startHour: 11, startMin: 0, endHour: 12, endMin: 0 },
+      { label: "آزمون جبرانی شب", startHour: 20, startMin: 0, endHour: 21, endMin: 0 }
+    ]
+  },
+
+  durationMinutes: 45,
+  totalScore: 20,
+  gradingStrictness: "standard",
+  teacherPin: "9162",
+  storageKey: "barzegari_grade9_lesson3_exam_v1"
+});
+
+/**
+ * ============================================================================
+ * 2. بانک سؤالات استاندارد زبان انگلیسی نهم - درس سوم (مجموع دقیق = ۲۰ نمره)
+ * ============================================================================
+ */
+const EXAM_QUESTIONS = [
+  // بخش اول: واژگان و مناسبت‌ها (Vocabulary & Festivals) - ۵ نمره
+  {
+    id: "q1",
+    section: "بخش اول: واژگان و مناسبت‌ها (Vocabulary & Festivals)",
+    type: "mcq",
+    typeLabel: "چهارگزینه‌ای",
+    difficulty: "ساده",
+    score: 1,
+    promptFa: "گزینه مناسب را با توجه به مفهوم جمله انتخاب کنید.",
+    promptEn: "We _______ the national anthem on 22 Bahman every year.",
+    options: ["sing", "swim", "cook", "clear"],
+    correctAnswers: ["sing"],
+    explanation: "خواندن سرود ملی در انگلیسی sing the national anthem است."
+  },
+  {
+    id: "q2",
+    section: "بخش اول: واژگان و مناسبت‌ها (Vocabulary & Festivals)",
+    type: "fill_blank",
+    typeLabel: "جای خالی (Vocabulary)",
+    difficulty: "متوسط",
+    score: 1,
+    promptFa: "با توجه به مفهوم جمله، کلمه مناسب را بنویسید (مراسم / جشن).",
+    promptEn: "In all Muslim countries, people hold the same religious _______ on Fitr Eid.",
+    correctAnswers: ["ceremony", "holiday", "celebration"],
+    keywords: ["ceremony"],
+    explanation: "در متن درس و نمونه‌سؤال آمده است: hold the same ceremony."
+  },
+  {
+    id: "q3",
+    section: "بخش اول: واژگان و مناسبت‌ها (Vocabulary & Festivals)",
+    type: "dropdown",
+    typeLabel: "انتخاب از لیست (Dropdown)",
+    difficulty: "متوسط",
+    score: 1,
+    promptFa: "کلمه مناسب را از لیست انتخاب کنید.",
+    promptEn: "My grandmother cooks a special _______ for the family in Norooz.",
+    options: ["meal", "parade", "anthem", "fireworks"],
+    correctAnswers: ["meal"],
+    explanation: "پختن وعده غذایی ویژه برای خانواده: cook a special meal."
+  },
+  {
+    id: "q4",
+    section: "بخش اول: واژگان و مناسبت‌ها (Vocabulary & Festivals)",
+    type: "matching",
+    typeLabel: "تطبیق عبارات (Matching)",
+    difficulty: "متوسط",
+    score: 2,
+    promptFa: "هر عبارت ستون اول را با عبارت متناسب در ستون دوم مطابقت دهید.",
+    pairs: [
+      { left: "1. read", right: "poems of Hafez" },
+      { left: "2. watch", right: "fireworks" },
+      { left: "3. go out on", right: "Nature Day" },
+      { left: "4. visit", right: "relatives" }
+    ],
+    distractors: ["fast on Eid", "clear the table"],
+    explanation: "عبارت‌های صحیح: read poems of Hafez, watch fireworks, go out on Nature Day, visit relatives"
+  },
+
+  // بخش دوم: دستور زبان (Grammar - Simple Present & Pronouns) - ۵ نمره
+  {
+    id: "q5",
+    section: "بخش دوم: دستور زبان (Grammar)",
+    type: "mcq",
+    typeLabel: "چهارگزینه‌ای",
+    difficulty: "ساده",
+    score: 1,
+    promptFa: "گزینه صحیح را انتخاب کنید.",
+    promptEn: "Do they _______ the table after dinner?",
+    options: ["clear", "clears", "clearing", "cleared"],
+    correctAnswers: ["clear"],
+    explanation: "پس از فعل کمکی Do در زمان حال ساده، فعل اصلی به صورت ساده (بدون s) به کار می‌رود."
+  },
+  {
+    id: "q6",
+    section: "بخش دوم: دستور زبان (Grammar)",
+    type: "mcq",
+    typeLabel: "چهارگزینه‌ای",
+    difficulty: "متوسط",
+    score: 1,
+    promptFa: "گزینه مناسب را انتخاب کنید.",
+    promptEn: "The cat drinks _______ milk in the morning.",
+    options: ["its", "their", "her", "his"],
+    correctAnswers: ["its"],
+    explanation: "برای حیوانات مفرد (The cat) از صفت ملکی its استفاده می‌شود."
+  },
+  {
+    id: "q7",
+    section: "بخش دوم: دستور زبان (Grammar)",
+    type: "fill_blank",
+    typeLabel: "جای خالی (Grammar)",
+    difficulty: "متوسط",
+    score: 1.5,
+    promptFa: "شکل صحیح فعل داخل پرانتز را در جای خالی بنویسید.",
+    promptEn: "Mr. Ahmadi goes to work by bus. He ________________ (not drive) his car.",
+    correctAnswers: ["doesn't drive", "does not drive"],
+    keywords: ["does", "drive"],
+    explanation: "برای فاعل مفرد سوم شخص (He) در حال ساده منفی از doesn't + مصدر ساده استفاده می‌شود."
+  },
+  {
+    id: "q8",
+    section: "بخش دوم: دستور زبان (Grammar)",
+    type: "scramble",
+    typeLabel: "مرتب کردن کلمات (جمله‌سازی)",
+    difficulty: "چالشی",
+    score: 1.5,
+    promptFa: "کلمات زیر را مرتب کنید و یک جمله کامل بنویسید.",
+    words: ["gifts", "us", "gives", "grandfather", "my", "usually"],
+    correctAnswers: [
+      "My grandfather usually gives us gifts."
+    ],
+    keywords: ["grandfather", "usually", "gives", "us", "gifts"],
+    explanation: "ساختار صحیح: My grandfather usually gives us gifts."
+  },
+
+  // بخش سوم: مکالمه (Conversation) - ۳ نمره
+  {
+    id: "q9",
+    section: "بخش سوم: مکالمه (Conversation)",
+    type: "conversation",
+    typeLabel: "کامل کردن مکالمه",
+    difficulty: "متوسط",
+    score: 1.5,
+    promptFa: "بهترین پاسخ را برای کامل کردن مکالمه انتخاب کنید.",
+    promptEn: "A: What do people do on Nature Day?  |  B: _______________________",
+    options: [
+      "They go out and enjoy nature with their families.",
+      "It is on the first day of Shawwal.",
+      "Yes, I like rainy weather.",
+      "He works in a hospital."
+    ],
+    correctAnswers: ["They go out and enjoy nature with their families."],
+    explanation: "در روز طبیعت (سیزدهم فروردین) مردم به دامن طبیعت می‌روند."
+  },
+  {
+    id: "q10",
+    section: "بخش سوم: مکالمه (Conversation)",
+    type: "short_answer",
+    typeLabel: "پاسخ کوتاه مکالمه",
+    difficulty: "متوسط",
+    score: 1.5,
+    promptFa: "به سؤال زیر با یک جمله کوتاه و صحیح انگلیسی پاسخ دهید.",
+    promptEn: "What do you do on Norooz?",
+    correctAnswers: [
+      "We visit our relatives.",
+      "I visit my relatives.",
+      "We wear new clothes.",
+      "We hold a ceremony."
+    ],
+    keywords: ["visit", "relatives"],
+    isOpenFestivalQuestion: true,
+    explanation: "مثال مناسب: We visit our relatives. یا I visit my relatives."
+  },
+
+  // بخش چهارم: درک مطلب (Reading Comprehension) - ۴.۵ نمره
+  {
+    id: "q11",
+    section: "بخش چهارم: درک مطلب (Reading Comprehension)",
+    type: "true_false",
+    typeLabel: "صحیح / غلط (Reading)",
+    difficulty: "ساده",
+    score: 1.5,
+    passage: "Ahmed is from Turkey and he lives in Istanbul. Fitr Eid is an important religious holiday in his country. He likes this day a lot. It's on the first day of Shawwal. On Fitr Eid, Muslims don't fast. They say their Eid prayers before noon. In all Muslim countries people hold the same ceremony.",
+    promptFa: "با توجه به متن، جمله زیر صحیح است یا غلط؟",
+    promptEn: "Muslims fast on Fitr Eid.",
+    options: ["True (صحیح)", "False (غلط)"],
+    correctAnswers: ["False (غلط)"],
+    explanation: "در متن آمده است: On Fitr Eid, Muslims don't fast."
+  },
+  {
+    id: "q12",
+    section: "بخش چهارم: درک مطلب (Reading Comprehension)",
+    type: "short_answer",
+    typeLabel: "پاسخ کوتاه (Reading)",
+    difficulty: "متوسط",
+    score: 1.5,
+    passageRef: "q11",
+    promptFa: "با توجه به متن، به سؤال زیر پاسخ دهید.",
+    promptEn: "What do Muslims do before noon on Fitr Eid?",
+    correctAnswers: [
+      "They say their Eid prayers.",
+      "They say Eid prayers."
+    ],
+    keywords: ["eid", "prayers"],
+    explanation: "پاسخ در متن: They say their Eid prayers before noon."
+  },
+  {
+    id: "q13",
+    section: "بخش چهارم: درک مطلب (Reading Comprehension)",
+    type: "fill_blank",
+    typeLabel: "کامل کردن جمله از متن",
+    difficulty: "ساده",
+    score: 1.5,
+    passageRef: "q11",
+    promptFa: "با توجه به متن بالا، جای خالی را کامل کنید.",
+    promptEn: "Ahmed is from ________________ and Fitr Eid is on the first day of ________________.",
+    correctAnswers: [
+      "Turkey, Shawwal",
+      "Turkey and Shawwal"
+    ],
+    keywords: ["turkey", "shawwal"],
+    explanation: "احمد اهل ترکیه (Turkey) است و عید فطر در روز اول شوال (Shawwal) است."
+  },
+
+  // بخش پنجم: نگارش و جمله‌سازی (Writing) - ۲.۵ نمره
+  {
+    id: "q14",
+    section: "بخش پنجم: نگارش و جمله‌سازی (Writing)",
+    type: "writing",
+    typeLabel: "نیمه‌تشریحی (Writing)",
+    difficulty: "چالشی",
+    score: 2.5,
+    promptFa: "با استفاده از کلمات کلیدی زیر یک جمله کامل و صحیح در زمان حال ساده بنویسید.",
+    promptEn: "Keywords: (Iranian people / commemorate / martyrs / every year)",
+    correctAnswers: [
+      "Iranian people commemorate martyrs every year.",
+      "Iranian people commemorate the martyrs every year."
+    ],
+    keywords: ["iranian", "commemorate", "martyrs"],
+    explanation: "جمله کامل: Iranian people commemorate martyrs every year."
+  }
+];
+
+/**
+ * ============================================================================
+ * 3. ماژول تبدیل تاریخ میلادی به شمسی (Exact Jalali Calendar Converter)
+ * ============================================================================
+ */
+const PersianDateUtil = {
+  gregorianToJalali(gy, gm, gd) {
+    const g_d_m = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
+    let jy = (gy <= 1600) ? 0 : 979;
+    gy -= (gy <= 1600) ? 621 : 1600;
+    const gy2 = (gm > 2) ? (gy + 1) : gy;
+    let days = (365 * gy) + Math.floor((gy2 + 3) / 4) - Math.floor((gy2 + 99) / 100) +
+               Math.floor((gy2 + 399) / 400) - 80 + gd + g_d_m[gm - 1];
+    jy += 33 * Math.floor(days / 12053);
+    days %= 12053;
+    jy += 4 * Math.floor(days / 1461);
+    days %= 1461;
+    jy += Math.floor((days - 1) / 365);
+    if (days > 365) days = (days - 1) % 365;
+    const jm = (days < 186) ? 1 + Math.floor(days / 31) : 7 + Math.floor((days - 186) / 30);
+    const jd = 1 + ((days < 186) ? (days % 31) : ((days - 186) % 30));
+    return { year: jy, month: jm, day: jd };
+  },
+
+  getNowJalali() {
+    const now = new Date();
+    const j = this.gregorianToJalali(now.getFullYear(), now.getMonth() + 1, now.getDate());
+    return {
+      ...j,
+      hour: now.getHours(),
+      minute: now.getMinutes(),
+      second: now.getSeconds()
+    };
+  },
+
+  checkExamAccess(bypass = false) {
+    if (bypass || !EXAM_CONFIG.schedule.enabled || !EXAM_CONFIG.schedule.shamsiMonth) {
+      return { status: "open", message: "✅ آزمون هم‌اکنون فعال و آماده شرکت است." };
+    }
+
+    const now = this.getNowJalali();
+    const { shamsiMonth, shamsiDay, windows } = EXAM_CONFIG.schedule;
+    const nowMins = now.hour * 60 + now.minute;
+
+    if (now.month < shamsiMonth || (now.month === shamsiMonth && now.day < shamsiDay)) {
+      return {
+        status: "locked",
+        message: "⏳ آزمون هنوز شروع نشده است. زمان برگزاری: سه‌شنبه ۱۷ آذر (ساعت ۱۱ الی ۱۲ صبح و جبرانی ساعت ۲۰ الی ۲۱ شب)"
+      };
+    }
+
+    if (now.month > shamsiMonth || (now.month === shamsiMonth && now.day > shamsiDay)) {
+      return {
+        status: "closed",
+        message: "🔒 مهلت شرکت در آزمون اصلی و جبرانی به پایان رسیده است."
+      };
+    }
+
+    for (const w of windows) {
+      const startMins = w.startHour * 60 + w.startMin;
+      const endMins = w.endHour * 60 + w.endMin;
+      if (nowMins >= startMins && nowMins < endMins) {
+        return {
+          status: "open",
+          message: `✅ ${w.label} فعال است (${String(w.startHour).padStart(2, "0")}:00 الی ${String(w.endHour).padStart(2, "0")}:00)`
+        };
+      }
+    }
+
+    const firstStart = windows[0].startHour * 60 + windows[0].startMin;
+    const secondStart = windows[1].startHour * 60 + windows[1].startMin;
+    const secondEnd = windows[1].endHour * 60 + windows[1].endMin;
+
+    if (nowMins < firstStart) {
+      const diff = firstStart - nowMins;
+      return {
+        status: "locked",
+        message: `⏳ ورود قفل است. حدود ${diff} دقیقه تا شروع نوبت صبح (ساعت ۱۱:۰۰) باقی مانده است.`
+      };
+    }
+
+    if (nowMins < secondStart) {
+      const diff = secondStart - nowMins;
+      const h = Math.floor(diff / 60);
+      const m = diff % 60;
+      return {
+        status: "locked",
+        message: `⏳ نوبت صبح به پایان رسید. آزمون جبرانی ساعت ۲۰:۰۰ آغاز می‌شود (${h} ساعت و ${m} دقیقه دیگر).`
+      };
+    }
+
+    if (nowMins >= secondEnd) {
+      return {
+        status: "closed",
+        message: "🔒 زمان آزمون جبرانی (ساعت ۲۰ الی ۲۱) نیز به پایان رسیده است."
+      };
+    }
+
+    return { status: "locked", message: "⏳ خارج از بازه زمانی آزمون." };
+  }
+};
+
+/**
+ * ============================================================================
+ * 4. موتور تصحیح هوشمند زبان انگلیسی (Smart NLP-Lite Grading Engine)
+ * ============================================================================
+ */
+const SmartGrader = {
+  equivalents: [
+    ["can't", "cannot", "can not"],
+    ["isn't", "is not"],
+    ["aren't", "are not"],
+    ["don't", "do not"],
+    ["doesn't", "does not"],
+    ["i'm", "i am"],
+    ["he's", "he is"],
+    ["she's", "she is"],
+    ["color", "colour"],
+    ["favorite", "favourite"],
+    ["center", "centre"],
+    ["traveled", "travelled"],
+    ["relatives", "family", "kin"],
+    ["poems", "poetry"]
+  ],
+
+  normalize(str) {
+    if (!str) return "";
+    let s = String(str)
+      .toLowerCase()
+      .trim()
+      .replace(/[.,!?;:"'()\[\]{}]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+
+    for (const group of this.equivalents) {
+      const canonical = group[0].replace(/'/g, "");
+      for (const variant of group) {
+        const cleanVariant = variant.replace(/'/g, "");
+        const regex = new RegExp(`\\b${cleanVariant}\\b`, "g");
+        s = s.replace(regex, canonical);
+      }
+    }
+    return s;
+  },
+
+  levenshtein(a, b) {
+    const m = a.length, n = b.length;
+    if (m === 0) return n;
+    if (n === 0) return m;
+    const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+    for (let i = 0; i <= m; i++) dp[i][0] = i;
+    for (let j = 0; j <= n; j++) dp[0][j] = j;
+    for (let i = 1; i <= m; i++) {
+      for (let j = 1; j <= n; j++) {
+        const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+        dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+      }
+    }
+    return dp[m][n];
+  },
+
+  similarity(a, b) {
+    if (!a && !b) return 1;
+    if (!a || !b) return 0;
+    const dist = this.levenshtein(a, b);
+    return 1 - dist / Math.max(a.length, b.length);
+  },
+
+  gradeQuestion(q, userAnswer) {
+    if (
+      userAnswer === undefined ||
+      userAnswer === null ||
+      (typeof userAnswer === "string" && userAnswer.trim() === "") ||
+      (typeof userAnswer === "object" && Object.values(userAnswer).every(v => !v))
+    ) {
+      return { earned: 0, max: q.score, status: "unanswered" };
+    }
+
+    if (q.type === "matching") {
+      let correctPairs = 0;
+      q.pairs.forEach((p, idx) => {
+        if (userAnswer[idx] && this.normalize(userAnswer[idx]) === this.normalize(p.right)) {
+          correctPairs++;
+        }
+      });
+      const ratio = correctPairs / q.pairs.length;
+      const earned = Math.round(q.score * ratio * 100) / 100;
+      const status = ratio === 1 ? "correct" : ratio > 0 ? "partial" : "wrong";
+      return { earned, max: q.score, status };
+    }
+
+    if (["mcq", "true_false", "dropdown", "conversation"].includes(q.type)) {
+      const isCorrect = q.correctAnswers.some(
+        ans => this.normalize(ans) === this.normalize(userAnswer)
+      );
+      return {
+        earned: isCorrect ? q.score : 0,
+        max: q.score,
+        status: isCorrect ? "correct" : "wrong"
+      };
+    }
+
+    const normUser = this.normalize(userAnswer);
+    const strictness = EXAM_CONFIG.gradingStrictness;
+    const simThreshold = strictness === "strict" ? 0.94 : strictness === "flexible" ? 0.78 : 0.85;
+
+    if (q.isOpenFestivalQuestion) {
+      const hasVerb = /\b(visit|wear|hold|celebrate|go|eat|cook)\b/.test(normUser);
+      const hasContext = /\b(relatives|family|clothes|ceremony|norooz|eid|park)\b/.test(normUser);
+      if (hasVerb && hasContext) return { earned: q.score, max: q.score, status: "correct" };
+      if (hasVerb || hasContext) return { earned: Math.round(q.score * 0.5 * 100) / 100, max: q.score, status: "partial" };
+      return { earned: 0, max: q.score, status: "wrong" };
+    }
+
+    let bestSim = 0;
+    for (const ans of q.correctAnswers) {
+      const sim = this.similarity(normUser, this.normalize(ans));
+      if (sim > bestSim) bestSim = sim;
+    }
+
+    if (bestSim >= simThreshold) {
+      return { earned: q.score, max: q.score, status: "correct" };
+    }
+
+    if (q.keywords && q.keywords.length > 0) {
+      let matchedKeywords = 0;
+      for (const kw of q.keywords) {
+        const normKw = this.normalize(kw);
+        if (normUser.includes(normKw)) {
+          matchedKeywords++;
+        } else {
+          const userWords = normUser.split(" ");
+          if (userWords.some(w => this.similarity(w, normKw) >= 0.82)) {
+            matchedKeywords++;
+          }
+        }
+      }
+
+      const kwRatio = matchedKeywords / q.keywords.length;
+      if (kwRatio === 1 && bestSim >= 0.72) {
+        return { earned: q.score, max: q.score, status: "correct" };
+      }
+      if (kwRatio >= 0.5) {
+        return { earned: Math.round(q.score * 0.5 * 100) / 100, max: q.score, status: "partial" };
+      }
+    }
+
+    return { earned: 0, max: q.score, status: "wrong" };
+  }
+};
+
+/**
+ * ============================================================================
+ * 5. سرویس ارتباط با دیتابیس Supabase
+ * ============================================================================
+ */
+const SupabaseService = {
+  async sendResult(payload) {
+    const { url, key, table } = EXAM_CONFIG.supabase;
+    const response = await fetch(`${url}/rest/v1/${table}`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": key,
+        "Authorization": `Bearer ${key}`,
+        "Prefer": "return=minimal"
+      },
+      body: JSON.stringify(payload)
+    });
+
+    if (!response.ok) {
+      const errorText = await response.text().catch(() => "");
+      throw new Error(`HTTP ${response.status}: ${errorText}`);
+    }
+    return true;
+  }
+};
+
+/**
+ * ============================================================================
+ * 6. مدیریت وضعیت برنامه (State Management & LocalStorage)
+ * ============================================================================
+ */
+const AppState = {
+  student: { fullName: "", grade: "" },
+  answers: {},
+  flags: {},
+  startedAt: null,
+  endTime: null,
+  submitted: false,
+  supabaseSynced: false,
+  lastPayload: null,
+  gradeReport: null,
+  theme: "light",
+  teacherBypassTime: false,
+
+  load() {
+    try {
+      const raw = localStorage.getItem(EXAM_CONFIG.storageKey);
+      if (!raw) return;
+      Object.assign(this, JSON.parse(raw));
+    } catch (e) {
+      console.error("Storage load error:", e);
+    }
+  },
+
+  save() {
+    try {
+      const toSave = {
+        student: this.student,
+        answers: this.answers,
+        flags: this.flags,
+        startedAt: this.startedAt,
+        endTime: this.endTime,
+        submitted: this.submitted,
+        supabaseSynced: this.supabaseSynced,
+        lastPayload: this.lastPayload,
+        gradeReport: this.gradeReport,
+        theme: this.theme,
+        teacherBypassTime: this.teacherBypassTime
+      };
+      localStorage.setItem(EXAM_CONFIG.storageKey, JSON.stringify(toSave));
+    } catch (e) {
+      console.error("Storage save error:", e);
+    }
+  },
+
+  resetAll() {
+    localStorage.removeItem(EXAM_CONFIG.storageKey);
+    location.reload();
+  }
+};
+
+/**
+ * ============================================================================
+ * 7. کنترلر اصلی رابط کاربری (UI Controller)
+ * ============================================================================
+ */
+const ExamUI = {
+  timerInterval: null,
+
+  init() {
+    AppState.load();
+    this.applyTheme(AppState.theme || "light");
+    this.renderLoginMeta();
+    this.updateScheduleBanner();
+    this.bindEvents();
+
+    if (AppState.student.fullName && AppState.student.grade && AppState.startedAt) {
+      this.enterExamScreen(true);
+    }
+
+    setInterval(() => this.updateScheduleBanner(), 15000);
+  },
+
+  applyTheme(theme) {
+    AppState.theme = theme;
+    document.documentElement.setAttribute("data-theme", theme);
+    AppState.save();
+  },
+
+  renderLoginMeta() {
+    const grid = document.getElementById("exam-meta-grid");
+    const items = [
+      { label: "نام درس", value: `${EXAM_CONFIG.subject} (${EXAM_CONFIG.gradeTitle})` },
+      { label: "نام دبیر", value: EXAM_CONFIG.teacherName },
+      { label: "مبحث آزمون", value: EXAM_CONFIG.topic },
+      { label: "نام مدرسه", value: EXAM_CONFIG.schoolName || "—" },
+      { label: "تاریخ برگزاری", value: "سه‌شنبه ۱۷ آذر" },
+      { label: "نوبت‌ها و مدت", value: `۱۱ الی ۱۲ و جبرانی ۲۰ الی ۲۱ (${EXAM_CONFIG.durationMinutes} دقیقه)` }
+    ];
+
+    grid.innerHTML = items.map(item => `
+      <div class="info-item">
+        <span class="label">${item.label}</span>
+        <strong>${item.value}</strong>
+      </div>
+    `).join("");
+  },
+
+  updateScheduleBanner() {
+    const box = document.getElementById("schedule-status-box");
+    const startBtn = document.getElementById("start-exam-btn");
+    const access = PersianDateUtil.checkExamAccess(AppState.teacherBypassTime);
+
+    box.className = "schedule-banner";
+    if (access.status === "open") {
+      box.classList.add("schedule-open");
+      box.textContent = AppState.teacherBypassTime
+        ? "⚡ حالت تست دبیر فعال است — ورود به آزمون آزاد است."
+        : access.message;
+      startBtn.disabled = false;
+    } else if (access.status === "locked") {
+      box.classList.add("schedule-locked");
+      box.textContent = access.message;
+      startBtn.disabled = true;
+    } else {
+      box.classList.add("schedule-closed");
+      box.textContent = access.message;
+      startBtn.disabled = true;
+    }
+  },
+
+  enterExamScreen(isRestored = false) {
+    document.getElementById("login-screen").classList.add("hidden");
+    document.getElementById("exam-screen").classList.remove("hidden");
+    document.getElementById("floating-nav-btn").classList.remove("hidden");
+
+    document.getElementById("header-student-info").textContent =
+      `دانش‌آموز: ${AppState.student.fullName} | پایه ${AppState.student.grade}`;
+    document.getElementById("header-exam-topic").textContent =
+      `${EXAM_CONFIG.subject} — دبیر: ${EXAM_CONFIG.teacherName}`;
+
+    if (!isRestored || !AppState.endTime) {
+      AppState.startedAt = Date.now();
+      AppState.endTime = AppState.startedAt + EXAM_CONFIG.durationMinutes * 60 * 1000;
+      AppState.save();
+    }
+
+    this.renderQuestions();
+    this.renderNavigator();
+    this.updateProgress();
+
+    if (AppState.submitted) {
+      this.lockExamUI();
+      this.displayFinalReport(AppState.gradeReport, true);
+    } else {
+      this.startTimer();
+    }
+  },
+
+  renderQuestions() {
+    const container = document.getElementById("questions-container");
+    container.innerHTML = "";
+    let currentSection = "";
+
+    EXAM_QUESTIONS.forEach((q, index) => {
+      if (q.section !== currentSection) {
+        currentSection = q.section;
+        const sectionScore = EXAM_QUESTIONS
+          .filter(item => item.section === currentSection)
+          .reduce((sum, item) => sum + item.score, 0);
+
+        const secDiv = document.createElement("div");
+        secDiv.className = "section-divider";
+        secDiv.innerHTML = `<span>${currentSection}</span><span>بارم بخش: ${sectionScore} نمره</span>`;
+        container.appendChild(secDiv);
+      }
+
+      const card = document.createElement("article");
+      card.className = "question-card glass-card";
+      card.id = `card-${q.id}`;
+      card.dataset.qid = q.id;
+
+      const isFlagged = Boolean(AppState.flags[q.id]);
+      if (isFlagged) card.classList.add("flagged");
+
+      let passageHTML = "";
+      if (q.passage) {
+        passageHTML = `<div class="reading-passage en">${q.passage}</div>`;
+      } else if (q.passageRef) {
+        passageHTML = `<div style="font-size:0.82rem; color:var(--primary); margin-bottom:8px;">📌 بر اساس متن درک مطلب عید فطر (سؤال ۱۱) پاسخ دهید:</div>`;
+      }
+
+      card.innerHTML = `
+        <div class="q-header">
+          <div class="q-badge-group">
+            <span class="badge badge-num">سؤال ${index + 1}</span>
+            <span class="badge badge-score">${q.score} نمره</span>
+            <span class="badge badge-type">${q.typeLabel}</span>
+          </div>
+          <button type="button" class="flag-btn ${isFlagged ? "active" : ""}" data-flag="${q.id}">
+            ${isFlagged ? "🚩 نشان‌شده برای مرور" : "🏳 نشان‌گذاری"}
+          </button>
+        </div>
+        ${passageHTML}
+        <div class="q-prompt-fa">${q.promptFa}</div>
+        ${q.promptEn ? `<div class="q-prompt-en en">${q.promptEn}</div>` : ""}
+        <div class="q-input-area" id="input-area-${q.id}"></div>
+        <div class="feedback-box" id="feedback-${q.id}"></div>
+      `;
+
+      container.appendChild(card);
+      this.renderQuestionInput(q, document.getElementById(`input-area-${q.id}`));
+    });
+  },
+
+  renderQuestionInput(q, wrapper) {
+    const savedVal = AppState.answers[q.id];
+
+    if (["mcq", "true_false", "conversation"].includes(q.type)) {
+      const grid = document.createElement("div");
+      grid.className = "options-grid";
+      q.options.forEach((opt) => {
+        const label = document.createElement("label");
+        label.className = "option-label en";
+        const checked = savedVal === opt ? "checked" : "";
+        label.innerHTML = `
+          <input type="radio" name="${q.id}" value="${opt}" ${checked} />
+          <span>${opt}</span>
+        `;
+        label.querySelector("input").addEventListener("change", (e) => {
+          this.handleAnswerChange(q.id, e.target.value);
+        });
+        grid.appendChild(label);
+      });
+      wrapper.appendChild(grid);
+      return;
+    }
+
+    if (q.type === "dropdown") {
+      const select = document.createElement("select");
+      select.className = "form-control en";
+      select.innerHTML = `<option value="">-- Select an option --</option>` +
+        q.options.map(opt => `<option value="${opt}" ${savedVal === opt ? "selected" : ""}>${opt}</option>`).join("");
+      select.addEventListener("change", (e) => this.handleAnswerChange(q.id, e.target.value));
+      wrapper.appendChild(select);
+      return;
+    }
+
+    if (q.type === "matching") {
+      const allChoices = [...q.pairs.map(p => p.right), ...(q.distractors || [])].sort();
+      const currentObj = (typeof savedVal === "object" && savedVal) ? savedVal : {};
+
+      q.pairs.forEach((pair, idx) => {
+        const row = document.createElement("div");
+        row.className = "matching-row";
+        row.innerHTML = `
+          <div style="font-weight:700; padding:8px 12px; background:var(--primary-soft); border-radius:8px;">${pair.left}</div>
+          <select class="form-control en" data-pair-idx="${idx}">
+            <option value="">-- Match --</option>
+            ${allChoices.map(c => `<option value="${c}" ${currentObj[idx] === c ? "selected" : ""}>${c}</option>`).join("")}
+          </select>
+        `;
+        row.querySelector("select").addEventListener("change", (e) => {
+          const updated = { ...(AppState.answers[q.id] || {}), [idx]: e.target.value };
+          this.handleAnswerChange(q.id, updated);
+        });
+        wrapper.appendChild(row);
+      });
+      return;
+    }
+
+    if (q.type === "scramble") {
+      const bank = document.createElement("div");
+      bank.className = "word-bank";
+      q.words.forEach(w => {
+        const chip = document.createElement("span");
+        chip.className = "word-chip";
+        chip.textContent = w;
+        chip.addEventListener("click", () => {
+          if (AppState.submitted) return;
+          const inp = wrapper.querySelector("input");
+          inp.value = (inp.value.trim() ? inp.value.trim() + " " : "") + w;
+          this.handleAnswerChange(q.id, inp.value);
+        });
+        bank.appendChild(chip);
+      });
+
+      const input = document.createElement("input");
+      input.type = "text";
+      input.className = "form-control en";
+      input.autocomplete = "off";
+      input.spellcheck = false;
+      input.value = savedVal || "";
+      input.addEventListener("input", (e) => this.handleAnswerChange(q.id, e.target.value));
+
+      const clearBtn = document.createElement("button");
+      clearBtn.type = "button";
+      clearBtn.className = "btn btn-outline";
+      clearBtn.style.marginTop = "8px";
+      clearBtn.style.padding = "6px 12px";
+      clearBtn.style.fontSize = "0.8rem";
+      clearBtn.textContent = "پاک کردن کادر";
+      clearBtn.addEventListener("click", () => {
+        if (AppState.submitted) return;
+        input.value = "";
+        this.handleAnswerChange(q.id, "");
+      });
+
+      wrapper.appendChild(bank);
+      wrapper.appendChild(input);
+      wrapper.appendChild(clearBtn);
+      return;
+    }
+
+    const isLong = q.type === "writing";
+    const field = document.createElement(isLong ? "textarea" : "input");
+    if (!isLong) field.type = "text";
+    if (isLong) field.rows = 2;
+    field.className = "form-control en";
+    field.autocomplete = "off";
+    field.spellcheck = false;
+    field.placeholder = "";
+    field.value = savedVal || "";
+
+    field.addEventListener("input", (e) => this.handleAnswerChange(q.id, e.target.value));
+    wrapper.appendChild(field);
+  },
+
+  handleAnswerChange(qId, value) {
+    if (AppState.submitted) return;
+    AppState.answers[qId] = value;
+    AppState.save();
+    this.updateProgress();
+    this.renderNavigator();
+  },
+
+  isQuestionAnswered(q) {
+    const val = AppState.answers[q.id];
+    if (!val) return false;
+    if (q.type === "matching") {
+      return Object.values(val).filter(Boolean).length === q.pairs.length;
+    }
+    return String(val).trim().length > 0;
+  },
+
+  updateProgress() {
+    const total = EXAM_QUESTIONS.length;
+    let answeredCount = 0;
+
+    EXAM_QUESTIONS.forEach(q => {
+      const answered = this.isQuestionAnswered(q);
+      const card = document.getElementById(`card-${q.id}`);
+      if (card) card.classList.toggle("answered", answered);
+      if (answered) answeredCount++;
+    });
+
+    const percent = Math.round((answeredCount / total) * 100);
+    document.getElementById("progress-text").textContent = `پاسخ‌داده‌شده: ${answeredCount} از ${total}`;
+    document.getElementById("progress-percent").textContent = `${percent}٪`;
+    document.getElementById("progress-fill").style.width = `${percent}%`;
+  },
+
+  renderNavigator() {
+    const grid = document.getElementById("nav-grid");
+    grid.innerHTML = "";
+    EXAM_QUESTIONS.forEach((q, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "nav-dot";
+      if (this.isQuestionAnswered(q)) btn.classList.add("answered");
+      if (AppState.flags[q.id]) btn.classList.add("flagged");
+      btn.textContent = idx + 1;
+      btn.addEventListener("click", () => {
+        document.getElementById(`card-${q.id}`).scrollIntoView({ behavior: "smooth", block: "center" });
+        document.getElementById("nav-drawer").classList.remove("open");
+      });
+      grid.appendChild(btn);
+    });
+  },
+
+  startTimer() {
+    if (this.timerInterval) clearInterval(this.timerInterval);
+    const display = document.getElementById("time-remaining");
+    const box = document.getElementById("timer-display");
+
+    const tick = () => {
+      if (AppState.submitted) {
+        clearInterval(this.timerInterval);
+        return;
+      }
+
+      const remainingMs = AppState.endTime - Date.now();
+      if (remainingMs <= 0) {
+        display.textContent = "00:00";
+        clearInterval(this.timerInterval);
+        this.finalizeExam(true);
+        return;
+      }
+
+      const totalSec = Math.floor(remainingMs / 1000);
+      const mins = Math.floor(totalSec / 60);
+      const secs = totalSec % 60;
+      display.textContent = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+
+      box.classList.remove("warning", "danger");
+      if (totalSec <= 120) box.classList.add("danger");
+      else if (totalSec <= 300) box.classList.add("warning");
+    };
+
+    tick();
+    this.timerInterval = setInterval(tick, 1000);
+  },
+
+  finalizeExam() {
+    if (AppState.submitted) return;
+    AppState.submitted = true;
+    clearInterval(this.timerInterval);
+
+    let totalEarned = 0;
+    let correctCount = 0;
+    let partialCount = 0;
+    let wrongCount = 0;
+    let unansweredCount = 0;
+    const itemResults = {};
+    const detailsLines = [];
+
+    EXAM_QUESTIONS.forEach((q, idx) => {
+      const res = SmartGrader.gradeQuestion(q, AppState.answers[q.id]);
+      totalEarned += res.earned;
+      itemResults[q.id] = res;
+
+      if (res.status === "correct") correctCount++;
+      else if (res.status === "partial") partialCount++;
+      else if (res.status === "wrong") wrongCount++;
+      else unansweredCount++;
+
+      const userAnsStr = typeof AppState.answers[q.id] === "object"
+        ? JSON.stringify(AppState.answers[q.id])
+        : (AppState.answers[q.id] || "بدون پاسخ");
+
+      detailsLines.push(`Q${idx + 1}[${res.earned}/${q.score}]: ${userAnsStr}`);
+    });
+
+    totalEarned = Math.min(EXAM_CONFIG.totalScore, Math.round(totalEarned * 100) / 100);
+    const percent = Math.round((totalEarned / EXAM_CONFIG.totalScore) * 100);
+    const spentMs = Math.min(
+      EXAM_CONFIG.durationMinutes * 60 * 1000,
+      Math.max(1000, Date.now() - AppState.startedAt)
+    );
+    const spentMins = Math.floor(spentMs / 60000);
+    const spentSecs = Math.floor((spentMs % 60000) / 1000);
+    const timeSpentFormatted = `${String(spentMins).padStart(2, "0")}:${String(spentSecs).padStart(2, "0")}`;
+
+    const report = {
+      score: totalEarned,
+      totalScore: EXAM_CONFIG.totalScore,
+      percent,
+      correctCount,
+      partialCount,
+      wrongCount,
+      unansweredCount,
+      timeSpentFormatted,
+      itemResults
+    };
+
+    const payload = {
+      Student_name: `${AppState.student.fullName} (${AppState.student.grade})`,
+      School_name: EXAM_CONFIG.schoolName || "متوسطه اول",
+      Subject: `${EXAM_CONFIG.subject} ${EXAM_CONFIG.gradeTitle} - درس سوم`,
+      Score: totalEarned,
+      Total_score: EXAM_CONFIG.totalScore,
+      Details: `زمان: ${timeSpentFormatted} | صحیح: ${correctCount} | غلط: ${wrongCount} || ` + detailsLines.join(" | ")
+    };
+
+    AppState.gradeReport = report;
+    AppState.lastPayload = payload;
+    AppState.save();
+
+    this.lockExamUI();
+    this.displayFinalReport(report, false);
+    this.syncWithSupabase();
+  },
+
+  lockExamUI() {
+    document.querySelectorAll("#questions-container input, #questions-container select, #questions-container textarea, .flag-btn").forEach(el => {
+      el.disabled = true;
+    });
+    const submitBtn = document.getElementById("final-submit-btn");
+    submitBtn.disabled = true;
+    submitBtn.textContent = "آزمون با موفقیت ثبت نهایی شده است";
+  },
+
+  displayFinalReport(report, isRestored) {
+    const card = document.getElementById("result-card");
+    card.style.display = "block";
+
+    document.getElementById("final-score-val").textContent = report.score;
+    document.getElementById("final-percent-badge").textContent = `درصد عملکرد: ${report.percent}٪`;
+    document.getElementById("stat-correct").textContent = report.correctCount;
+    document.getElementById("stat-partial").textContent = report.partialCount;
+    document.getElementById("stat-wrong").textContent = report.wrongCount;
+    document.getElementById("stat-unanswered").textContent = report.unansweredCount;
+    document.getElementById("stat-time").textContent = report.timeSpentFormatted;
+
+    EXAM_QUESTIONS.forEach(q => {
+      const res = report.itemResults[q.id];
+      const fb = document.getElementById(`feedback-${q.id}`);
+      if (!fb || !res) return;
+
+      fb.style.display = "block";
+      fb.className = "feedback-box";
+      if (res.status === "correct") fb.classList.add("feedback-correct");
+      else if (res.status === "partial") fb.classList.add("feedback-partial");
+      else fb.classList.add("feedback-wrong");
+
+      const correctText = q.type === "matching"
+        ? q.pairs.map(p => `${p.left} → ${p.right}`).join(" | ")
+        : q.correctAnswers[0];
+
+      fb.innerHTML = `
+        <div><strong>نمره کسب‌شده: ${res.earned} از ${q.score}</strong></div>
+        <div class="en" style="margin-top:4px;"><strong>Correct Answer:</strong> ${correctText}</div>
+        <div style="margin-top:4px; font-size:0.84rem;">💡 ${q.explanation}</div>
+      `;
+    });
+
+    if (isRestored && AppState.supabaseSynced) {
+      const statusText = document.getElementById("supabase-status-text");
+      statusText.style.color = "var(--success)";
+      statusText.textContent = "✅ کارنامه و نمره شما قبلاً در سامانه دبیر ثبت شده است.";
+    } else if (isRestored && !AppState.supabaseSynced) {
+      this.syncWithSupabase();
+    }
+
+    card.scrollIntoView({ behavior: "smooth" });
+  },
+
+  async syncWithSupabase() {
+    const statusText = document.getElementById("supabase-status-text");
+    const retryBtn = document.getElementById("retry-supabase-btn");
+
+    retryBtn.classList.add("hidden");
+    statusText.style.color = "var(--primary)";
+    statusText.textContent = "⏳ در حال ارسال نمره و کارنامه به سامانه دبیر...";
+
+    try {
+      await SupabaseService.sendResult(AppState.lastPayload);
+      AppState.supabaseSynced = true;
+      AppState.save();
+      statusText.style.color = "var(--success)";
+      statusText.textContent = "✅ نمره شما با موفقیت در دیتابیس ثبت شد.";
+    } catch (err) {
+      console.error("Supabase sync failed:", err);
+      AppState.supabaseSynced = false;
+      AppState.save();
+      statusText.style.color = "var(--danger)";
+      statusText.textContent = "❌ خطا در ارتباط با سرور! نمره شما در مرورگر ذخیره است؛ لطفاً دکمه زیر را بزنید:";
+      retryBtn.classList.remove("hidden");
+    }
+  },
+
+  bindEvents() {
+    document.addEventListener("click", (e) => {
+      const btn = e.target.closest(".btn");
+      if (!btn || btn.disabled) return;
+      const circle = document.createElement("span");
+      const diameter = Math.max(btn.clientWidth, btn.clientHeight);
+      const rect = btn.getBoundingClientRect();
+      circle.style.width = circle.style.height = `${diameter}px`;
+      circle.style.left = `${e.clientX - rect.left - diameter / 2}px`;
+      circle.style.top = `${e.clientY - rect.top - diameter / 2}px`;
+      circle.classList.add("ripple");
+      const old = btn.querySelector(".ripple");
+      if (old) old.remove();
+      btn.appendChild(circle);
+    });
+
+    const toggleTheme = () => this.applyTheme(AppState.theme === "dark" ? "light" : "dark");
+    document.getElementById("theme-toggle-login").addEventListener("click", toggleTheme);
+    document.getElementById("theme-toggle-exam").addEventListener("click", toggleTheme);
+
+    window.addEventListener("scroll", () => {
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+      document.getElementById("scroll-progress-bar").style.width = `${pct}%`;
+    });
+
+    document.getElementById("login-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const access = PersianDateUtil.checkExamAccess(AppState.teacherBypassTime);
+      if (access.status !== "open") {
+        alert(access.message);
+        return;
+      }
+
+      const fullName = document.getElementById("student-fullname").value.trim();
+      const grade = document.getElementById("student-grade").value;
+
+      if (fullName.length < 3) {
+        alert("لطفاً نام و نام خانوادگی خود را به صورت کامل وارد کنید.");
+        return;
+      }
+      if (!grade) {
+        alert("لطفاً پایه تحصیلی خود را انتخاب کنید.");
+        return;
+      }
+
+      AppState.student = { fullName, grade };
+      AppState.save();
+      this.enterExamScreen(false);
+    });
+
+    document.getElementById("questions-container").addEventListener("click", (e) => {
+      const flagBtn = e.target.closest(".flag-btn");
+      if (!flagBtn || AppState.submitted) return;
+      const qid = flagBtn.dataset.flag;
+      AppState.flags[qid] = !AppState.flags[qid];
+      AppState.save();
+
+      const card = document.getElementById(`card-${qid}`);
+      card.classList.toggle("flagged", AppState.flags[qid]);
+      flagBtn.classList.toggle("active", AppState.flags[qid]);
+      flagBtn.textContent = AppState.flags[qid] ? "🚩 نشان‌شده برای مرور" : "🏳 نشان‌گذاری";
+      this.renderNavigator();
+    });
+
+    const applyFilter = () => {
+      const term = document.getElementById("question-search").value.toLowerCase().trim();
+      const filterType = document.getElementById("question-filter").value;
+
+      EXAM_QUESTIONS.forEach(q => {
+        const card = document.getElementById(`card-${q.id}`);
+        if (!card) return;
+        const textMatch = !term ||
+          (q.promptFa && q.promptFa.toLowerCase().includes(term)) ||
+          (q.promptEn && q.promptEn.toLowerCase().includes(term));
+
+        let statusMatch = true;
+        if (filterType === "unanswered") statusMatch = !this.isQuestionAnswered(q);
+        if (filterType === "flagged") statusMatch = Boolean(AppState.flags[q.id]);
+
+        card.classList.toggle("hidden", !(textMatch && statusMatch));
+      });
+    };
+
+    document.getElementById("question-search").addEventListener("input", applyFilter);
+    document.getElementById("question-filter").addEventListener("change", applyFilter);
+
+    document.getElementById("floating-nav-btn").addEventListener("click", () => {
+      document.getElementById("nav-drawer").classList.toggle("open");
+    });
+
+    document.getElementById("final-submit-btn").addEventListener("click", () => {
+      const unanswered = EXAM_QUESTIONS.filter(q => !this.isQuestionAnswered(q)).length;
+      const summary = unanswered > 0
+        ? `شما به ${unanswered} سؤال پاسخ نداده‌اید! آیا مطمئن هستید که می‌خواهید آزمون را ثبت نهایی کنید؟`
+        : "شما به تمام سؤالات پاسخ داده‌اید. آیا از ثبت نهایی و پایان آزمون مطمئن هستید؟";
+      document.getElementById("confirm-modal-summary").textContent = summary;
+      document.getElementById("confirm-modal").classList.add("active");
+    });
+
+    document.getElementById("cancel-submit-btn").addEventListener("click", () => {
+      document.getElementById("confirm-modal").classList.remove("active");
+    });
+
+    document.getElementById("confirm-submit-btn").addEventListener("click", () => {
+      document.getElementById("confirm-modal").classList.remove("active");
+      this.finalizeExam();
+    });
+
+    document.getElementById("retry-supabase-btn").addEventListener("click", () => {
+      this.syncWithSupabase();
+    });
+
+    window.addEventListener("beforeunload", (e) => {
+      if (AppState.startedAt && !AppState.submitted) {
+        e.preventDefault();
+        e.returnValue = "";
+      }
+    });
+
+    // پنل مخفی دبیر (Ctrl + Shift + L یا ۵ بار کلیک سریع روی عنوان اصلی)
+    const openTeacherPanel = () => {
+      document.getElementById("teacher-modal").classList.add("active");
+      document.getElementById("teacher-pin-input").value = "";
+      document.getElementById("teacher-pin-error").textContent = "";
+      document.getElementById("teacher-auth-view").classList.remove("hidden");
+      document.getElementById("teacher-controls-view").classList.add("hidden");
+      setTimeout(() => document.getElementById("teacher-pin-input").focus(), 100);
+    };
+
+    document.addEventListener("keydown", (e) => {
+      if (e.ctrlKey && e.shiftKey && (e.key === "L" || e.key === "l")) {
+        e.preventDefault();
+        openTeacherPanel();
+      }
+    });
+
+    let tapCount = 0;
+    let tapTimer = null;
+    document.getElementById("secret-trigger-title").addEventListener("click", () => {
+      tapCount++;
+      clearTimeout(tapTimer);
+      tapTimer = setTimeout(() => { tapCount = 0; }, 1500);
+      if (tapCount >= 5) {
+        tapCount = 0;
+        openTeacherPanel();
+      }
+    });
+
+    document.getElementById("close-teacher-modal").addEventListener("click", () => {
+      document.getElementById("teacher-modal").classList.remove("active");
+    });
+
+    document.getElementById("teacher-pin-submit").addEventListener("click", () => {
+      const pin = document.getElementById("teacher-pin-input").value.trim();
+      if (pin === EXAM_CONFIG.teacherPin) {
+        document.getElementById("teacher-auth-view").classList.add("hidden");
+        document.getElementById("teacher-controls-view").classList.remove("hidden");
+        const jNow = PersianDateUtil.getNowJalali();
+        document.getElementById("teacher-schedule-info").textContent =
+          `تاریخ سیستم: ${jNow.year}/${jNow.month}/${jNow.day} ساعت ${jNow.hour}:${String(jNow.minute).padStart(2, "0")}`;
+      } else {
+        document.getElementById("teacher-pin-error").textContent = "❌ رمز عبور نادرست است.";
+      }
+    });
+
+    document.getElementById("t-bypass-time").addEventListener("click", () => {
+      AppState.teacherBypassTime = !AppState.teacherBypassTime;
+      AppState.save();
+      this.updateScheduleBanner();
+      alert(AppState.teacherBypassTime ? "✅ قفل زمانی برداشته شد (حالت تست فعال)." : "🔒 قفل زمانی مجدداً فعال شد.");
+    });
+
+    document.getElementById("t-unlock-exam").addEventListener("click", () => {
+      AppState.submitted = false;
+      AppState.supabaseSynced = false;
+      AppState.save();
+      location.reload();
+    });
+
+    document.getElementById("t-reset-timer").addEventListener("click", () => {
+      AppState.startedAt = Date.now();
+      AppState.endTime = AppState.startedAt + EXAM_CONFIG.durationMinutes * 60 * 1000;
+      AppState.save();
+      if (AppState.startedAt && !AppState.submitted) this.startTimer();
+      alert("⏱ تایمر آزمون مجدداً تنظیم شد.");
+    });
+
+    document.getElementById("t-view-storage").addEventListener("click", () => {
+      const dump = document.getElementById("teacher-storage-dump");
+      dump.classList.toggle("hidden");
+      dump.textContent = JSON.stringify(AppState, null, 2);
+    });
+
+    document.getElementById("t-full-reset").addEventListener("click", () => {
+      if (confirm("آیا تمام اطلاعات دانش‌آموز و پاسخ‌ها از حافظه پاک شود؟")) {
+        AppState.resetAll();
+      }
+    });
+  }
+};
+
+document.addEventListener("DOMContentLoaded", () => ExamUI.init());
+</script>
+</body>
+</html>
