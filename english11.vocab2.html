@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>آزمایشگاه فوق‌پیشرفته واژگان درس ۲ | Ali Barzegari</title>
+    <style>
+        :root {
+            --bg-dark: #090d16;
+            --bg-card: rgba(17, 25, 40, 0.78);
+            --primary: #00f2fe;
+            --secondary: #4facfe;
+            --accent: #ff0844;
+            --accent-warm: #ffb199;
+            --success: #00e676;
+            --warning: #ffea00;
+            --danger: #ff1744;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --glass-border: rgba(255, 255, 255, 0.12);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+            padding-bottom: 80px;
+        }
+
+        /* 60FPS Background Canvas */
+        #bgCanvas, #fxCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        #fxCanvas {
+            z-index: 999;
+        }
+
+        /* Main Wrapper above Canvas */
+        .app-wrapper {
+            position: relative;
+            z-index: 2;
+            max-width: 860px;
+            margin: 0 auto;
+            padding: 15px;
+        }
+
+        /* Animated Header */
+        header {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.25), rgba(6, 182, 212, 0.25), rgba(99, 102, 241, 0.25));
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 28px;
+            padding: 24px 18px;
+            text-align: center;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5), inset 0 0 20px rgba(0, 242, 254, 0.1);
+            position: relative;
+            overflow: hidden;
+            transform: translateZ(0);
+        }
+
+        header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: conic-gradient(from 0deg, transparent, rgba(0, 242, 254, 0.15), transparent 30%);
+            animation: rotateGlow 8s linear infinite;
+            pointer-events: none;
+        }
+
+        @keyframes rotateGlow {
+            100% { transform: rotate(360deg); }
+        }
+
+        header h1 {
+            font-size: 1.45rem;
+            font-weight: 900;
+            background: linear-gradient(90deg, #00f2fe, #4facfe, #00e676);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px;
+            position: relative;
+        }
+
+        header p {
+            font-size: 0.9rem;
+            color: #cbd5e1;
+            position: relative;
+        }
+
+        .teacher-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: linear-gradient(90deg, rgba(0, 242, 254, 0.2), rgba(79, 172, 254, 0.25));
+            border: 1px solid rgba(0, 242, 254, 0.5);
+            color: #fff;
+            padding: 6px 18px;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            margin-top: 12px;
+            box-shadow: 0 0 15px rgba(0, 242, 254, 0.3);
+            position: relative;
+            animation: pulseBadge 2.5s infinite ease-in-out;
+        }
+
+        @keyframes pulseBadge {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 15px rgba(0, 242, 254, 0.3); }
+            50% { transform: scale(1.04); box-shadow: 0 0 25px rgba(0, 242, 254, 0.6); }
+        }
+
+        /* HUD Status Bar */
+        .hud-bar {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .hud-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            padding: 12px 10px;
+            border-radius: 18px;
+            text-align: center;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .hud-card.pop {
+            transform: scale(1.12);
+        }
+
+        .hud-label {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            display: block;
+        }
+
+        .hud-value {
+            font-size: 1.15rem;
+            font-weight: 900;
+            color: var(--primary);
+            margin-top: 2px;
+            display: inline-block;
+        }
+
+        /* Smooth 60FPS Navigation Tabs */
+        .nav-scroll {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding: 6px 2px 14px;
+            scrollbar-width: none;
+        }
+
+        .nav-scroll::-webkit-scrollbar { display: none; }
+
+        .nav-btn {
+            flex: 1;
+            min-width: 125px;
+            background: var(--bg-card);
+            color: var(--text-muted);
+            border: 1px solid var(--glass-border);
+            padding: 12px 14px;
+            border-radius: 16px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-btn:hover {
+            color: #fff;
+            border-color: rgba(0, 242, 254, 0.4);
+        }
+
+        .nav-btn.active {
+            background: linear-gradient(135deg, #00c6ff, #0072ff);
+            color: #fff;
+            border-color: transparent;
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 8px 20px rgba(0, 114, 255, 0.45);
+        }
+
+        /* Sections with 60fps transitions */
+        .section {
+            display: none;
+            opacity: 0;
+            transform: translateY(15px) scale(0.98);
+            transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .section.active {
+            display: block;
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        /* Glass Cards */
+        .glass-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 22px;
+            padding: 20px;
+            margin-bottom: 18px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+        }
+
+        .card-title {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* 3D Holographic Flashcards */
+        .fc-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+            gap: 16px;
+        }
+
+        .fc-item {
+            height: 175px;
+            perspective: 1200px;
+            cursor: pointer;
+        }
+
+        .fc-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+            transform-style: preserve-3d;
+            border-radius: 18px;
+        }
+
+        .fc-item.flipped .fc-inner {
+            transform: rotateY(180deg);
+        }
+
+        .fc-front, .fc-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 18px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .fc-front {
+            background: linear-gradient(145deg, rgba(30, 41, 59, 0.9), rgba(15, 23, 42, 0.95));
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+        }
+
+        .fc-front:hover {
+            border-color: var(--primary);
+            box-shadow: 0 0 20px rgba(0, 242, 254, 0.25);
+        }
+
+        .fc-word {
+            font-size: 1.4rem;
+            font-weight: 900;
+            color: #fff;
+            direction: ltr;
+            margin-bottom: 6px;
+        }
+
+        .fc-meaning {
+            font-size: 0.95rem;
+            color: var(--primary);
+            font-weight: bold;
+        }
+
+        .fc-audio-btn {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(0, 242, 254, 0.15);
+            border: 1px solid rgba(0, 242, 254, 0.4);
+            color: var(--primary);
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .fc-audio-btn:active {
+            transform: scale(0.85);
+        }
+
+        .fc-back {
+            background: linear-gradient(135deg, #0f766e, #1e3a8a);
+            color: #fff;
+            transform: rotateY(180deg);
+            direction: ltr;
+            font-size: 0.88rem;
+            line-height: 1.5;
+        }
+
+        /* Timer Progress Bar (60fps) */
+        .timer-track {
+            width: 100%;
+            height: 10px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 12px 0;
+        }
+
+        .timer-fill {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(90deg, var(--success), var(--primary), var(--accent));
+            border-radius: 10px;
+            transition: width 0.1s linear;
+        }
+
+        /* Game Prompts & Interactive Buttons */
+        .neon-box {
+            background: linear-gradient(135deg, rgba(0, 198, 255, 0.15), rgba(0, 114, 255, 0.15));
+            border: 1px solid rgba(0, 242, 254, 0.4);
+            border-radius: 18px;
+            padding: 18px;
+            margin: 14px 0;
+            text-align: center;
+            direction: ltr;
+            font-size: 1.12rem;
+            font-weight: bold;
+            color: #fff;
+            box-shadow: inset 0 0 15px rgba(0, 242, 254, 0.1);
+            white-space: pre-line;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            direction: ltr;
+            margin-top: 14px;
+        }
+
+        .game-opt {
+            background: rgba(30, 41, 59, 0.85);
+            border: 2px solid rgba(255, 255, 255, 0.12);
+            color: #f1f5f9;
+            padding: 14px 12px;
+            border-radius: 14px;
+            font-size: 0.98rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+            text-align: center;
+        }
+
+        .game-opt:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0, 242, 254, 0.2);
+        }
+
+        .game-opt:active {
+            transform: scale(0.95);
+        }
+
+        .game-opt.correct {
+            background: rgba(0, 230, 118, 0.2);
+            border-color: var(--success);
+            color: var(--success);
+            box-shadow: 0 0 20px rgba(0, 230, 118, 0.4);
+        }
+
+        .game-opt.wrong {
+            background: rgba(255, 23, 68, 0.2);
+            border-color: var(--danger);
+            color: #ff8a80;
+            animation: shakeAnim 0.4s ease;
+        }
+
+        @keyframes shakeAnim {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            50% { transform: translateX(8px); }
+            75% { transform: translateX(-6px); }
+        }
+
+        /* Tables */
+        table.cyber-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 12px 0;
+            font-size: 0.88rem;
+        }
+
+        table.cyber-table th, table.cyber-table td {
+            border: 1px solid rgba(255,255,255,0.12);
+            padding: 10px;
+            text-align: center;
+        }
+
+        table.cyber-table th {
+            background: rgba(0, 242, 254, 0.15);
+            color: var(--primary);
+        }
+
+        .action-btn {
+            background: linear-gradient(135deg, #00c6ff, #0072ff);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 14px;
+            font-weight: bold;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s;
+            box-shadow: 0 6px 18px rgba(0, 114, 255, 0.35);
+        }
+
+        .action-btn:active {
+            transform: scale(0.94);
+        }
+
+        .feedback-banner {
+            margin-top: 14px;
+            padding: 12px;
+            border-radius: 12px;
+            font-weight: bold;
+            text-align: center;
+            min-height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Floating XP Text */
+        .floating-xp {
+            position: fixed;
+            font-weight: 900;
+            font-size: 1.3rem;
+            color: var(--success);
+            pointer-events: none;
+            z-index: 1000;
+            text-shadow: 0 0 10px rgba(0, 230, 118, 0.8);
+            animation: floatUp 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes floatUp {
+            0% { opacity: 1; transform: translateY(0) scale(0.8); }
+            50% { transform: translateY(-35px) scale(1.2); }
+            100% { opacity: 0; transform: translateY(-70px) scale(1); }
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px 15px;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        @media (max-width: 520px) {
+            .options-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- 60FPS Background & Particle Canvases -->
+<canvas id="bgCanvas"></canvas>
+<canvas id="fxCanvas"></canvas>
+
+<div class="app-wrapper">
+    <header>
+        <h1>🚀 آزمایشگاه نئونی واژگان درس ۲ (A Healthy Lifestyle) 🚀</h1>
+        <p>گرافیک زنده ۶۰ فریم | پوشش ۱۰۰٪ سوالات نهایی ۱۴۰۳ تا ۱۴۰۵ | تلفظ صوتی هوشمند</p>
+        <div class="teacher-badge">
+            <span>👨‍🏫 طراح و معلم: Ali Barzegari</span>
+        </div>
+    </header>
+
+    <div class="hud-bar">
+        <div class="hud-card" id="scoreHud">
+            <span class="hud-label">⚡ امتیاز (XP)</span>
+            <span class="hud-value" id="xpValue">0</span>
+        </div>
+        <div class="hud-card" id="comboHud">
+            <span class="hud-label">🔥 زنجیره (Combo)</span>
+            <span class="hud-value" id="comboValue" style="color: var(--warning);">x1</span>
+        </div>
+        <div class="hud-card">
+            <span class="hud-label">🏆 سطح مهارت</span>
+            <span class="hud-value" id="rankValue" style="color: var(--success); font-size: 0.95rem;">پژوهشگر سلامت</span>
+        </div>
+    </div>
+
+    <div class="nav-scroll">
+        <button class="nav-btn active" onclick="switchSection('deck', this)">🃏 کارت‌های هولوگرافیک</button>
+        <button class="nav-btn" onclick="switchSection('arena', this)">⚡ آرنای سرعتی تعاریف</button>
+        <button class="nav-btn" onclick="switchSection('morph', this)">🧬 کارگاه پسوند و مشتقات</button>
+        <button class="nav-btn" onclick="switchSection('clinic', this)">🩺 کلینیک مکالمات نهایی</button>
+        <button class="nav-btn" onclick="switchSection('exam', this)">📝 آزمون جامع نهایی</button>
+    </div>
+
+    <!-- ۱. بخش فلش‌کارت‌های سه‌بعدی و درسنامه -->
+    <div id="deck" class="section active">
+        <div class="glass-card">
+            <div class="card-title">🃏 فلش‌کارت‌های سه‌بعدی ۶۰ فریم (لمس کارت = چرخش | 🔊 = تلفظ صوتی)</div>
+            <div class="fc-grid" id="fcContainer"></div>
+        </div>
+
+        <div class="glass-card">
+            <div class="card-title">📊 جدول طلایی تعاریف انگلیسی درس ۲ در امتحانات نهایی</div>
+            <table class="cyber-table">
+                <thead>
+                    <tr>
+                        <th>واژه امتحانی</th>
+                        <th>معنی فارسی</th>
+                        <th>تعریف دقیق در برگه امتحان نهایی (ستون B)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td dir="ltr" style="color:var(--primary); font-weight:bold;">couch potato</td>
+                        <td>فرد تنبل و کم‌تحرک</td>
+                        <td dir="ltr">people who spend a lot of time watching TV (خرداد ۱۴۰۴)</td>
+                    </tr>
+                    <tr>
+                        <td dir="ltr" style="color:var(--primary); font-weight:bold;">calm / calmly</td>
+                        <td>آرام / بدون استرس</td>
+                        <td dir="ltr">without worry (خرداد ۱۴۰۳ و ۱۴۰۴ و ۱۴۰۵)</td>
+                    </tr>
+                    <tr>
+                        <td dir="ltr" style="color:var(--primary); font-weight:bold;">balanced diet</td>
+                        <td>رژیم غذایی متعادل</td>
+                        <td dir="ltr">with all parts existing in the correct amounts (خرداد ۱۴۰۳ و ۱۴۰۵)</td>
+                    </tr>
+                    <tr>
+                        <td dir="ltr" style="color:var(--primary); font-weight:bold;">measure</td>
+                        <td>اندازه‌گیری کردن</td>
+                        <td dir="ltr">to find the exact size of something (خرداد ۱۴۰۳)</td>
+                    </tr>
+                    <tr>
+                        <td dir="ltr" style="color:var(--primary); font-weight:bold;">prevent</td>
+                        <td>پیشگیری / جلوگیری کردن</td>
+                        <td dir="ltr">to stop something from happening (خرداد ۱۴۰۵)</td>
+                    </tr>
+                    <tr>
+                        <td dir="ltr" style="color:var(--primary); font-weight:bold;">relationship</td>
+                        <td>رابطه / ارتباط</td>
+                        <td dir="ltr">the way in which people feel and behave towards each other (خرداد ۱۴۰۵)</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ۲. آرنای سرعتی تعاریف (Speed Matcher) -->
+    <div id="arena" class="section">
+        <div class="glass-card" style="text-align: center;">
+            <div class="card-title" style="justify-content: center;">⚡ آرنای سرعتی تعاریف (شبیه‌ساز ستون A و B نهایی)</div>
+            <p style="font-size: 0.9rem; color: var(--text-muted);">قبل از اتمام نوار انرژی، کلمه منطبق با تعریف امتحان نهایی را شکار کنید!</p>
+
+            <div class="timer-track">
+                <div class="timer-fill" id="arenaTimerBar"></div>
+            </div>
+
+            <div class="neon-box" id="arenaPrompt">
+                "people who spend a lot of time watching TV"
+            </div>
+            <p id="arenaExample" style="direction: ltr; font-size: 0.88rem; color: var(--text-muted);"></p>
+
+            <div class="options-grid" id="arenaOptions"></div>
+
+            <div class="feedback-banner" id="arenaFeedback"></div>
+            <button class="action-btn" style="margin-top: 10px;" onclick="startArenaRound()">🔄 چالش بعدی آرنا</button>
+        </div>
+    </div>
+
+    <!-- ۳. کارگاه پسوندها و خانواده کلمات (Morphology Lab) -->
+    <div id="morph" class="section">
+        <div class="glass-card">
+            <div class="card-title">🧬 جدول مشتقات و پسوندها (سوال مستقیم نهایی ۱۴۰۳ و ۱۴۰۴)</div>
+            <p style="font-size: 0.9rem; margin-bottom: 10px;">
+                ۱. <b>تفاوت پیشوند (Prefix) و پسوند (Suffix):</b> در امتحان نهایی ۱۴۰۴ سوال آمده بود کدام کلمه دارای <b>Suffix (پسوند)</b> است؟ کلماتی مثل <code>dislike</code> و <code>incorrect</code> دارای پیشوند هستند، اما کلمه <b style="color:var(--success)">happiness</b> (happy + ness) و <b style="color:var(--success)">harmful / emotional / physical</b> دارای پسوند هستند!<br>
+                ۲. <b>خانواده کلمات (Verb / Noun / Adjective):</b>
+            </p>
+            <table class="cyber-table">
+                <thead>
+                    <tr>
+                        <th>فعل (Verb)</th>
+                        <th>اسم (Noun)</th>
+                        <th>صفت (Adjective)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td dir="ltr"><b>decorate</b> (تزئین کردن)</td>
+                        <td dir="ltr"><b>decoration</b> (تزئین)</td>
+                        <td dir="ltr" style="color:var(--warning); font-weight:bold;">decorative (تزئینی)</td>
+                    </tr>
+                    <tr>
+                        <td dir="ltr"><b>create</b> (خلق کردن)</td>
+                        <td dir="ltr" style="color:var(--warning); font-weight:bold;">creation (خلقت / آفرینش)</td>
+                        <td dir="ltr"><b>creative</b> (خلاق)</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="glass-card" style="text-align: center;">
+            <div class="card-title" style="justify-content: center;">🧪 شبیه‌ساز سوالات پسوند، حرف اول و خانواده کلمات</div>
+            <div class="neon-box" id="morphPrompt"></div>
+            <div class="options-grid" id="morphOptions"></div>
+            <div class="feedback-banner" id="morphFeedback"></div>
+            <button class="action-btn" style="margin-top: 10px;" onclick="nextMorphQuestion()">سوال بعدی ⬅️</button>
+        </div>
+    </div>
+
+    <!-- ۴. کلینیک مکالمات و سوالات تصویری نهایی -->
+    <div id="clinic" class="section">
+        <div class="glass-card" style="text-align: center;">
+            <div class="card-title" style="justify-content: center;">🩺 کلینیک مکالمات و سوالات تصویری (خرداد ۱۴۰۳ تا ۱۴۰۵)</div>
+            <p style="font-size: 0.9rem; color: var(--text-muted);">مکالمات و جملات تصویری زیر عیناً از برگه‌های امتحانات نهایی انتخاب شده‌اند. کلمه مناسب را تجویز کنید:</p>
+
+            <div class="neon-box" id="clinicPrompt"></div>
+            <div class="options-grid" id="clinicOptions"></div>
+            <div class="feedback-banner" id="clinicFeedback"></div>
+            <button class="action-btn" style="margin-top: 10px;" onclick="nextClinicQuestion()">پرونده بعدی ⬅️</button>
+        </div>
+    </div>
+
+    <!-- ۵. آزمون جامع نهایی -->
+    <div id="exam" class="section">
+        <div class="glass-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                <div class="card-title" style="margin: 0;">📝 آزمون نهایی واژگان درس ۲</div>
+                <span style="background: rgba(0, 242, 254, 0.15); color: var(--primary); padding: 5px 12px; border-radius: 12px; font-weight: bold; font-size: 0.85rem;">
+                    سوال <span id="examIndex">1</span> از 10
+                </span>
+            </div>
+
+            <div id="examBody">
+                <div class="neon-box" id="examQuestionText" style="text-align: left;"></div>
+                <div class="options-grid" id="examOptionsGrid" style="grid-template-columns: 1fr;"></div>
+                <div class="feedback-banner" id="examExplanation" style="display: none; background: rgba(0, 242, 254, 0.1); border: 1px solid var(--primary); color: #e2e8f0; font-size: 0.9rem; text-align: right; direction: rtl;"></div>
+                <button id="examNextBtn" class="action-btn" style="width: 100%; margin-top: 15px; display: none;" onclick="nextExamQ()">سوال بعدی ⬅️</button>
+            </div>
+
+            <div id="examResultBox" style="display: none; text-align: center; padding: 25px 10px;">
+                <h2 style="color: var(--success); font-size: 1.5rem; margin-bottom: 10px;">🎉 آزمون با موفقیت به پایان رسید!</h2>
+                <p id="examFinalScore" style="font-size: 1.25rem; font-weight: bold; margin-bottom: 18px;"></p>
+                <button class="action-btn" onclick="restartExam()">🔄 شروع مجدد آزمون</button>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<footer>
+    طراحی و توسعه با موتور گرافیکی 60fps: <b>طراح و معلم Ali Barzegari</b> | ویژه پایه یازدهم
+</footer>
+
+<script>
+    /* ========================================================
+       ۱. موتور گرافیکی ۶۰ فریم پس‌زمینه و انفجار ذرات (Canvas 60fps)
+       ======================================================== */
+    const bgCanvas = document.getElementById('bgCanvas');
+    const bgCtx = bgCanvas.getContext('2d');
+    const fxCanvas = document.getElementById('fxCanvas');
+    const fxCtx = fxCanvas.getContext('2d');
+
+    let width, height;
+    let nodes = [];
+    let confettiParticles = [];
+    let pointer = { x: -500, y: -500 };
+
+    function resizeCanvases() {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        bgCanvas.width = fxCanvas.width = width;
+        bgCanvas.height = fxCanvas.height = height;
+    }
+    window.addEventListener('resize', resizeCanvases);
+    resizeCanvases();
+
+    window.addEventListener('mousemove', e => { pointer.x = e.clientX; pointer.y = e.clientY; });
+    window.addEventListener('touchmove', e => {
+        if (e.touches.length > 0) {
+            pointer.x = e.touches[0].clientX;
+            pointer.y = e.touches[0].clientY;
+        }
+    });
+
+    // ایجاد ذرات شبکه زیستی در پس‌زمینه
+    for (let i = 0; i < 38; i++) {
+        nodes.push({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            vx: (Math.random() - 0.5) * 0.9,
+            vy: (Math.random() - 0.5) * 0.9,
+            r: Math.random() * 2.2 + 1.2,
+            color: i % 2 === 0 ? '#00f2fe' : '#00e676'
+        });
+    }
+
+    // تابع انفجار ذرات رنگی هنگام پاسخ درست
+    function triggerConfetti(x, y) {
+        const colors = ['#00f2fe', '#00e676', '#ffea00', '#ff0844', '#a855f7'];
+        for (let i = 0; i < 32; i++) {
+            const angle = Math.random() * Math.PI * 2;
+            const speed = Math.random() * 7 + 2;
+            confettiParticles.push({
+                x: x || width / 2,
+                y: y || height / 2,
+                vx: Math.cos(angle) * speed,
+                vy: Math.sin(angle) * speed - 2,
+                size: Math.random() * 6 + 4,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                alpha: 1,
+                gravity: 0.18
+            });
+        }
+    }
+
+    // حلقه رندر ۶۰ فریم بر ثانیه
+    function render60FPS() {
+        bgCtx.clearRect(0, 0, width, height);
+        fxCtx.clearRect(0, 0, width, height);
+
+        // آپدیت و رسم شبکه پس‌زمینه
+        for (let i = 0; i < nodes.length; i++) {
+            let n = nodes[i];
+            n.x += n.vx;
+            n.y += n.vy;
+
+            if (n.x < 0 || n.x > width) n.vx *= -1;
+            if (n.y < 0 || n.y > height) n.vy *= -1;
+
+            bgCtx.beginPath();
+            bgCtx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+            bgCtx.fillStyle = n.color;
+            bgCtx.globalAlpha = 0.55;
+            bgCtx.fill();
+
+            // اتصال خطوط بین ذرات نزدیک
+            for (let j = i + 1; j < nodes.length; j++) {
+                let n2 = nodes[j];
+                let dx = n.x - n2.x;
+                let dy = n.y - n2.y;
+                let dist = Math.sqrt(dx * dx + dy * dy);
+                if (dist < 120) {
+                    bgCtx.beginPath();
+                    bgCtx.moveTo(n.x, n.y);
+                    bgCtx.lineTo(n2.x, n2.y);
+                    bgCtx.strokeStyle = '#00f2fe';
+                    bgCtx.globalAlpha = (1 - dist / 120) * 0.18;
+                    bgCtx.stroke();
+                }
+            }
+        }
+
+        // آپدیت و رسم ذرات انفجاری (Confetti)
+        for (let i = confettiParticles.length - 1; i >= 0; i--) {
+            let p = confettiParticles[i];
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += p.gravity;
+            p.alpha -= 0.018;
+
+            if (p.alpha <= 0) {
+                confettiParticles.splice(i, 1);
+                continue;
+            }
+
+            fxCtx.save();
+            fxCtx.globalAlpha = p.alpha;
+            fxCtx.fillStyle = p.color;
+            fxCtx.fillRect(p.x, p.y, p.size, p.size);
+            fxCtx.restore();
+        }
+
+        requestAnimationFrame(render60FPS);
+    }
+    requestAnimationFrame(render60FPS);
+
+    /* ========================================================
+       ۲. سیستم امتیاز، کمبو و تلفظ صوتی
+       ======================================================== */
+    let xp = 0;
+    let combo = 1;
+
+    function rewardUser(points, event) {
+        xp += points * combo;
+        combo = Math.min(combo + 1, 5);
+        document.getElementById('xpValue').innerText = xp;
+        document.getElementById('comboValue').innerText = 'x' + combo;
+
+        const hud = document.getElementById('scoreHud');
+        hud.classList.add('pop');
+        setTimeout(() => hud.classList.remove('pop'), 220);
+
+        const rankEl = document.getElementById('rankValue');
+        if (xp >= 250) rankEl.innerText = 'افسانه واژگان 👑';
+        else if (xp >= 120) rankEl.innerText = 'متخصص سلامت 🌟';
+        else if (xp >= 50) rankEl.innerText = 'زبان‌آموز ارشد 🚀';
+
+        const cx = event && event.clientX ? event.clientX : width / 2;
+        const cy = event && event.clientY ? event.clientY : height / 2;
+        triggerConfetti(cx, cy);
+
+        const floatEl = document.createElement('div');
+        floatEl.className = 'floating-xp';
+        floatEl.style.left = (cx - 30) + 'px';
+        floatEl.style.top = (cy - 20) + 'px';
+        floatEl.innerText = `+${points * (combo - 1 || 1)} XP`;
+        document.body.appendChild(floatEl);
+        setTimeout(() => floatEl.remove(), 1000);
+    }
+
+    function breakCombo() {
+        combo = 1;
+        document.getElementById('comboValue').innerText = 'x1';
+    }
+
+    function speakEn(text, ev) {
+        if (ev) ev.stopPropagation();
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(text);
+            u.lang = 'en-US';
+            u.rate = 0.9;
+            window.speechSynthesis.speak(u);
+        }
+    }
+
+    function switchSection(id, btnEl) {
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        btnEl.classList.add('active');
+        if (id === 'arena') startArenaRound();
+    }
+
+    /* ========================================================
+       ۳. داده‌ها و ساخت فلش‌کارت‌های هولوگرافیک
+       ======================================================== */
+    const flashcards = [
+        { en: "prevent", fa: "جلوگیری / پیشگیری کردن", ex: "Taxi drivers must drive carefully to prevent accidents. (خرداد ۱۴۰۵)" },
+        { en: "calmly", fa: "با آرامش (بدون نگرانی)", ex: "Did he speak without worry? Yes, he spoke calmly and slowly. (خرداد ۱۴۰۵)" },
+        { en: "unique", fa: "منحصربه‌فرد / خاص", ex: "His eating habits are quite unique. Each fingerprint is unique. (خرداد ۱۴۰۵)" },
+        { en: "couch potato", fa: "فرد تنبل و کم‌تحرک", ex: "A lot of kids today are overweight couch potatoes. (خرداد ۱۴۰۴)" },
+        { en: "depressed", fa: "افسرده و غمگین", ex: "Some people eat too much when they are depressed. (خرداد ۱۴۰۴)" },
+        { en: "serving", fa: "یک پرس / وعده غذا", ex: "The dish has about 250 calories per serving. (نهایی ۱۴۰۴)" },
+        { en: "measure", fa: "اندازه‌گیری کردن / سنجیدن", ex: "Higher education institutes measure students' success through exams. (نهایی ۱۴۰۴)" },
+        { en: "balanced diet", fa: "رژیم غذایی متعادل", ex: "A balanced diet contains lots of green vegetables and vitamins. (خرداد ۱۴۰۵)" },
+        { en: "emotional health", fa: "سلامت عاطفی و روحی", ex: "An effective way to live longer is having emotional health. (خرداد ۱۴۰۵)" },
+        { en: "hang out", fa: "وقت گذراندن با دوستان", ex: "They should hang out with their relatives and friends. (خرداد ۱۴۰۵)" },
+        { en: "heartbeat", fa: "ضربان قلب", ex: "A baby's heartbeat is nearly twice as fast as an adult's. (خرداد ۱۴۰۴)" },
+        { en: "habit", fa: "عادت", ex: "Reading short stories is a good habit for language learners. (نهایی ۱۴۰۴)" }
+    ];
+
+    function renderFlashcards() {
+        const grid = document.getElementById('fcContainer');
+        grid.innerHTML = '';
+        flashcards.forEach(item => {
+            const card = document.createElement('div');
+            card.className = 'fc-item';
+            card.onclick = () => card.classList.toggle('flipped');
+            card.innerHTML = `
+                <div class="fc-inner">
+                    <div class="fc-front">
+                        <button class="fc-audio-btn" onclick="speakEn('${item.en}', event)" title="تلفظ">🔊</button>
+                        <div class="fc-word">${item.en}</div>
+                        <div class="fc-meaning">${item.fa}</div>
+                        <span style="font-size:0.75rem; color:var(--text-muted); margin-top:10px;">🔄 لمس برای جمله امتحان نهایی</span>
+                    </div>
+                    <div class="fc-back">
+                        <div style="color:var(--warning); font-weight:bold; margin-bottom:6px;">🎯 سوال امتحان نهایی:</div>
+                        <div>"${item.ex}"</div>
+                    </div>
+                </div>
+            `;
+            grid.appendChild(card);
+        });
+    }
+
+    /* ========================================================
+       ۴. آرنای سرعتی تعاریف (60fps Speed Matcher)
+       ======================================================== */
+    const arenaData = [
+        {
+            def: "people who spend a lot of time watching TV",
+            ex: "A lot of kids today are overweight .................... . (خرداد ۱۴۰۴)",
+            options: ["couch potatoes", "firefighters", "researchers", "translators"],
+            ans: "couch potatoes"
+        },
+        {
+            def: "without worry",
+            ex: "I tried to stay .................... and just listen to him. (خرداد ۱۴۰۴)",
+            options: ["calm", "depressed", "nervous", "harmful"],
+            ans: "calm"
+        },
+        {
+            def: "with all parts existing in the correct amounts",
+            ex: "If you have a .................... diet, you are getting all the vitamins you need. (خرداد ۱۴۰۵)",
+            options: ["balanced", "harmful", "physical", "recent"],
+            ans: "balanced"
+        },
+        {
+            def: "to find the exact size of something",
+            ex: "Let's .................... the table in the kitchen. (خرداد ۱۴۰۳)",
+            options: ["measure", "prevent", "imagine", "weave"],
+            ans: "measure"
+        },
+        {
+            def: "to stop something from happening",
+            ex: "Rain .................... them from playing the game. (خرداد ۱۴۰۵)",
+            options: ["prevented", "appreciated", "depended", "measured"],
+            ans: "prevented"
+        },
+        {
+            def: "the way in which people feel and behave towards each other",
+            ex: "Luckily, his .................... is good with his father. (خرداد ۱۴۰۵)",
+            options: ["relationship", "addiction", "serving", "disorder"],
+            ans: "relationship"
+        }
+    ];
+    let arenaIdx = 0;
+    let arenaTimer = null;
+    let timeLeft = 100;
+
+    function startArenaRound() {
+        clearInterval(arenaTimer);
+        timeLeft = 100;
+        const bar = document.getElementById('arenaTimerBar');
+        bar.style.width = '100%';
+
+        const item = arenaData[arenaIdx];
+        document.getElementById('arenaPrompt').innerText = `"${item.def}"`;
+        document.getElementById('arenaExample').innerText = item.ex;
+        document.getElementById('arenaFeedback').innerText = '';
+
+        const grid = document.getElementById('arenaOptions');
+        grid.innerHTML = '';
+        item.options.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.className = 'game-opt';
+            btn.innerText = opt;
+            btn.onclick = (e) => checkArenaChoice(opt, btn, e);
+            grid.appendChild(btn);
+        });
+
+        arenaTimer = setInterval(() => {
+            timeLeft -= 1.2;
+            bar.style.width = Math.max(0, timeLeft) + '%';
+            if (timeLeft <= 0) {
+                clearInterval(arenaTimer);
+                breakCombo();
+                document.getElementById('arenaFeedback').innerHTML = `<span style="color:var(--danger)">⏰ زمان به پایان رسید! پاسخ درست: <b>${item.ans}</b></span>`;
+            }
+        }, 100);
+    }
+
+    function checkArenaChoice(selected, btnEl, ev) {
+        clearInterval(arenaTimer);
+        const item = arenaData[arenaIdx];
+        const fb = document.getElementById('arenaFeedback');
+
+        if (selected === item.ans) {
+            btnEl.classList.add('correct');
+            fb.innerHTML = `<span style="color:var(--success)">⚡ شکار بی‌نقص! "${item.ans}" کاملاً صحیح است!</span>`;
+            rewardUser(15, ev);
+            arenaIdx = (arenaIdx + 1) % arenaData.length;
+            setTimeout(startArenaRound, 1400);
+        } else {
+            btnEl.classList.add('wrong');
+            breakCombo();
+            fb.innerHTML = `<span style="color:var(--danger)">❌ اشتباه شد! پاسخ صحیح: <b>${item.ans}</b></span>`;
+        }
+    }
+
+    /* ========================================================
+       ۵. کارگاه پسوندها و خانواده کلمات (Morphology Lab)
+       ======================================================== */
+    const morphQuestions = [
+        {
+            prompt: "1. The word '....................' has a suffix (پسوند). (شبه نهایی ۱۴۰۴)",
+            options: ["dislike", "incorrect", "uncle", "happiness"],
+            ans: "happiness",
+            note: "کلمه happiness از صفت happy + پسوند اسم‌ساز -ness ساخته شده است (dislike و incorrect پیشوند دارند)."
+        },
+        {
+            prompt: "2. By handicrafts, we mean making .................... items in a skillful way using our hands. (شبه نهایی ۱۴۰۳)",
+            options: ["decorate", "decoration", "decorative", "creatively"],
+            ans: "decorative",
+            note: "قبل از اسم (items) به «صفت» نیاز داریم؛ صفتِ decorate کلمه decorative (تزئینی) است."
+        },
+        {
+            prompt: "3. Humans are amazed by the .................... of the heavens and the earth. (شبه نهایی ۱۴۰۳)",
+            options: ["create", "creation", "creative", "decorated"],
+            ans: "creation",
+            note: "بین حرف تعریف the و حرف اضافه of به یک «اسم» نیاز داریم: creation (آفرینش / خلقت)."
+        },
+        {
+            prompt: "4. Complete the word with its first letter: (شبه نهایی ۱۴۰۳)\nDaily exercise can (p....................) diseases.",
+            options: ["prevent", "predict", "produce", "pack"],
+            ans: "prevent",
+            note: "ورزش روزانه می‌تواند از بیماری‌ها پیشگیری کند (prevent diseases)."
+        },
+        {
+            prompt: "5. Complete the word with its first letter: (شبه نهایی ۱۴۰۳)\nEach person's fingerprint is (u....................).",
+            options: ["unique", "uncertain", "unhealthy", "usual"],
+            ans: "unique",
+            note: "اثر انگشت هر شخص منحصربه‌فرد و بی‌نظیر (unique) است."
+        }
+    ];
+    let morphIdx = 0;
+
+    function loadMorphGame() {
+        const item = morphQuestions[morphIdx];
+        document.getElementById('morphPrompt').innerText = item.prompt;
+        document.getElementById('morphFeedback').innerText = '';
+
+        const grid = document.getElementById('morphOptions');
+        grid.innerHTML = '';
+        item.options.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.className = 'game-opt';
+            btn.innerText = opt;
+            btn.onclick = (e) => {
+                if (opt === item.ans) {
+                    btn.classList.add('correct');
+                    document.getElementById('morphFeedback').innerHTML = `<span style="color:var(--success)">✅ عالی! ${item.note}</span>`;
+                    rewardUser(15, e);
+                } else {
+                    btn.classList.add('wrong');
+                    breakCombo();
+                    document.getElementById('morphFeedback').innerHTML = `<span style="color:var(--danger)">❌ دقت کن: ${item.note}</span>`;
+                }
+            };
+            grid.appendChild(btn);
+        });
+    }
+
+    function nextMorphQuestion() {
+        morphIdx = (morphIdx + 1) % morphQuestions.length;
+        loadMorphGame();
+    }
+
+    /* ========================================================
+       ۶. کلینیک مکالمات و جملات تصویری نهایی
+       ======================================================== */
+    const clinicQuestions = [
+        {
+            prompt: "A: You have changed a lot.\nB: Do you mean I've gained (1)............ ?\nA: Yes, you need to do more (2)............ exercise these days. (خرداد ۱۴۰۵)",
+            options: ["weight / physical", "height / emotional", "serving / sociable", "diet / native"],
+            ans: "weight / physical",
+            note: "عبارت gain weight یعنی «اضافه وزن پیدا کردن» و physical exercise یعنی «ورزش بدنی»."
+        },
+        {
+            prompt: "A: How do some people live longer?\nB: An effective way is having (1)............ health. Besides, they should (2)............ with their relatives and friends. (خرداد ۱۴۰۵)",
+            options: ["emotional / hang out", "harmful / give up", "depressed / check in", "physical / prevent"],
+            ans: "emotional / hang out",
+            note: "داشتن سلامت عاطفی (emotional health) و معاشرت با اقوام و دوستان (hang out with)."
+        },
+        {
+            prompt: "تصویر ضربان قلب نوزاد (خرداد ۱۴۰۴):\nA baby's .................... is nearly twice as fast as an adult's.",
+            options: ["heartbeat", "fingerprint", "blood pressure", "food pyramid"],
+            ans: "heartbeat",
+            note: "ضربان قلب (heartbeat) نوزاد تقریباً دو برابر سریع‌تر از یک فرد بزرگسال است."
+        },
+        {
+            prompt: "تصویر هرم غذایی (شبه نهایی ۱۴۰۴):\nThe food .................... shows what to eat for a balanced diet.",
+            options: ["pyramid", "serving", "mineral", "disorder"],
+            ans: "pyramid",
+            note: "هرم غذایی (The food pyramid) نشان می‌دهد برای یک رژیم متعادل چه چیزهایی بخوریم."
+        },
+        {
+            prompt: "تصویر بشقاب برنج روی میز (خرداد ۱۴۰۳):\nReza put a .................... of rice on the table.",
+            options: ["serving", "loaf", "bottle", "century"],
+            ans: "serving",
+            note: "رضا یک پرس برنج (a serving of rice) روی میز گذاشت."
+        }
+    ];
+    let clinicIdx = 0;
+
+    function loadClinicGame() {
+        const item = clinicQuestions[clinicIdx];
+        document.getElementById('clinicPrompt').innerText = item.prompt;
+        document.getElementById('clinicFeedback').innerText = '';
+
+        const grid = document.getElementById('clinicOptions');
+        grid.innerHTML = '';
+        item.options.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.className = 'game-opt';
+            btn.innerText = opt;
+            btn.onclick = (e) => {
+                if (opt === item.ans) {
+                    btn.classList.add('correct');
+                    document.getElementById('clinicFeedback').innerHTML = `<span style="color:var(--success)">🩺 تشخیص عالی! ${item.note}</span>`;
+                    rewardUser(15, e);
+                } else {
+                    btn.classList.add('wrong');
+                    breakCombo();
+                    document.getElementById('clinicFeedback').innerHTML = `<span style="color:var(--danger)">❌ نکته: ${item.note}</span>`;
+                }
+            };
+            grid.appendChild(btn);
+        });
+    }
+
+    function nextClinicQuestion() {
+        clinicIdx = (clinicIdx + 1) % clinicQuestions.length;
+        loadClinicGame();
+    }
+
+    /* ========================================================
+       ۷. آزمون جامع نهایی (Final Boss Exam)
+       ======================================================== */
+    const examData = [
+        {
+            q: "1. A: Did he speak English in the meeting without worry?\nB: Yes, he spoke .................... and slowly. (خرداد ۱۴۰۵)",
+            options: ["a) angrily", "b) calmly", "c) wrongly", "d) nervously"],
+            ans: 1,
+            exp: "عبارت without worry (بدون نگرانی) مستقیم به قید calmly (با آرامش) اشاره دارد."
+        },
+        {
+            q: "2. A: Does he have the same diet as his parents?\nB: No, his eating habits are quite .................... . (خرداد ۱۴۰۵)",
+            options: ["a) necessary", "b) recent", "c) available", "d) unique"],
+            ans: 3,
+            exp: "وقتی رژیم غذایی او مشابه والدینش نیست، یعنی عادات غذایی او کاملاً «منحصربه‌فرد و خاص» (unique) است."
+        },
+        {
+            q: "3. Taxi drivers must drive carefully to .................... accidents. (خرداد ۱۴۰۵)",
+            options: ["a) agree", "b) prefer", "c) prevent", "d) range"],
+            ans: 2,
+            exp: "رانندگان تاکسی باید با احتیاط رانندگی کنند تا از تصادفات «جلوگیری کنند» (prevent)."
+        },
+        {
+            q: "4. Some people eat too much when they are .................... . (خرداد ۱۴۰۴)",
+            options: ["a) balanced", "b) depressed", "c) fluent", "d) special"],
+            ans: 1,
+            exp: "برخی افراد زمانی که «افسرده و غمگین» (depressed) هستند بیش از حد غذا می‌خورند."
+        },
+        {
+            q: "5. Reading short stories is a good .................... for language learners. (شبه نهایی ۱۴۰۴)",
+            options: ["a) habit", "b) wellness", "c) relationship", "d) disorder"],
+            ans: 0,
+            exp: "خواندن داستان‌های کوتاه یک «عادت» (habit) خوب برای زبان‌آموزان است."
+        },
+        {
+            q: "6. The dish has about 250 calories per .................... . (شبه نهایی ۱۴۰۴)",
+            options: ["a) health", "b) diet", "c) serving", "d) mineral"],
+            ans: 2,
+            exp: "این غذا در هر «پرس / وعده» (per serving) حدود ۲۵۰ کالری دارد."
+        },
+        {
+            q: "7. There are many .................... why technology is important in our daily lives, such as getting immediate information. (شبه نهایی ۱۴۰۴)",
+            options: ["a) reasons", "b) missions", "c) amounts", "d) servings"],
+            ans: 0,
+            exp: "وجود کلمه why بعد از جای خالی نشانه کلیدی کلمه reasons (دلایل) است: many reasons why..."
+        },
+        {
+            q: "8. Higher education institutes often .................... students' success through exams. (شبه نهایی ۱۴۰۴)",
+            options: ["a) produce", "b) measure", "c) discount", "d) prevent"],
+            ans: 1,
+            exp: "موسسات آموزش عالی اغلب موفقیت دانشجویان را از طریق امتحانات «می‌سنجند / اندازه‌گیری می‌کنند» (measure)."
+        },
+        {
+            q: "9. Working with computers for a long time makes people .................... . (خرداد ۱۴۰۵)",
+            options: ["a) depressed", "b) sociable", "c) decorative", "d) balanced"],
+            ans: 0,
+            exp: "کار کردن طولانی‌مدت با رایانه باعث می‌شود افراد «افسرده و کسل» (depressed) شوند."
+        },
+        {
+            q: "10. My sister .................... herself every month to check her weight. (خرداد ۱۴۰۵)",
+            options: ["a) weaves", "b) imagines", "c) measures", "d) prevents"],
+            ans: 2,
+            exp: "خواهرم هر ماه خودش را (وزن/قدش را) «اندازه می‌گیرد» (measures)."
+        }
+    ];
+    let examIdx = 0;
+    let examScore = 0;
+    let examLocked = false;
+
+    function loadExamQuestion() {
+        examLocked = false;
+        const item = examData[examIdx];
+        document.getElementById('examIndex').innerText = examIdx + 1;
+        document.getElementById('examQuestionText').innerText = item.q;
+        document.getElementById('examExplanation').style.display = 'none';
+        document.getElementById('examNextBtn').style.display = 'none';
+
+        const grid = document.getElementById('examOptionsGrid');
+        grid.innerHTML = '';
+        item.options.forEach((opt, i) => {
+            const btn = document.createElement('button');
+            btn.className = 'game-opt';
+            btn.style.textAlign = 'left';
+            btn.innerText = opt;
+            btn.onclick = (e) => selectExamOption(i, btn, e);
+            grid.appendChild(btn);
+        });
+    }
+
+    function selectExamOption(selectedIdx, btnEl, ev) {
+        if (examLocked) return;
+        examLocked = true;
+
+        const item = examData[examIdx];
+        const allBtns = document.querySelectorAll('#examOptionsGrid .game-opt');
+
+        if (selectedIdx === item.ans) {
+            btnEl.classList.add('correct');
+            examScore++;
+            rewardUser(20, ev);
+        } else {
+            btnEl.classList.add('wrong');
+            allBtns[item.ans].classList.add('correct');
+            breakCombo();
+        }
+
+        const exp = document.getElementById('examExplanation');
+        exp.innerText = `💡 تحلیل پاسخ: ${item.exp}`;
+        exp.style.display = 'block';
+        document.getElementById('examNextBtn').style.display = 'block';
+    }
+
+    function nextExamQ() {
+        examIdx++;
+        if (examIdx < examData.length) {
+            loadExamQuestion();
+        } else {
+            document.getElementById('examBody').style.display = 'none';
+            const res = document.getElementById('examResultBox');
+            res.style.display = 'block';
+            document.getElementById('examFinalScore').innerText = `نمره نهایی شما: ${examScore} از 10 (${examScore * 2} از ۲۰)`;
+            triggerConfetti(width / 2, height / 3);
+        }
+    }
+
+    function restartExam() {
+        examIdx = 0;
+        examScore = 0;
+        document.getElementById('examBody').style.display = 'block';
+        document.getElementById('examResultBox').style.display = 'none';
+        loadExamQuestion();
+    }
+
+    // راه‌اندازی اولیه
+    window.onload = () => {
+        renderFlashcards();
+        loadMorphGame();
+        loadClinicGame();
+        loadExamQuestion();
+    };
+</script>
+
+</body>
+</html>
