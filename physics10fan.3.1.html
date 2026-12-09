@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>پودمان ۳ (بخش اول): دما، دماسنجی و انبساط جامدات | Ali Barzegari</title>
+    <style>
+        :root {
+            --bg-deep: #090d16;
+            --bg-panel: #111827;
+            --bg-card: #1e293b;
+            --primary: #f97316;
+            --secondary: #38bdf8;
+            --accent: #facc15;
+            --emerald: #10b981;
+            --crimson: #f43f5e;
+            --text-main: #f8fafc;
+            --text-sub: #94a3b8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Tahoma', 'Segoe UI', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-deep);
+            color: var(--text-main);
+            padding-bottom: 80px;
+            line-height: 1.65;
+            overflow-x: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #431407 0%, #7c2d12 50%, #0f172a 100%);
+            border-bottom: 2px solid var(--primary);
+            padding: 16px 12px;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 6px 25px rgba(249, 115, 22, 0.25);
+        }
+
+        header h1 {
+            font-size: 1.15rem;
+            color: #fff;
+            margin-bottom: 6px;
+        }
+
+        .author-pill {
+            display: inline-block;
+            background: rgba(249, 115, 22, 0.2);
+            border: 1px solid var(--primary);
+            color: #fdba74;
+            padding: 4px 16px;
+            border-radius: 99px;
+            font-size: 0.82rem;
+            font-weight: bold;
+        }
+
+        .nav-scroller {
+            display: flex;
+            overflow-x: auto;
+            background: var(--bg-panel);
+            padding: 8px;
+            gap: 8px;
+            border-bottom: 1px solid #334155;
+            position: sticky;
+            top: 76px;
+            z-index: 999;
+        }
+
+        .nav-scroller::-webkit-scrollbar { height: 3px; }
+        .nav-scroller::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 4px; }
+
+        .nav-btn {
+            flex: 1;
+            min-width: max-content;
+            padding: 10px 14px;
+            background: var(--bg-card);
+            color: var(--text-sub);
+            border: 1px solid #334155;
+            border-radius: 10px;
+            font-size: 0.84rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.25s;
+        }
+
+        .nav-btn.active {
+            background: linear-gradient(135deg, var(--primary), #dc2626);
+            color: #fff;
+            border-color: #fdba74;
+            box-shadow: 0 0 15px rgba(249, 115, 22, 0.45);
+        }
+
+        .container {
+            max-width: 860px;
+            margin: 16px auto;
+            padding: 0 12px;
+        }
+
+        .view-sec {
+            display: none;
+            animation: fadeSlide 0.3s ease;
+        }
+
+        .view-sec.active {
+            display: block;
+        }
+
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid #334155;
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 18px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+        }
+
+        .card-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #334155;
+            padding-bottom: 10px;
+            margin-bottom: 14px;
+        }
+
+        .card-title h2 {
+            font-size: 1.02rem;
+            color: #fb923c;
+        }
+
+        .badge {
+            background: rgba(56, 189, 248, 0.15);
+            color: #7dd3fc;
+            border: 1px solid rgba(56, 189, 248, 0.4);
+            padding: 2px 10px;
+            border-radius: 8px;
+            font-size: 0.74rem;
+        }
+
+        .math-box {
+            background: #070b14;
+            border: 1px solid var(--primary);
+            border-radius: 12px;
+            padding: 12px;
+            margin: 10px 0;
+            text-align: center;
+            font-family: monospace;
+            font-size: 0.98rem;
+            color: var(--accent);
+            direction: ltr;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .feature-item {
+            background: var(--bg-panel);
+            padding: 12px;
+            border-radius: 10px;
+            border-right: 4px solid var(--primary);
+            font-size: 0.88rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 10px 0;
+            font-size: 0.84rem;
+            background: var(--bg-panel);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        th, td {
+            padding: 9px 6px;
+            text-align: center;
+            border: 1px solid #334155;
+        }
+
+        th {
+            background: #7c2d12;
+            color: #fff;
+        }
+
+        .stage-box {
+            background: #050811;
+            border: 2px solid #334155;
+            border-radius: 14px;
+            padding: 8px;
+            text-align: center;
+            margin: 12px 0;
+        }
+
+        canvas {
+            max-width: 100%;
+            border-radius: 8px;
+        }
+
+        .ctrl-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 10px 0;
+        }
+
+        .chip-btn {
+            flex: 1;
+            min-width: 110px;
+            padding: 9px;
+            background: var(--bg-panel);
+            color: #fdba74;
+            border: 1px solid var(--primary);
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .chip-btn:hover {
+            background: var(--primary);
+            color: #000;
+        }
+
+        input[type="range"], select {
+            width: 100%;
+            padding: 9px;
+            background: var(--bg-panel);
+            color: #fff;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            margin-top: 4px;
+        }
+
+        .action-btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--primary), #dc2626);
+            color: #fff;
+            font-weight: bold;
+            font-size: 0.94rem;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+
+        .hud-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            background: var(--bg-panel);
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid #334155;
+            font-size: 0.84rem;
+            margin-top: 8px;
+        }
+
+        .hud-grid div span {
+            color: #fb923c;
+            font-weight: bold;
+        }
+
+        .q-opt {
+            width: 100%;
+            text-align: right;
+            padding: 12px 14px;
+            margin: 7px 0;
+            background: var(--bg-panel);
+            color: var(--text-main);
+            border: 2px solid #334155;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: 0.2s;
+        }
+
+        .q-opt.correct {
+            background: rgba(16, 185, 129, 0.2);
+            border-color: var(--emerald);
+            color: #6ee7b7;
+            font-weight: bold;
+        }
+
+        .q-opt.wrong {
+            background: rgba(244, 63, 94, 0.2);
+            border-color: var(--crimson);
+            color: #fda4af;
+        }
+
+        footer {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            background: rgba(9, 13, 22, 0.95);
+            border-top: 1px solid #334155;
+            color: var(--text-sub);
+            text-align: center;
+            padding: 10px;
+            font-size: 0.84rem;
+            z-index: 1000;
+        }
+
+        footer strong { color: #fb923c; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>پودمان سوم (بخش ۱): دما، دماسنج‌ها و انبساط جامدات</h1>
+    <div class="author-pill">طراح و معلم: Ali Barzegari</div>
+</header>
+
+<div class="nav-scroller">
+    <button class="nav-btn active" onclick="openSec('sec-docs', this)">📘 درسنامه جامع</button>
+    <button class="nav-btn" onclick="openSec('sec-thermo', this)">🌡️ آزمایشگاه ۳ مقیاس دما</button>
+    <button class="nav-btn" onclick="openSec('sec-expand', this)">📏 کوره انبساط طولی جامدات</button>
+    <button class="nav-btn" onclick="openSec('sec-bimetal', this)">🔌 تیغه دوفلزه (ترموستات)</button>
+    <button class="nav-btn" onclick="openSec('sec-radar', this)">⚡ رادار سریع دما و انبساط</button>
+    <button class="nav-btn" onclick="openSec('sec-quiz', this)">🏆 آزمون هوشمند</button>
+</div>
+
+<div class="container">
+
+    <!-- 1. درسنامه جامع بخش اول پودمان سوم -->
+    <div id="sec-docs" class="view-sec active">
+        <div class="card">
+            <div class="card-title">
+                <h2>۱. دما و مقیاس‌های دمایی (سلسیوس، کلوین، فارنهایت)</h2>
+                <span class="badge">یکای SI: کلوین (K)</span>
+            </div>
+            <p><strong>دما (Temperature):</strong> معیاری برای میزان سردی یا گرمی یک جسم است و با میانگین انرژی جنبشی ذرات ماده رابطه مستقیم دارد. یکای دما در دستگاه بین‌المللی (SI) <strong>کلوین (K)</strong> است.</p>
+            <div class="math-box">
+                T (K) = θ (°C) + 273 &nbsp;&nbsp;|&nbsp;&nbsp; F = 1.8 × θ (°C) + 32 &nbsp;&nbsp;|&nbsp;&nbsp; ΔT (K) = Δθ (°C)
+            </div>
+            <table>
+                <tr>
+                    <th>نقطه مرجع دمایی</th><th>سلسیوس (°C)</th><th>کلوین (K)</th><th>فارنهایت (°F)</th>
+                </tr>
+                <tr>
+                    <td><strong>صفر مطلق (کمترین دمای ممکن)</strong></td><td>-273 °C</td><td>0 K</td><td>-459.4 °F</td>
+                </tr>
+                <tr>
+                    <td><strong>نقطه انجماد آب (ذوب یخ)</strong></td><td>0 °C</td><td>273 K</td><td>32 °F</td>
+                </tr>
+                <tr>
+                    <td><strong>دمای بدن انسان سالم</strong></td><td>37 °C</td><td>310 K</td><td>98.6 °F</td>
+                </tr>
+                <tr>
+                    <td><strong>نقطه جوش آب (در سطح دریا)</strong></td><td>100 °C</td><td>373 K</td><td>212 °F</td>
+                </tr>
+            </table>
+        </div>
+
+        <div class="card">
+            <div class="card-title">
+                <h2>۲. انواع دماسنج‌ها و کمیت دماسنجی</h2>
+                <span class="badge">ابزارهای صنعتی</span>
+            </div>
+            <p>هر ویژگی فیزیکی از ماده که با تغییر دما تغییر کند (مانند حجم مایع، مقاومت الکتریکی یا رنگ نور تابشی) <strong>کمیت دماسنجی</strong> نام دارد:</p>
+            <div class="grid-2">
+                <div class="feature-item" style="border-color:var(--secondary);">
+                    <strong>۱. دماسنج‌های مایعی (جیوه‌ای و الکلی):</strong><br>
+                    بر اساس انبساط حجمی مایع کار می‌کنند. جیوه در -39 درجه منجمد می‌شود، بنابراین در مناطق بسیار سرد قطبی از <strong>دماسنج الکلی</strong> (انجماد در -114 درجه) استفاده می‌کنند.
+                </div>
+                <div class="feature-item" style="border-color:var(--emerald);">
+                    <strong>۲. دماسنج ترموکوپل و تفنگ دماسنج (پیرومتر):</strong><br>
+                    • <strong>ترموکوپل:</strong> دو سیم از فلزات متفاوت که با اختلاف دما ولتاژ تولید می‌کنند (مناسب کوره‌های صنعتی با گستره دمایی وسیع).<br>
+                    • <strong>تفنگ دماسنج (تابشی/فروسرخ):</strong> اندازه‌گیری دمای اجسام بسیار داغ یا متحرک <strong>بدون تماس</strong>.
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">
+                <h2>۳. انبساط گرمایی جامدات و تیغه دوفلزه (بی‌متال)</h2>
+                <span class="badge">انبساط طولی</span>
+            </div>
+            <p>با گرم شدن جامدات، دامنه نوسان اتم‌ها بیشتر شده و فاصله میانگین آن‌ها افزایش می‌یابد. تغییر طول یک میله فلزی ($\Delta L$) به ۳ عامل بستگی دارد:</p>
+            <div class="math-box">
+                ΔL = α × L0 × ΔT &nbsp;&nbsp;(L_new = L0 + ΔL)
+            </div>
+            <div class="grid-2">
+                <div class="feature-item" style="border-color:var(--accent);">
+                    <strong>عوامل موثر بر انبساط طولی:</strong><br>
+                    ۱. طول اولیه میله ($L_0$)<br>
+                    ۲. میزان تغییر دما ($\Delta T$)<br>
+                    ۳. جنس میله یا <strong>ضریب انبساط طولی ($\alpha$)</strong> با یکای $1/K$ یا $1/^\circ C$.
+                </div>
+                <div class="feature-item" style="border-color:var(--crimson);">
+                    <strong>تیغه دوفلزه (بی‌متال - Bimetal):</strong><br>
+                    دو تیغه از دو فلز متفاوت (مثلاً مس و آهن) که به هم پرچ شده‌اند. چون ضریب انبساط مس بیشتر از آهن است ($\alpha_{\text{Cu}} > \alpha_{\text{Fe}}$)، هنگام گرم شدن <strong>به سمت آهن</strong> خم می‌شود! (کاربرد در ترموستات اتو، آبگرمکن و کلید اتوماتیک).
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. آزمایشگاه ۳ مقیاس دمایی -->
+    <div id="sec-thermo" class="view-sec">
+        <div class="card">
+            <div class="card-title">
+                <h2>🌡️ آزمایشگاه مقایسه زنده سلسیوس، کلوین و فارنهایت</h2>
+                <span class="badge">تبدیل یکاهای دما</span>
+            </div>
+            <p>دما را با اسلایدر یا دکمه‌های آماده تغییر دهید تا ارتفاع مایع در هر سه دماسنج و فرمول تبدیل آن‌ها را مشاهده کنید:</p>
+
+            <div class="ctrl-row">
+                <button class="chip-btn" onclick="setTempPreset(-273)">❄️ صفر مطلق (-273°C)</button>
+                <button class="chip-btn" onclick="setTempPreset(-40)">🌨️ تساوی C و F (-40°)</button>
+                <button class="chip-btn" onclick="setTempPreset(0)">🧊 ذوب یخ (0°C)</button>
+                <button class="chip-btn" onclick="setTempPreset(37)">🧍 دمای بدن (37°C)</button>
+                <button class="chip-btn" onclick="setTempPreset(100)">♨️ جوش آب (100°C)</button>
+            </div>
+
+            <label style="font-size:0.86rem;">تنظیم دمای محیط (سلسیوس): <strong id="tempCLbl" style="color:var(--primary);">25 °C</strong></label>
+            <input type="range" id="tempSlider" min="-273" max="150" step="1" value="25" oninput="drawThermometers()">
+
+            <div class="stage-box">
+                <canvas id="thermoCanvas" width="420" height="250"></canvas>
+            </div>
+
+            <div id="thermoMathOut" class="math-box" style="direction:rtl; line-height:1.8;"></div>
+        </div>
+    </div>
+
+    <!-- 3. کوره انبساط طولی جامدات -->
+    <div id="sec-expand" class="view-sec">
+        <div class="card">
+            <div class="card-title">
+                <h2>📏 کوره تست انبساط طولی فلزات و درز انبساط پل</h2>
+                <span class="badge">ΔL = α × L0 × ΔT</span>
+            </div>
+            <p>جنس قطعه (به طول اولیه $L_0 = 10\text{ m}$) و افزایش دمای کوره ($\Delta T$) را انتخاب کنید تا میزان انبساط طولی و بسته شدن درز انبساط پل را ببینید:</p>
+
+            <div class="grid-2">
+                <div>
+                    <label style="font-size:0.82rem;">انتخاب جنس میله / سازه:</label>
+                    <select id="metalAlphaSel" onchange="drawExpansionLab()">
+                        <option value="23">آلومینیوم (α = 23 × 10^-6)</option>
+                        <option value="17">مس (α = 17 × 10^-6)</option>
+                        <option value="12" selected>آهن و فولاد (α = 12 × 10^-6)</option>
+                        <option value="9">شیشه معمولی (α = 9 × 10^-6)</option>
+                        <option value="3">شیشه پیرکس نسوز (α = 3 × 10^-6)</option>
+                    </select>
+                </div>
+                <div>
+                    <label style="font-size:0.82rem;">افزایش دما (ΔT): <strong id="expDeltaTLbl" style="color:var(--primary);">80 °C</strong></label>
+                    <input type="range" id="expTempRange" min="0" max="200" step="5" value="80" oninput="drawExpansionLab()">
+                </div>
+            </div>
+
+            <div class="stage-box">
+                <canvas id="expandCanvas" width="420" height="220"></canvas>
+            </div>
+
+            <div class="hud-grid" id="expandHud"></div>
+        </div>
+    </div>
+
+    <!-- 4. کارگاه تیغه دوفلزه (بی‌متال) -->
+    <div id="sec-bimetal" class="view-sec">
+        <div class="card">
+            <div class="card-title">
+                <h2>🔌 شبیه‌ساز تیغه دوفلزه (بی‌متال) در ترموستات اتو</h2>
+                <span class="badge">مس (بالا) + آهن (پایین)</span>
+            </div>
+            <p>در این تیغه دوفلزه، لایه بالایی <strong>مس ($\alpha = 17 \times 10^{-6}$)</strong> و لایه پایینی <strong>آهن ($\alpha = 12 \times 10^{-6}$)</strong> است. دما را زیاد و کم کنید و ببینید تیغه به کدام سمت خم می‌شود:</p>
+
+            <div class="ctrl-row">
+                <button class="chip-btn" onclick="setBimetalTemp(-60)">❄️ سرمای شدید (-60°C)</button>
+                <button class="chip-btn" onclick="setBimetalTemp(20)">⚖️ دمای اتاق (20°C - صاف)</button>
+                <button class="chip-btn" onclick="setBimetalTemp(120)">🔥 داغ شدن اتو (120°C)</button>
+            </div>
+
+            <label style="font-size:0.86rem;">دمای تیغه دوفلزه: <strong id="biTempLbl" style="color:var(--accent);">20 °C (حالت عادی)</strong></label>
+            <input type="range" id="biTempRange" min="-80" max="150" step="5" value="20" oninput="drawBimetal()">
+
+            <div class="stage-box">
+                <canvas id="bimetalCanvas" width="420" height="240"></canvas>
+            </div>
+
+            <div id="bimetalExplain" class="feature-item" style="margin-top:8px;"></div>
+        </div>
+    </div>
+
+    <!-- 5. رادار سریع دما و انبساط -->
+    <div id="sec-radar" class="view-sec">
+        <div class="card" style="text-align:center;">
+            <div class="card-title">
+                <h2>⚡ رادار سریع تشخیص مفاهیم دما و انبساط</h2>
+                <span class="badge">امتیاز: <strong id="radScore">0</strong></span>
+            </div>
+            <p>پاسخ یا علت علمی هر یک از عبارت‌های زیر را به سرعت انتخاب کنید:</p>
+
+            <div id="radPrompt" style="background:var(--bg-panel); border:2px solid var(--primary); padding:20px; border-radius:14px; margin:14px 0; font-size:1.05rem; font-weight:bold; color:#fff;">
+                نشکستن ظرف شیشه‌ای پیرکس در برابر حرارت مستقیم اجاق گاز
+            </div>
+
+            <div class="grid-2">
+                <button class="action-btn" style="background:#0284c7;" onclick="checkRadar3('pyrex')">ضریب انبساط طولی بسیار کم پیرکس</button>
+                <button class="action-btn" style="background:#7c3aed;" onclick="checkRadar3('bimetal')">کاربرد تیغه دوفلزه (بی‌متال)</button>
+                <button class="action-btn" style="background:#059669;" onclick="checkRadar3('pyrometer')">دماسنج تابشی (فروسرخ) بدون تماس</button>
+                <button class="action-btn" style="background:#d97706;" onclick="checkRadar3('kelvin')">تساوی تغییر دما در سلسیوس و کلوین</button>
+            </div>
+
+            <div id="radFeedback" style="margin-top:12px; font-weight:bold; min-height:28px;"></div>
+        </div>
+    </div>
+
+    <!-- 6. آزمون هوشمند -->
+    <div id="sec-quiz" class="view-sec">
+        <div class="card">
+            <div class="card-title">
+                <h2>🏆 آزمون تصادفی بخش اول پودمان سوم</h2>
+                <span class="badge" id="qStepBadge">سوال ۱ از ۶</span>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; font-size:0.88rem; margin-bottom:10px;">
+                <span>امتیاز شما: <strong id="qCurrScore" style="color:var(--emerald);">0</strong> از 120</span>
+                <span>بهترین رکورد: <strong id="qHighRecord" style="color:var(--accent);">0</strong></span>
+            </div>
+
+            <div id="qTextDisplay" style="background:var(--bg-panel); padding:14px; border-radius:12px; border-right:4px solid var(--primary); font-weight:bold; margin-bottom:12px;"></div>
+            <div id="qOptsList"></div>
+            <div id="qReasonBox" style="display:none; margin-top:10px; padding:12px; background:#04070d; border-radius:10px; border:1px solid #334155; font-size:0.88rem;"></div>
+
+            <button id="qNextBtn" class="action-btn" style="display:none;" onclick="goNextQuestion()">سوال بعدی ⬅️</button>
+            <button class="action-btn" style="background:var(--emerald); margin-top:10px;" onclick="startFreshQuiz()">🔄 تولید آزمون تصادفی جدید</button>
+        </div>
+    </div>
+
+</div>
+
+<footer>
+    طراح و معلم: <strong>Ali Barzegari</strong> (علی برزگری) | فیزیک دهم فنی و حرفه‌ای
+</footer>
+
+<script>
+    function openSec(secId, btn) {
+        document.querySelectorAll('.view-sec').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.nav-scroller .nav-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById(secId).classList.add('active');
+        btn.classList.add('active');
+
+        if (secId === 'sec-thermo') drawThermometers();
+        if (secId === 'sec-expand') drawExpansionLab();
+        if (secId === 'sec-bimetal') drawBimetal();
+    }
+
+    // =====================================================
+    // ۱. آزمایشگاه ۳ مقیاس دمایی (سلسیوس، کلوین، فارنهایت)
+    // =====================================================
+    function setTempPreset(cVal) {
+        document.getElementById('tempSlider').value = cVal;
+        drawThermometers();
+    }
+
+    function drawThermometers() {
+        const C = parseFloat(document.getElementById('tempSlider').value);
+        const K = C + 273;
+        const F = (1.8 * C + 32);
+
+        document.getElementById('tempCLbl').innerText = C + ' °C';
+
+        const cv = document.getElementById('thermoCanvas');
+        if (!cv) return;
+        const ctx = cv.getContext('2d');
+        ctx.clearRect(0, 0, cv.width, cv.height);
+
+        const ratio = (C - (-273)) / (150 - (-273));
+        const fillH = Math.max(8, ratio * 155);
+
+        const scales = [
+            { x: 95,  title: 'سلسیوس (°C)', val: C + ' °C', col: '#ef4444' },
+            { x: 210, title: 'کلوین (K - SI)', val: K + ' K', col: '#38bdf8' },
+            { x: 325, title: 'فارنهایت (°F)', val: F.toFixed(1) + ' °F', col: '#f59e0b' }
+        ];
+
+        scales.forEach(s => {
+            const topY = 35, tubeH = 165;
+            // لوله دماسنج
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 3;
+            ctx.strokeRect(s.x - 12, topY, 24, tubeH);
+
+            // مایع درون دماسنج
+            ctx.fillStyle = s.col;
+            ctx.fillRect(s.x - 9, topY + tubeH - fillH, 18, fillH);
+
+            // مخزن گرد پایین دماسنج
+            ctx.beginPath();
+            ctx.arc(s.x, topY + tubeH + 10, 18, 0, Math.PI * 2);
+            ctx.fillStyle = s.col;
+            ctx.fill();
+            ctx.stroke();
+
+            // متن نام و مقدار
+            ctx.fillStyle = '#fff';
+            ctx.font = 'bold 12px Tahoma';
+            ctx.fillText(s.title, s.x - 38, 22);
+            ctx.fillStyle = s.col;
+            ctx.font = 'bold 13px monospace';
+            ctx.fillText(s.val, s.x - 30, 240);
+        });
+
+        document.getElementById('thermoMathOut').innerHTML = `
+            تبدیل به کلوین: T = ${C} + 273 = <strong>${K} K</strong><br>
+            تبدیل به فارنهایت: F = (1.8 × ${C}) + 32 = <strong>${F.toFixed(1)} °F</strong>
+        `;
+    }
+
+    // =====================================================
+    // ۲. کوره انبساط طولی جامدات و درز انبساط پل
+    // =====================================================
+    function drawExpansionLab() {
+        const alphaPow6 = parseFloat(document.getElementById('metalAlphaSel').value);
+        const deltaT = parseFloat(document.getElementById('expTempRange').value);
+        document.getElementById('expDeltaTLbl').innerText = deltaT + ' °C';
+
+        const L0 = 10; // ۱۰ متر طول اولیه پل/ریل
+        const deltaL_m = (alphaPow6 * 1e-6) * L0 * deltaT;
+        const deltaL_mm = (deltaL_m * 1000).toFixed(2);
+
+        const cv = document.getElementById('expandCanvas');
+        if (!cv) return;
+        const ctx = cv.getContext('2d');
+        ctx.clearRect(0, 0, cv.width, cv.height);
+
+        // پایه‌های بتنی پل
+        ctx.fillStyle = '#475569';
+        ctx.fillRect(25, 125, 45, 75);
+        ctx.fillRect(350, 125, 45, 75);
+
+        // طول اولیه میله فلزی
+        const baseBarW = 260;
+        const extraPx = (alphaPow6 * deltaT) / 85; // بزرگ‌نمایی بصری انبساط
+
+        // رنگ میله بر اساس دما
+        const r = Math.min(255, 100 + deltaT * 0.8);
+        ctx.fillStyle = `rgb(${r}, 115, 60)`;
+        ctx.fillRect(45, 95, baseBarW, 30);
+
+        // بخش منبسط شده (ΔL) با رنگ زرد درخشان
+        ctx.fillStyle = '#facc15';
+        ctx.fillRect(45 + baseBarW, 95, extraPx, 30);
+
+        // غلتک زیر سر آزاد پل
+        ctx.beginPath();
+        ctx.arc(365, 118, 7, 0, Math.PI * 2);
+        ctx.fillStyle = '#38bdf8';
+        ctx.fill();
+
+        // شعله‌های حرارت در زیر میله
+        if (deltaT > 0) {
+            ctx.fillStyle = '#f97316';
+            for (let i = 0; i < 6; i++) {
+                let fx = 75 + i * 42;
+                ctx.beginPath();
+                ctx.moveTo(fx, 165);
+                ctx.lineTo(fx + 10, 140 - (deltaT / 15));
+                ctx.lineTo(fx + 20, 165);
+                ctx.fill();
+            }
+        }
+
+        ctx.fillStyle = '#fff';
+        ctx.font = 'bold 12px Tahoma';
+        ctx.fillText('L0 = 10 m (طول اولیه)', 130, 85);
+        ctx.fillStyle = '#facc15';
+        ctx.fillText(`ΔL = ${deltaL_mm} mm`, 290, 65);
+
+        document.getElementById('expandHud').innerHTML = `
+            <div>ضریب انبساط طولی (α): <span>${alphaPow6} × 10^-6 (1/K)</span></div>
+            <div>افزایش طول میله (ΔL): <span style="color:#facc15;">${deltaL_mm} میلی‌متر</span></div>
+            <div>طول جدید میله (L): <span>${(10 + parseFloat(deltaL_m)).toFixed(4)} متر</span></div>
+            <div>کاربرد مهندسی: <span>تعبیه درز انبساط و غلتک در پل‌ها و ریل قطار</span></div>
+        `;
+    }
+
+    // =====================================================
+    // ۳. کارگاه تیغه دوفلزه (بی‌متال)
+    // =====================================================
+    function setBimetalTemp(t) {
+        document.getElementById('biTempRange').value = t;
+        drawBimetal();
+    }
+
+    function drawBimetal() {
+        const T = parseFloat(document.getElementById('biTempRange').value);
+        const deltaT = T - 20; // دمای مرجع صاف بودن: ۲۰ درجه
+
+        const cv = document.getElementById('bimetalCanvas');
+        if (!cv) return;
+        const ctx = cv.getContext('2d');
+        ctx.clearRect(0, 0, cv.width, cv.height);
+
+        // پایه دیواری سمت چپ
+        ctx.fillStyle = '#475569';
+        ctx.fillRect(30, 60, 35, 120);
+
+        // خمیدگی تیغه: وقتی گرم شود (deltaT > 0)، چون مس در بالا بیشتر منبسط می‌شود، به سمت پایین (سمت آهن) خم می‌شود
+        const bendY = deltaT * 0.55;
+        const startX = 65, startY = 115, endX = 310;
+        const tipY = startY + bendY;
+
+        // رسم لایه بالایی: مس (نارنجی)
+        ctx.beginPath();
+        ctx.moveTo(startX, startY - 6);
+        ctx.quadraticCurveTo(185, startY - 6 + bendY * 0.35, endX, tipY - 6);
+        ctx.lineWidth = 12;
+        ctx.strokeStyle = '#f97316';
+        ctx.stroke();
+
+        // رسم لایه پایینی: آهن (خاکستری روشن)
+        ctx.beginPath();
+        ctx.moveTo(startX, startY + 6);
+        ctx.quadraticCurveTo(185, startY + 6 + bendY * 0.35, endX, tipY + 6);
+        ctx.lineWidth = 12;
+        ctx.strokeStyle = '#94a3b8';
+        ctx.stroke();
+
+        // کنتاکت کلید برق در بالا
+        ctx.fillStyle = deltaT > 30 ? '#ef4444' : '#10b981';
+        ctx.fillRect(295, 78, 24, 12);
+        ctx.fillStyle = '#fff';
+        ctx.font = '11px Tahoma';
+        ctx.fillText(deltaT > 30 ? '🔌 مدار هیتر قطع شد!' : '⚡ مدار هیتر وصل است', 265, 68);
+
+        ctx.fillStyle = '#f97316';
+        ctx.fillText('لایه بالا: مس (α بیشتر = 17)', 120, 40);
+        ctx.fillStyle = '#cbd5e1';
+        ctx.fillText('لایه پایین: آهن (α کمتر = 12)', 120, 215);
+
+        let status = "صاف (دمای اتاق)";
+        let expText = "در دمای معمولی (20°C)، طول هر دو تیغه مس و آهن یکسان است و تیغه صاف می‌ماند.";
+        if (deltaT > 10) {
+            status = "خمیده به سمت آهن (پایین)";
+            expText = "🔥 <strong>اثر گرما:</strong> چون ضریب انبساط مس بیشتر از آهن است، در اثر گرما مس بیشتر قد می‌کشد و تیغه را به سمت آهن (پایین) خم می‌کند تا برق اتو را قطع کند!";
+        } else if (deltaT < -10) {
+            status = "خمیده به سمت مس (بالا)";
+            expText = "❄️ <strong>اثر سرما:</strong> در سرما، مس بیشتر از آهن منقبض (کوتاه) می‌شود؛ بنابراین تیغه به سمت خودِ مس (بالا) خم می‌گردد!";
+        }
+
+        document.getElementById('biTempLbl').innerText = `${T} °C (${status})`;
+        document.getElementById('bimetalExplain').innerHTML = expText;
+    }
+
+    // =====================================================
+    // ۴. رادار سریع دما و انبساط
+    // =====================================================
+    const radar3Items = [
+        { q: "نشکستن ظرف شیشه‌ای پیرکس در برابر حرارت مستقیم اجاق گاز", type: "pyrex", msg: "ضریب انبساط طولی پیرکس بسیار کم است (۳ در برابر ۹ برای شیشه معمولی) و تنش گرمایی آن را نمی‌شکند." },
+        { q: "قطع و وصل خودکار جریان برق در اتوی خانگی و آبگرمکن", type: "bimetal", msg: "تیغه دوفلزه (بی‌متال) با تغییر دما خم شده و مانند یک کلید اتوماتیک (ترموستات) عمل می‌کند." },
+        { q: "اندازه‌گیری دمای فلز مذاب درون کوره بدون تماس با آن", type: "pyrometer", msg: "تفنگ دماسنج (دماسنج تابشی فروسرخ) از راه دور دمای اجسام بسیار داغ را می‌سنجد." },
+        { q: "اگر دمای جسمی ۳۰ درجه سلسیوس بالا برود، تغییر دمای آن چند کلوین است؟ (۳۰ کلوین)", type: "kelvin", msg: "اندازه هر درجه سلسیوس با یک کلوین برابر است، بنابراین ΔT(K) = Δθ(°C)." }
+    ];
+    let r3Ptr = 0;
+    let r3Sc = 0;
+
+    function checkRadar3(ans) {
+        const item = radar3Items[r3Ptr];
+        const fb = document.getElementById('radFeedback');
+        if (ans === item.type) {
+            r3Sc += 15;
+            fb.style.color = 'var(--emerald)';
+            fb.innerText = `✅ عالی! ${item.msg}`;
+        } else {
+            r3Sc = Math.max(0, r3Sc - 5);
+            fb.style.color = 'var(--crimson)';
+            fb.innerText = `❌ دقت کن: ${item.msg}`;
+        }
+        document.getElementById('radScore').innerText = r3Sc;
+        setTimeout(() => {
+            r3Ptr = (r3Ptr + 1) % radar3Items.length;
+            document.getElementById('radPrompt').innerText = radar3Items[r3Ptr].q;
+        }, 1600);
+    }
+
+    // =====================================================
+    // ۵. بانک سوالات آزمون بخش اول پودمان سوم
+    // =====================================================
+    const quizPool = [
+        {
+            q: "یکای دما در دستگاه بین‌المللی یکاها (SI) کدام است و دمای 27 درجه سلسیوس معادل چند واحد از آن است؟",
+            opts: ["سلسیوس - 27", "کلوین - 300 کلوین", "فارنهایت - 300", "کلوین - 246 کلوین"],
+            a: 1,
+            exp: "یکای SI دما کلوین (K) است و طبق رابطه T = θ + 273 داریم: 27 + 273 = 300 K."
+        },
+        {
+            q: "دمای یک قطعه صنعتی از 20 درجه سلسیوس به 80 درجه سلسیوس می‌رسد. تغییر دمای این قطعه چند کلوین است؟",
+            opts: ["60 کلوین", "333 کلوین", "353 کلوین", "213 کلوین"],
+            a: 0,
+            exp: "سوال نکته‌دار! «تغییر دما» در مقیاس سلسیوس و کلوین با هم برابر است: ΔT = 80 - 20 = 60 K."
+        },
+        {
+            q: "چرا در مناطق بسیار سردسیر قطبی به جای دماسنج جیوه‌ای از دماسنج الکلی استفاده می‌کنند؟",
+            opts: ["چون الکل ارزان‌تر است.", "چون جیوه در دمای -39 درجه منجمد می‌شود اما الکل تا -114 درجه مایع می‌ماند.", "چون الکل سمی نیست.", "چون الکل اصلاً منبسط نمی‌شود."],
+            a: 1,
+            exp: "نقطه انجماد الکل (-114°C) بسیار پایین‌تر از جیوه (-39°C) است و در سرمای شدید یخ نمی‌زند."
+        },
+        {
+            q: "یک تیغه دوفلزه (بی‌متال) از مس و آهن ساخته شده است (ضریب انبساط مس بیشتر از آهن است). اگر این تیغه را گرم کنیم چه اتفاقی می‌افتد؟",
+            opts: ["کاملاً صاف می‌ماند.", "به سمت فلز مس خم می‌شود.", "به سمت فلز آهن خم می‌شود.", "طول آن کم می‌شود."],
+            a: 2,
+            exp: "در اثر گرما، مس بیشتر از آهن افزایش طول می‌یابد و در بیرون قوس قرار می‌گیرد؛ یعنی تیغه به سمت آهن خم می‌شود."
+        },
+        {
+            q: "برای اندازه‌گیری دمای یک قطعه متحرک یا فلز مذاب بدون تماس مستقیم با آن، کدام دماسنج مناسب‌تر است؟",
+            opts: ["دماسنج جیوه‌ای پزشکی", "دماسنج الکلی", "تفنگ دماسنج (دماسنج تابشی فروسرخ)", "تیغه دوفلزه"],
+            a: 2,
+            exp: "دماسنج تابشی (پیرومتر یا تفنگ دماسنج) با دریافت امواج فروسرخ، بدون تماس دما را می‌سنجد."
+        },
+        {
+            q: "کابل‌های مسی انتقال برق را در تابستان کمی شل (آویزان) بین دکل‌ها نصب می‌کنند تا:",
+            opts: ["هزینه سیم‌کشی کمتر شود.", "در سرمای زمستان در اثر انقباض طولی کشیده و پاره نشوند.", "در تابستان منقبض شوند.", "مقاومت الکتریکی صفر شود."],
+            a: 1,
+            exp: "در زمستان با کاهش دما، سیم‌ها منقبض (کوتاه) می‌شوند؛ اگر از قبل کمی آزاد نباشند پاره خواهند شد."
+        },
+        {
+            q: "اگر یک حلقه فلزی (واشر) را به طور یکنواخت گرم کنیم، قطر سوراخ وسط واشر چه تغییری می‌کند؟",
+            opts: ["کوچک‌تر می‌شود.", "بزرگ‌تر می‌شود (مانند سایر ابعاد فلز منبسط می‌شود).", "ثابت می‌ماند.", "سوراخ کاملاً بسته می‌شود."],
+            a: 1,
+            exp: "انبساط گرمایی مانند بزرگ‌نمایی عکس است؛ با گرم کردن واشر، قطر داخلی سوراخ نیز بزرگ‌تر می‌شود."
+        },
+        {
+            q: "چرا ظروف شیشه‌ای پیرکس در برابر تغییر ناگهانی دما مقاوم‌تر از شیشه معمولی هستند؟",
+            opts: ["ضریب انبساط گرمایی پیرکس بسیار کمتر از شیشه معمولی است.", "ضریب انبساط پیرکس ۱۰ برابر شیشه معمولی است.", "پیرکس اصلاً گرم نمی‌شود.", "پیرکس از جنس پلاستیک است."],
+            a: 0,
+            exp: "کم بودن ضریب انبساط طولی پیرکس باعث می‌شود هنگام گرم شدن، تنش کمتری در آن ایجاد شود و نشکند."
+        }
+    ];
+
+    let currentSessionQuiz = [];
+    let qIndex = 0;
+    let userScore = 0;
+    let bestRec = 0;
+
+    function startFreshQuiz() {
+        currentSessionQuiz = [...quizPool].sort(() => 0.5 - Math.random()).slice(0, 6);
+        qIndex = 0;
+        userScore = 0;
+        showCurrentQuestion();
+    }
+
+    function showCurrentQuestion() {
+        const stepBadge = document.getElementById('qStepBadge');
+        if (!stepBadge) return;
+        stepBadge.innerText = `سوال ${qIndex + 1} از ${currentSessionQuiz.length}`;
+        document.getElementById('qCurrScore').innerText = userScore;
+        document.getElementById('qReasonBox').style.display = 'none';
+        document.getElementById('qNextBtn').style.display = 'none';
+
+        const qObj = currentSessionQuiz[qIndex];
+        document.getElementById('qTextDisplay').innerText = qObj.q;
+
+        const list = document.getElementById('qOptsList');
+        list.innerHTML = '';
+
+        qObj.opts.forEach((optText, i) => {
+            const btn = document.createElement('button');
+            btn.className = 'q-opt';
+            btn.innerText = optText;
+            btn.onclick = () => evaluateAnswer(i, btn);
+            list.appendChild(btn);
+        });
+    }
+
+    function evaluateAnswer(selectedIdx, btnEl) {
+        const qObj = currentSessionQuiz[qIndex];
+        const allBtns = document.querySelectorAll('#qOptsList .q-opt');
+        allBtns.forEach(b => b.disabled = true);
+
+        const rBox = document.getElementById('qReasonBox');
+        rBox.style.display = 'block';
+
+        if (selectedIdx === qObj.a) {
+            btnEl.classList.add('correct');
+            userScore += 20;
+            if (userScore > bestRec) {
+                bestRec = userScore;
+                document.getElementById('qHighRecord').innerText = bestRec;
+            }
+            document.getElementById('qCurrScore').innerText = userScore;
+            rBox.innerHTML = `<strong style="color:var(--emerald);">✅ آفرین! پاسخ کاملاً صحیح است.</strong><br>${qObj.exp}`;
+        } else {
+            btnEl.classList.add('wrong');
+            allBtns[qObj.a].classList.add('correct');
+            rBox.innerHTML = `<strong style="color:var(--crimson);">❌ پاسخ نادرست!</strong><br>${qObj.exp}`;
+        }
+
+        if (qIndex < currentSessionQuiz.length - 1) {
+            document.getElementById('qNextBtn').style.display = 'block';
+        } else {
+            rBox.innerHTML += `<hr style="margin:8px 0; border-color:#334155;">🎉 <strong>پایان آزمون! امتیاز نهایی: ${userScore} از 120</strong>`;
+        }
+    }
+
+    function goNextQuestion() {
+        qIndex++;
+        showCurrentQuestion();
+    }
+
+    window.onload = function() {
+        drawThermometers();
+        drawExpansionLab();
+        drawBimetal();
+        startFreshQuiz();
+    };
+</script>
+
+</body>
+</html>
