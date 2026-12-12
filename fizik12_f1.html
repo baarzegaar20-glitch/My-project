@@ -1,0 +1,1854 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>مرور فصل اول فیزیک دوازدهم | مدرسه رستمانی طبل</title>
+  <style>
+    :root {
+      --bg-1: #070b14;
+      --bg-2: #0f172a;
+      --card: rgba(15, 23, 42, 0.72);
+      --card-hover: rgba(30, 41, 59, 0.85);
+      --border: rgba(56, 189, 248, 0.22);
+      --neon-cyan: #38bdf8;
+      --neon-purple: #a855f7;
+      --neon-emerald: #10b981;
+      --neon-amber: #f59e0b;
+      --neon-rose: #f43f5e;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --radius: 18px;
+      --shadow: 0 12px 35px rgba(0, 0, 0, 0.45);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      min-height: 100%;
+      font-family: Tahoma, "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top right, #13203d, var(--bg-1) 60%);
+      color: var(--text);
+      line-height: 1.85;
+      overflow-x: hidden;
+    }
+
+    #bgCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .app-wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 18px 14px 60px;
+    }
+
+    .glass {
+      background: var(--card);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .hidden { display: none !important; }
+
+    /* LTR Math & Physics Isolation */
+    .math {
+      direction: ltr;
+      unicode-bidi: isolate;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-family: "Times New Roman", Cambria, Georgia, serif;
+      font-size: 1.08em;
+      color: #7dd3fc;
+      background: rgba(56, 189, 248, 0.1);
+      padding: 2px 8px;
+      border-radius: 8px;
+      margin: 0 3px;
+      vertical-align: middle;
+    }
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      line-height: 1.15;
+      margin: 0 3px;
+      font-size: 0.95em;
+    }
+    .frac .num { border-bottom: 1.5px solid #7dd3fc; padding: 0 4px 1px; }
+    .frac .den { padding: 1px 4px 0; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border-radius: 12px;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.25), rgba(168, 85, 247, 0.25));
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+    }
+    .btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.4);
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.45), rgba(168, 85, 247, 0.45));
+    }
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+    }
+    .btn-success {
+      background: linear-gradient(135deg, #059669, #10b981);
+      border-color: #34d399;
+    }
+    .btn-danger {
+      background: linear-gradient(135deg, #be123c, #f43f5e);
+      border-color: #fb7185;
+    }
+    .btn-amber {
+      background: linear-gradient(135deg, #b45309, #f59e0b);
+      border-color: #fbbf24;
+    }
+    .btn-ghost {
+      background: rgba(148, 163, 184, 0.12);
+      border-color: rgba(148, 163, 184, 0.3);
+    }
+    .btn-lg { padding: 15px 28px; font-size: 1.05rem; width: 100%; }
+
+    /* Lock Screen */
+    .lock-container {
+      max-width: 780px;
+      margin: 24px auto;
+      padding: 28px 22px;
+      text-align: center;
+    }
+    .lock-badge {
+      display: inline-block;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: var(--neon-cyan);
+      font-size: 0.88rem;
+      margin-bottom: 14px;
+    }
+    .lock-title {
+      font-size: 1.55rem;
+      margin-bottom: 8px;
+      color: #fff;
+    }
+    .lock-sub {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-bottom: 22px;
+    }
+    .countdown-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin: 22px 0;
+    }
+    .cd-box {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 14px;
+      padding: 14px 6px;
+    }
+    .cd-num {
+      font-size: 1.8rem;
+      font-weight: bold;
+      color: var(--neon-cyan);
+      direction: ltr;
+    }
+    .cd-lbl { font-size: 0.82rem; color: var(--muted); margin-top: 4px; }
+
+    .guide-box {
+      text-align: right;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 14px;
+      padding: 18px;
+      margin-top: 22px;
+    }
+    .guide-box h3 {
+      color: var(--neon-cyan);
+      font-size: 1.05rem;
+      margin-bottom: 10px;
+    }
+    .guide-list {
+      list-style: none;
+      display: grid;
+      gap: 8px;
+      font-size: 0.9rem;
+      color: #cbd5e1;
+    }
+    .guide-list li::before {
+      content: "▪ ";
+      color: var(--neon-cyan);
+      font-weight: bold;
+    }
+    .lock-footer {
+      margin-top: 26px;
+      font-size: 0.78rem;
+      color: #64748b;
+      user-select: none;
+      cursor: default;
+    }
+
+    /* Login Screen */
+    .login-card {
+      max-width: 520px;
+      margin: 40px auto;
+      padding: 28px 22px;
+    }
+    .form-group { margin-bottom: 16px; }
+    .form-group label {
+      display: block;
+      font-size: 0.9rem;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+    .form-control {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      background: rgba(15, 23, 42, 0.85);
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.96rem;
+      outline: none;
+    }
+    .form-control:focus { border-color: var(--neon-cyan); box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18); }
+    .form-control[readonly] { opacity: 0.75; background: rgba(30, 41, 59, 0.6); }
+
+    /* Top Bar */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      margin-bottom: 18px;
+    }
+    .user-meta h2 { font-size: 1.12rem; color: #fff; }
+    .user-meta p { font-size: 0.84rem; color: var(--muted); }
+    .stats-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .stat-pill {
+      padding: 6px 12px;
+      border-radius: 10px;
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      font-size: 0.85rem;
+      font-weight: bold;
+    }
+    .progress-wrap {
+      width: 100%;
+      height: 10px;
+      background: rgba(15, 23, 42, 0.9);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+      border: 1px solid rgba(56, 189, 248, 0.2);
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--neon-cyan), var(--neon-purple), var(--neon-emerald));
+      transition: width 0.4s ease;
+    }
+
+    /* Dashboard Grid */
+    .dash-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+    .dash-card {
+      padding: 20px 18px;
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .dash-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--neon-cyan);
+      background: var(--card-hover);
+    }
+    .dash-icon { font-size: 1.8rem; }
+    .dash-title { font-size: 1.05rem; font-weight: bold; color: #fff; }
+    .dash-status {
+      font-size: 0.8rem;
+      padding: 4px 10px;
+      border-radius: 8px;
+      align-self: flex-start;
+      background: rgba(148, 163, 184, 0.16);
+      color: #cbd5e1;
+    }
+    .dash-status.done {
+      background: rgba(16, 185, 129, 0.2);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+    }
+
+    /* Section View */
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+    }
+    .section-body { padding: 22px 18px; }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .tab-btn {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: rgba(15, 23, 42, 0.7);
+      color: #cbd5e1;
+      font-family: inherit;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: var(--neon-cyan);
+      color: #fff;
+      font-weight: bold;
+    }
+
+    .info-card {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .info-card h3 { color: var(--neon-cyan); font-size: 1.02rem; margin-bottom: 8px; }
+    .info-card h4 { color: var(--neon-amber); font-size: 0.95rem; margin: 10px 0 6px; }
+    .info-card ul { padding-right: 20px; }
+    .info-card li { margin-bottom: 6px; }
+
+    .styled-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0;
+      font-size: 0.9rem;
+    }
+    .styled-table th, .styled-table td {
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      padding: 9px 10px;
+      text-align: center;
+    }
+    .styled-table th { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; }
+
+    /* Flashcards */
+    .flash-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 12px;
+      margin: 14px 0;
+    }
+    .flashcard {
+      background: rgba(30, 41, 59, 0.75);
+      border: 1px solid rgba(168, 85, 247, 0.35);
+      border-radius: 14px;
+      padding: 16px;
+      min-height: 125px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .flashcard:hover { transform: scale(1.02); border-color: var(--neon-cyan); }
+    .flashcard .fc-ans { color: #34d399; margin-top: 8px; font-size: 0.9rem; }
+
+    /* Lab */
+    .lab-box {
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .lab-controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin: 12px 0;
+    }
+    .lab-canvas {
+      width: 100%;
+      max-width: 100%;
+      background: #09101f;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      display: block;
+      margin: 12px 0;
+    }
+
+    /* Quiz & Descriptive */
+    .q-card {
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .opt-btn {
+      display: block;
+      width: 100%;
+      text-align: right;
+      padding: 10px 14px;
+      margin-top: 8px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: rgba(30, 41, 59, 0.65);
+      color: #f1f5f9;
+      font-family: inherit;
+      font-size: 0.93rem;
+      cursor: pointer;
+    }
+    .opt-btn.selected {
+      border-color: var(--neon-cyan);
+      background: rgba(56, 189, 248, 0.22);
+    }
+
+    .sym-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 8px 0;
+    }
+    .sym-btn {
+      padding: 5px 11px;
+      border-radius: 8px;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: rgba(15, 23, 42, 0.9);
+      color: #7dd3fc;
+      font-family: "Times New Roman", serif;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    .sym-btn:hover { background: rgba(56, 189, 248, 0.25); }
+
+    .xp-claim-bar {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px dashed rgba(148, 163, 184, 0.3);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      z-index: 999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-box {
+      width: 100%;
+      max-width: 420px;
+      padding: 22px;
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid var(--neon-cyan);
+      color: #fff;
+      padding: 10px 20px;
+      border-radius: 12px;
+      z-index: 1000;
+      font-size: 0.9rem;
+      transition: transform 0.28s ease;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.5);
+    }
+    #toast.show { transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 600px) {
+      .countdown-grid { grid-template-columns: repeat(2, 1fr); }
+      .lock-title { font-size: 1.28rem; }
+      .topbar { padding: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="bgCanvas"></canvas>
+
+  <div class="app-wrap">
+    <!-- ==================== ۱. صفحه قفل زمانی ==================== -->
+    <section id="lockScreen" class="glass lock-container">
+      <div class="lock-badge" id="lockSchoolBadge"></div>
+      <h1 class="lock-title" id="lockSubjectTitle"></h1>
+      <p class="lock-sub" id="lockScheduleText"></p>
+
+      <div class="countdown-grid">
+        <div class="cd-box"><div class="cd-num" id="cdDays">00</div><div class="cd-lbl">روز</div></div>
+        <div class="cd-box"><div class="cd-num" id="cdHours">00</div><div class="cd-lbl">ساعت</div></div>
+        <div class="cd-box"><div class="cd-num" id="cdMins">00</div><div class="cd-lbl">دقیقه</div></div>
+        <div class="cd-box"><div class="cd-num" id="cdSecs">00</div><div class="cd-lbl">ثانیه</div></div>
+      </div>
+
+      <p style="font-size:0.9rem; color:#94a3b8;">
+        سامانه در زمان مقرر به صورت خودکار فعال می‌شود و پس از فعال‌سازی به صورت دائمی در دسترس خواهد بود.
+      </p>
+
+      <div class="guide-box">
+        <h3>راهنمای استفاده از سامانه، کسب امتیاز و ثبت گزارش نهایی</h3>
+        <ul class="guide-list">
+          <li>پس از باز شدن قفل زمانی، نام و نام خانوادگی خود را به صورت دقیق وارد کرده و وارد داشبورد شوید.</li>
+          <li>در هر بخش آموزشی، پس از مطالعه یا انجام فعالیت، دکمه <strong>«ثبت امتیاز این بخش»</strong> را بزنید تا امتیاز (XP) شما ثبت شود.</li>
+          <li>هر فعالیت فقط یک بار امتیاز دارد و بازخوانی صفحه (Refresh) باعث افزایش مجدد امتیاز نمی‌شود.</li>
+          <li>آزمون تستی و آزمون تشریحی پس از ثبت نهایی قفل می‌شوند؛ پیش از ثبت، پاسخ‌های خود را بررسی کنید.</li>
+          <li>در پایان، وارد بخش <strong>«ثبت و ارسال گزارش نهایی»</strong> شده و دکمه ثبت گزارش را بزنید تا عملکرد شما در سامانه ثبت شود.</li>
+        </ul>
+      </div>
+
+      <div class="lock-footer" id="secretTrigger">نسخه ۱.۰.۰ — سامانه جامع آموزشی فیزیک</div>
+    </section>
+
+    <!-- ==================== ۲. صفحه ورود ==================== -->
+    <section id="loginScreen" class="glass login-card hidden">
+      <h2 style="text-align:center; margin-bottom:6px; color:var(--neon-cyan);">ورود به سامانه آموزشی</h2>
+      <p style="text-align:center; font-size:0.88rem; color:var(--muted); margin-bottom:20px;">
+        لطفاً نام و نام خانوادگی خود را دقیق وارد نمایید.
+      </p>
+      <div class="form-group">
+        <label for="inpName">نام و نام خانوادگی (اجباری):</label>
+        <input id="inpName" type="text" class="form-control" placeholder="مثال: علی محمدی" autocomplete="name" />
+      </div>
+      <div class="form-group">
+        <label>مدرسه:</label>
+        <input id="inpSchool" type="text" class="form-control" readonly />
+      </div>
+      <div class="form-group">
+        <label>پایه تحصیلی:</label>
+        <input id="inpGrade" type="text" class="form-control" readonly />
+      </div>
+      <div class="form-group">
+        <label>درس:</label>
+        <input id="inpSubject" type="text" class="form-control" readonly />
+      </div>
+      <div class="form-group">
+        <label>دبیر:</label>
+        <input id="inpTeacher" type="text" class="form-control" readonly />
+      </div>
+      <button id="btnLogin" class="btn btn-lg">ورود به داشبورد آموزشی</button>
+    </section>
+
+    <!-- ==================== ۳. محیط اصلی (داشبورد + بخش‌ها) ==================== -->
+    <main id="mainApp" class="hidden">
+      <header class="glass topbar">
+        <div class="user-meta">
+          <h2 id="topStudentName"></h2>
+          <p id="topMetaInfo"></p>
+        </div>
+        <div class="stats-bar">
+          <div class="stat-pill" style="color:var(--neon-cyan);">امتیاز: <span id="topXP">0</span> / <span id="topMaxXP">190</span> XP</div>
+          <div class="stat-pill" style="color:var(--neon-emerald);">پیشرفت: <span id="topPct">0</span>%</div>
+          <div class="stat-pill" style="color:var(--neon-amber);">زمان حضور: <span id="topTime">00:00</span></div>
+          <button id="btnSound" class="btn btn-ghost" style="padding:6px 12px; font-size:0.82rem;">صدا: روشن</button>
+        </div>
+        <div class="progress-wrap"><div class="progress-fill" id="topProgressFill"></div></div>
+      </header>
+
+      <!-- داشبورد -->
+      <section id="dashboardView">
+        <div class="dash-grid" id="dashGrid"></div>
+      </section>
+
+      <!-- نمای داخلی هر بخش -->
+      <section id="sectionView" class="glass section-body hidden">
+        <div class="section-header">
+          <h2 id="secTitle" style="color:var(--neon-cyan); font-size:1.2rem;"></h2>
+          <button id="btnBackDash" class="btn btn-ghost">بازگشت به داشبورد</button>
+        </div>
+        <div id="secContent"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- مودال مخفی پنل دبیر -->
+  <div id="teacherModal" class="modal-backdrop hidden">
+    <div class="glass modal-box">
+      <h3 style="color:var(--neon-cyan); margin-bottom:12px;">پنل مدیریت دبیر</h3>
+      <div id="teacherAuthBox">
+        <div class="form-group">
+          <label for="teacherPass">رمز مدیریت:</label>
+          <input id="teacherPass" type="password" class="form-control" placeholder="رمز را وارد کنید" />
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button id="btnTeacherAuth" class="btn" style="flex:1;">تأیید</button>
+          <button id="btnCloseModal" class="btn btn-ghost">بستن</button>
+        </div>
+      </div>
+      <div id="teacherActionsBox" class="hidden" style="display:grid; gap:10px;">
+        <button id="btnUnlockNow" class="btn btn-success">باز کردن فوری قفل زمانی</button>
+        <button id="btnRelock" class="btn btn-amber">بازگردانی قفل زمانی به حالت اولیه</button>
+        <button id="btnResetAll" class="btn btn-danger">ریست کامل داده‌ها و آزمون‌های این دستگاه</button>
+        <button id="btnCloseModal2" class="btn btn-ghost">بستن پنل</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    /* =========================================================================
+       تنظیمات متغیرهای پروژه (مخصوص دبیر — بدون نیاز به تغییر سایر بخش‌های کد)
+    ========================================================================= */
+    const CONFIG = {
+      schoolName: "مدرسه رستمانی طبل",
+      grade: "دوازدهم",
+      subject: "مرور فصل اول فیزیک دوازدهم",
+      teacherName: "برزگری",
+      // تاریخ و ساعت شروع: یکشنبه ۲۲ آذر ۱۴۰۵ ساعت ۰۹:۵۰ صبح (به وقت ایران +03:30)
+      startDateISO: "2026-12-13T09:50:00+03:30",
+      startDateLabel: "یکشنبه ۲۲ آذر ساعت ۰۹:۵۰ صبح",
+      endDateISO: null,
+      teacherCode: "9162",
+      supabaseUrl: "https://tpwdrzwfzdbmwqlblntu.supabase.co",
+      supabaseKey: "sb_publishable_ASPIzP1XV1iSweCV43Oy9Q_PCkz5htN",
+      storageKey: "phys12_ch1_rostamani_v1",
+      maxXP: 190,
+      enabledSections: {
+        lesson: true,
+        summary: true,
+        descriptiveTips: true,
+        testTips: true,
+        lab: true,
+        mcqQuiz: true,
+        descQuiz: true,
+        homework: true,
+        report: true
+      },
+      sessionLink: "",
+      homeworkItems: [
+        "حل ۳ مسئله از معادله مکان-زمان و سرعت-زمان در حرکت با شتاب ثابت.",
+        "تحلیل یک نمودار سرعت-زمان و تعیین نوع حرکت (تندشونده، کندشونده، یکنواخت) و جابه‌جایی کل از سطح زیر نمودار.",
+        "محاسبه مسافت و جابه‌جایی برای متحرکی که در مسیر مستقیم تغییر جهت می‌دهد."
+      ],
+      announcements: [
+        "پس از اتمام مطالعه بخش‌ها و شرکت در آزمون‌ها، حتماً از بخش «ثبت و ارسال گزارش نهایی» عملکرد خود را ثبت نمایید.",
+        "در پاسخ‌های تشریحی، نوشتن معادله اصلی، جایگذاری دقیق اعداد و ذکر یکای SI الزامی است."
+      ]
+    };
+
+    /* =========================================================================
+       داده‌های آموزشی فصل اول فیزیک دوازدهم (حرکت بر خط راست)
+    ========================================================================= */
+    const LESSONS = [
+      {
+        title: "۱. مکان، مسافت و جابه‌جایی",
+        html: `
+          <div class="info-card">
+            <h3>مفاهیم پایه حرکت‌شناسی</h3>
+            <ul>
+              <li><strong>مکان (<span class="math">x</span>):</strong> کمیتی برداری است که جایگاه متحرک را نسبت به مبدأ مکان مشخص می‌کند. مکان اولیه در لحظه <span class="math">t = 0</span> را با <span class="math">x<sub>0</sub></span> نشان می‌دهند.</li>
+              <li><strong>بردار جابه‌جایی (<span class="math">Δx</span>):</strong> پاره خط جهت‌داری است که مکان اولیه را به مکان نهایی وصل می‌کند: <span class="math">Δx = x<sub>2</sub> - x<sub>1</sub></span>. جابه‌جایی به مبدأ مکان و شکل مسیر بستگی ندارد.</li>
+              <li><strong>مسافت طی‌شده (<span class="math">L</span>):</strong> کل طول مسیر پیموده‌شده توسط متحرک است و کمیتی نرده‌ای (همواره مثبت یا صفر) می‌باشد.</li>
+            </ul>
+            <h4>نکات طلایی:</h4>
+            <ul>
+              <li>اگر متحرک پس از حرکت به مکان اولیه خود بازگردد، جابه‌جایی آن <strong>صفر</strong> است اما مسافت صفر نیست.</li>
+              <li>در حرکت روی خط راست و بدون تغییر جهت، اندازه جابه‌جایی با مسافت طی‌شده برابر است.</li>
+            </ul>
+          </div>
+        `
+      },
+      {
+        title: "۲. تندی و سرعت (متوسط و لحظه‌ای)",
+        html: `
+          <div class="info-card">
+            <h3>تندی متوسط و سرعت متوسط</h3>
+            <p><strong>تندی متوسط (نرده‌ای):</strong> <span class="math">s<sub>av</sub> = <span class="frac"><span class="num">L</span><span class="den">Δt</span></span></span></p>
+            <p><strong>سرعت متوسط (برداری):</strong> <span class="math">v<sub>av</sub> = <span class="frac"><span class="num">Δx</span><span class="den">Δt</span></span> = <span class="frac"><span class="num">x<sub>2</sub> - x<sub>1</sub></span><span class="den">t<sub>2</sub> - t<sub>1</sub></span></span></span></p>
+            <p>تبدیل یکای سرعت: <span class="math">km/h ÷ 3.6 = m/s</span> و <span class="math">m/s × 3.6 = km/h</span></p>
+            <h3>سرعت لحظه‌ای و نمودار مکان-زمان (<span class="math">x - t</span>)</h3>
+            <ul>
+              <li><strong>سرعت متوسط روی نمودار <span class="math">x - t</span>:</strong> برابر شیب خطی است که دو نقطه از نمودار را به هم وصل می‌کند.</li>
+              <li><strong>سرعت لحظه‌ای روی نمودار <span class="math">x - t</span>:</strong> برابر شیب خط مماس بر نمودار در آن لحظه است.</li>
+              <li>هرگاه مماس بر نمودار <span class="math">x - t</span> افقی باشد (نقطه ماکزیمم یا مینیمم سهمی)، سرعت لحظه‌ای <strong>صفر</strong> است و متحرک تغییر جهت می‌دهد.</li>
+            </ul>
+          </div>
+        `
+      },
+      {
+        title: "۳. حرکت یکنواخت روی خط راست",
+        html: `
+          <div class="info-card">
+            <h3>ویژگی‌ها و معادله حرکت یکنواخت</h3>
+            <p>در حرکت یکنواخت، بردار سرعت در تمام لحظه‌ها ثابت است (<span class="math">v<sub>av</sub> = v</span>) و شتاب برابر صفر می‌باشد.</p>
+            <p><strong>معادله مکان-زمان:</strong> <span class="math">x = v t + x<sub>0</sub></span></p>
+            <ul>
+              <li>نمودار <span class="math">x - t</span> یک خط راست با شیب ثابت برابر با سرعت (<span class="math">v</span>) است.</li>
+              <li>نمودار <span class="math">v - t</span> یک خط راست افقی موازی محور زمان است.</li>
+              <li><strong>نکته مهم:</strong> سطح محصور بین نمودار سرعت-زمان (<span class="math">v - t</span>) و محور زمان برابر با <strong>جابه‌جایی (<span class="math">Δx</span>)</strong> است (بالای محور مثبت و زیر محور منفی).</li>
+            </ul>
+          </div>
+        `
+      },
+      {
+        title: "۴. شتاب و حرکت تندشونده / کندشونده",
+        html: `
+          <div class="info-card">
+            <h3>شتاب متوسط و لحظه‌ای</h3>
+            <p>هرگاه اندازه سرعت یا جهت حرکت (یا هر دو) تغییر کند، حرکت شتابدار است.</p>
+            <p><strong>شتاب متوسط:</strong> <span class="math">a<sub>av</sub> = <span class="frac"><span class="num">Δv</span><span class="den">Δt</span></span> = <span class="frac"><span class="num">v<sub>2</sub> - v<sub>1</sub></span><span class="den">t<sub>2</sub> - t<sub>1</sub></span></span></span> &nbsp; (یکا در SI: <span class="math">m/s<sup>2</sup></span>)</p>
+            <ul>
+              <li>شیب خط واصل دو نقطه روی نمودار <span class="math">v - t</span> برابر شتاب متوسط، و شیب خط مماس برابر شتاب لحظه‌ای است.</li>
+              <li><strong>حرکت تندشونده:</strong> سرعت و شتاب هم‌علامت هستند (<span class="math">a · v &gt; 0</span>)؛ تندی متحرک افزایش می‌یابد.</li>
+              <li><strong>حرکت کندشونده:</strong> سرعت و شتاب مختلف‌العلامت هستند (<span class="math">a · v &lt; 0</span>)؛ تندی متحرک کاهش می‌یابد.</li>
+            </ul>
+          </div>
+        `
+      },
+      {
+        title: "۵. معادلات حرکت با شتاب ثابت",
+        html: `
+          <div class="info-card">
+            <h3>مجموعه معادلات حرکت با شتاب ثابت</h3>
+            <table class="styled-table">
+              <thead><tr><th>نام معادله</th><th>فرمول</th></tr></thead>
+              <tbody>
+                <tr><td>سرعت-زمان</td><td><span class="math">v = a t + v<sub>0</sub></span></td></tr>
+                <tr><td>مکان-زمان</td><td><span class="math">x = <span class="frac"><span class="num">1</span><span class="den">2</span></span> a t<sup>2</sup> + v<sub>0</sub> t + x<sub>0</sub></span></td></tr>
+                <tr><td>مستقل از زمان</td><td><span class="math">v<sup>2</sup> - v<sub>0</sub><sup>2</sup> = 2 a Δx</span></td></tr>
+                <tr><td>مستقل از شتاب</td><td><span class="math">Δx = <span class="frac"><span class="num">v + v<sub>0</sub></span><span class="den">2</span></span> Δt</span></td></tr>
+                <tr><td>سرعت متوسط</td><td><span class="math">v<sub>av</sub> = <span class="frac"><span class="num">v<sub>1</sub> + v<sub>2</sub></span><span class="den">2</span></span></span></td></tr>
+              </tbody>
+            </table>
+            <h4>نکته سرعتی (شروع از سکون):</h4>
+            <p>اگر متحرکی با سرعت اولیه صفر و شتاب ثابت شروع به حرکت کند، در بازه‌های زمانی مساوی متوالی جابه‌جایی‌های آن به نسبت <span class="math">1 , 3 , 5 , 7 , ...</span> خواهد بود.</p>
+          </div>
+        `
+      },
+      {
+        title: "۶. تحلیل نمودارهای حرکت",
+        html: `
+          <div class="info-card">
+            <h3>تحلیل نمودار مکان-زمان (<span class="math">x - t</span>) در شتاب ثابت</h3>
+            <ul>
+              <li>نمودار سهمی است: اگر دهانه سهمی رو به بالا باشد <span class="math">a &gt; 0</span> و اگر رو به پایین باشد <span class="math">a &lt; 0</span> است.</li>
+              <li>در رأس سهمی (ماکزیمم یا مینیمم)، سرعت لحظه‌ای صفر شده و جهت حرکت عوض می‌شود.</li>
+            </ul>
+            <h3>تحلیل نمودار شتاب-زمان (<span class="math">a - t</span>)</h3>
+            <ul>
+              <li>مساحت سطح محصور بین نمودار <span class="math">a - t</span> و محور زمان برابر با <strong>تغییرات سرعت (<span class="math">Δv</span>)</strong> است.</li>
+              <li>اگر سطح بالای محور زمان باشد <span class="math">Δv &gt; 0</span> و اگر زیر محور زمان باشد <span class="math">Δv &lt; 0</span> می‌باشد.</li>
+            </ul>
+          </div>
+        `
+      }
+    ];
+
+    const FLASHCARDS = [
+      { q: "تفاوت جابه‌جایی و مسافت چیست؟", a: "جابه‌جایی برداری و برابر x₂ - x₁ است؛ مسافت نرده‌ای و کل طول مسیر است." },
+      { q: "شیب خط مماس بر نمودار x-t چیست؟", a: "سرعت لحظه‌ای متحرک (v)" },
+      { q: "سطح زیر نمودار v-t چه کمیتی را می‌دهد؟", a: "جابه‌جایی متحرک (Δx)" },
+      { q: "شرط حرکت کندشونده چیست؟", a: "مخالف بودن علامت سرعت و شتاب (a · v < 0)" },
+      { q: "معادله مستقل از زمان کدام است؟", a: "v² - v₀² = 2 a Δx" },
+      { q: "سطح زیر نمودار a-t چه کمیتی را می‌دهد؟", a: "تغییرات سرعت (Δv = v₂ - v₁)" },
+      { q: "در رأس سهمی نمودار x-t چه اتفاقی می‌افتد؟", a: "سرعت لحظه‌ای صفر می‌شود و متحرک تغییر جهت می‌دهد." },
+      { q: "تبدیل 90 km/h به m/s چند است؟", a: "90 ÷ 3.6 = 25 m/s" }
+    ];
+
+    const MCQ_BANK = {
+      easy: [
+        {
+          q: "متحرکی از مکان x = -4 m تا x = +6 m رفته و سپس به مکان x = -4 m بازمی‌گردد. مسافت و جابه‌جایی به ترتیب چند متر است؟",
+          opts: ["20 و 0", "0 و 20", "10 و 0", "20 و 10"],
+          ans: 0,
+          exp: "مسافت رفت 10 m و برگشت 10 m پس کل مسافت 20 m است. چون به مکان اول برگشته، جابه‌جایی صفر است."
+        },
+        {
+          q: "تندی 108 km/h معادل چند متر بر ثانیه است؟",
+          opts: ["20", "25", "30", "36"],
+          ans: 2,
+          exp: "با تقسیم 108 بر 3.6 عدد 30 m/s به دست می‌آید."
+        },
+        {
+          q: "در کدام نوع حرکت، سرعت متوسط و سرعت لحظه‌ای همواره با هم برابرند؟",
+          opts: ["حرکت شتابدار تندشونده", "حرکت شتابدار کندشونده", "حرکت یکنواخت روی خط راست", "حرکت روی مسیر دایره‌ای"],
+          ans: 2,
+          exp: "در حرکت یکنواخت روی خط راست، بردار سرعت ثابت است؛ پس سرعت متوسط و لحظه‌ای برابرند."
+        },
+        {
+          q: "اگر حاصل‌ضرب شتاب در سرعت منفی باشد (a · v < 0)، نوع حرکت چگونه است؟",
+          opts: ["تندشونده", "کندشونده", "یکنواخت", "ساکن"],
+          ans: 1,
+          exp: "وقتی علامت شتاب و سرعت مخالف باشند، تندی کاهش یافته و حرکت کندشونده است."
+        }
+      ],
+      medium: [
+        {
+          q: "معادله حرکت متحرکی در SI به صورت x = 2t² - 8t + 5 است. در چه لحظه‌ای جهت حرکت متحرک عوض می‌شود؟",
+          opts: ["t = 1 s", "t = 2 s", "t = 4 s", "t = 0.5 s"],
+          ans: 1,
+          exp: "سرعت اولیه v₀ = -8 و شتاب a = 4 است. پس v = 4t - 8 = 0 که در لحظه t = 2 s صفر می‌شود."
+        },
+        {
+          q: "اتومبیلی از حال سکون با شتاب ثابت 4 m/s² شروع به حرکت می‌کند. پس از 5 ثانیه سرعت آن چند m/s می‌شود؟",
+          opts: ["10", "15", "20", "25"],
+          ans: 2,
+          exp: "از رابطه v = a t + v₀ داریم: v = 4 × 5 + 0 = 20 m/s."
+        },
+        {
+          q: "جسمی با سرعت ثابت در لحظه t = 4 s در مکان 22 m و 2 ثانیه بعد در مکان 34 m است. سرعت جسم چند m/s است؟",
+          opts: ["4", "5", "6", "12"],
+          ans: 2,
+          exp: "v = Δx / Δt = (34 - 22) / 2 = 12 / 2 = 6 m/s."
+        },
+        {
+          q: "متحرکی بدون سرعت اولیه و با شتاب ثابت در 2 ثانیه اول 6 متر جابه‌جا می‌شود. بین لحظه‌های t = 4 s تا t = 6 s چند متر جابه‌جا می‌شود؟",
+          opts: ["18", "24", "30", "36"],
+          ans: 2,
+          exp: "در بازه‌های ۲ ثانیه‌ای متوالی جابه‌جایی‌ها به نسبت x , 3x , 5x است. پس در بازه سوم: 5 × 6 = 30 m."
+        }
+      ],
+      hard: [
+        {
+          q: "جسمی از حال سکون با شتاب ثابت 10 m/s² حرکت می‌کند. مسافت پیموده‌شده در ثانیه چهارم حرکت چند متر است؟",
+          opts: ["25", "35", "40", "45"],
+          ans: 1,
+          exp: "Δx = 0.5 × a × (2n - 1) = 0.5 × 10 × (8 - 1) = 35 m."
+        },
+        {
+          q: "متحرکی با سرعت اولیه 20 m/s و شتاب 2 m/s² به مدت 10 s حرکت می‌کند. جابه‌جایی آن در 3 ثانیه آخر حرکت چند متر است؟",
+          opts: ["100", "111", "130", "189"],
+          ans: 1,
+          exp: "Δx = 0.5 × 2 × 3 × (20 - 3) + 3 × 20 = 51 + 60 = 111 m."
+        },
+        {
+          q: "در مسیری مستقیم، سرعت متحرک در مکان x = 4 m برابر 8 m/s است. اگر شتاب 2.25 m/s² باشد، در چه مکانی سرعت به 10 m/s می‌رسد؟",
+          opts: ["8 m", "10 m", "12 m", "16 m"],
+          ans: 2,
+          exp: "10² - 8² = 2 × 2.25 × Δx → 36 = 4.5 Δx → Δx = 8 m. پس مکان نهایی: 4 + 8 = 12 m."
+        },
+        {
+          q: "متحرکی روی محیط دایره‌ای به شعاع 5 m در هر دقیقه یک دور کامل می‌چرخد. در مدت 10 دقیقه جابه‌جایی و مسافت به ترتیب کدام است؟ (π = 3)",
+          opts: ["0 و 300", "300 و 0", "30 و 0", "0 و 30"],
+          ans: 0,
+          exp: "در ۱۰ دقیقه دقیقاً ۱۰ دور کامل می‌زند؛ پس به نقطه شروع برمی‌گردد (جابه‌جایی = 0). مسافت = 10 × 2πr = 10 × 30 = 300 m."
+        }
+      ]
+    };
+
+    const DESC_QUESTIONS = [
+      {
+        id: "dq1",
+        q: "۱) معادله حرکت متحرکی در SI به صورت x = 3t² + 6t - 2 است. سرعت اولیه، شتاب و معادله سرعت-زمان آن را بنویسید.",
+        maxScore: 5,
+        keywords: [
+          { words: ["v0=6", "v0 = 6", "6", "۶"], pts: 1.5, label: "تعیین سرعت اولیه 6 m/s" },
+          { words: ["a=6", "a = 6", "شتاب 6", "شتاب ۶", "6m/s"], pts: 1.5, label: "تعیین شتاب 6 m/s²" },
+          { words: ["6t+6", "6t + 6", "۶t+۶"], pts: 2, label: "نوشتن معادله سرعت v = 6t + 6" }
+        ],
+        modelAns: "با مقایسه با x = 0.5 a t² + v₀ t + x₀ داریم: v₀ = 6 m/s و a = 6 m/s². معادله سرعت: v = 6t + 6"
+      },
+      {
+        id: "dq2",
+        q: "۲) آیا ممکن است شتاب متحرکی مثبت باشد اما حرکت آن کندشونده باشد؟ با ذکر دلیل توضیح دهید.",
+        maxScore: 5,
+        keywords: [
+          { words: ["بله", "آری", "ممکن است", "می‌تواند"], pts: 1.5, label: "پاسخ صحیح (بله)" },
+          { words: ["منفی", "خلاف جهت", "مخالف"], pts: 3.5, label: "شرط منفی بودن سرعت (مخالف جهت شتاب)" }
+        ],
+        modelAns: "بله؛ هرگاه متحرک در خلاف جهت محور مکان حرکت کند (v < 0) و شتاب آن مثبت باشد (a > 0)، چون سرعت و شتاب هم‌علامت نیستند، حرکت کندشونده است."
+      },
+      {
+        id: "dq3",
+        q: "۳) اتومبیلی که با سرعت 54 km/h در حرکت است، ترمز کرده و پس از طی 22.5 m متوقف می‌شود. شتاب و مدت زمان توقف آن را حساب کنید.",
+        maxScore: 5,
+        keywords: [
+          { words: ["15", "۱۵"], pts: 1.5, label: "تبدیل سرعت اولیه به 15 m/s" },
+          { words: ["-5", "5", "۵"], pts: 1.5, label: "محاسبه شتاب -5 m/s²" },
+          { words: ["3", "۳"], pts: 2, label: "محاسبه زمان توقف 3 s" }
+        ],
+        modelAns: "v₀ = 54 ÷ 3.6 = 15 m/s. از رابطه مستقل از شتاب: 22.5 = ((0 + 15)/2) × t → t = 3 s و شتاب a = (0 - 15)/3 = -5 m/s²."
+      },
+      {
+        id: "dq4",
+        q: "۴) از روی نمودار سرعت-زمان (v - t) چگونه می‌توان جابه‌جایی و شتاب لحظه‌ای متحرک را به دست آورد؟",
+        maxScore: 5,
+        keywords: [
+          { words: ["مساحت", "سطح زیر نمودار", "سطح"], pts: 2.5, label: "جابه‌جایی برابر سطح زیر نمودار v-t" },
+          { words: ["شیب", "مماس"], pts: 2.5, label: "شتاب لحظه‌ای برابر شیب خط مماس بر نمودار v-t" }
+        ],
+        modelAns: "جابه‌جایی برابر با مساحت سطح محصور بین نمودار v-t و محور زمان است و شتاب لحظه‌ای برابر با شیب خط مماس بر نمودار در آن لحظه می‌باشد."
+      }
+    ];
+
+    /* =========================================================================
+       وضعیت سامانه و مدیریت LocalStorage (ضدتقلب)
+    ========================================================================= */
+    let state = {
+      unlockedOverride: false,
+      studentName: "",
+      loginCount: 0,
+      firstEntryTime: null,
+      totalSeconds: 0,
+      xp: 0,
+      claimed: {},
+      mcqDone: false,
+      mcqScore: 0,
+      mcqTotal: 0,
+      mcqLevel: "",
+      descDone: false,
+      descScore: 0,
+      descTotal: 20,
+      descDetails: "",
+      reportSubmitted: false,
+      reportTime: null,
+      soundOn: true
+    };
+
+    const XP_MAP = {
+      login: 5,
+      lesson: 20,
+      summary: 10,
+      descriptiveTips: 15,
+      testTips: 15,
+      lab: 30,
+      mcqQuiz: 50,
+      descQuiz: 35,
+      homework: 10
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(CONFIG.storageKey);
+        if (raw) state = { ...state, ...JSON.parse(raw) };
+      } catch (e) {}
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(CONFIG.storageKey, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function playTone(freq = 580, dur = 0.12) {
+      if (!state.soundOn) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = freq;
+        gain.gain.value = 0.08;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + dur);
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 3200);
+    }
+
+    function claimXP(key, customMsg) {
+      if (state.claimed[key]) {
+        showToast("امتیاز این بخش قبلاً ثبت شده است.");
+        return false;
+      }
+      const pts = XP_MAP[key] || 0;
+      state.claimed[key] = pts;
+      state.xp = Object.values(state.claimed).reduce((a, b) => a + b, 0);
+      saveState();
+      updateTopBar();
+      playTone(740, 0.14);
+      showToast(customMsg || `امتیاز این بخش (+${pts} XP) با موفقیت ثبت شد.`);
+      return true;
+    }
+
+    function getProgressPct() {
+      return Math.min(100, Math.round((state.xp / CONFIG.maxXP) * 100));
+    }
+
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function updateTopBar() {
+      document.getElementById("topXP").textContent = state.xp;
+      document.getElementById("topMaxXP").textContent = CONFIG.maxXP;
+      const pct = getProgressPct();
+      document.getElementById("topPct").textContent = pct;
+      document.getElementById("topProgressFill").style.width = pct + "%";
+      document.getElementById("topTime").textContent = formatTime(state.totalSeconds);
+    }
+
+    /* =========================================================================
+       انیمیشن پس‌زمینه ذرات (60FPS Canvas)
+    ========================================================================= */
+    (function initParticles() {
+      const c = document.getElementById("bgCanvas");
+      const ctx = c.getContext("2d");
+      let w, h, pts = [];
+      function resize() {
+        w = c.width = window.innerWidth;
+        h = c.height = window.innerHeight;
+      }
+      window.addEventListener("resize", resize);
+      resize();
+      for (let i = 0; i < 48; i++) {
+        pts.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          vx: (Math.random() - 0.5) * 0.45,
+          vy: (Math.random() - 0.5) * 0.45,
+          r: Math.random() * 2 + 1
+        });
+      }
+      function loop() {
+        ctx.clearRect(0, 0, w, h);
+        for (let i = 0; i < pts.length; i++) {
+          const p = pts[i];
+          p.x += p.vx; p.y += p.vy;
+          if (p.x < 0 || p.x > w) p.vx *= -1;
+          if (p.y < 0 || p.y > h) p.vy *= -1;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(56, 189, 248, 0.45)";
+          ctx.fill();
+          for (let j = i + 1; j < pts.length; j++) {
+            const q = pts[j];
+            const d = Math.hypot(p.x - q.x, p.y - q.y);
+            if (d < 120) {
+              ctx.beginPath();
+              ctx.moveTo(p.x, p.y);
+              ctx.lineTo(q.x, q.y);
+              ctx.strokeStyle = `rgba(56, 189, 248, ${0.12 * (1 - d / 120)})`;
+              ctx.stroke();
+            }
+          }
+        }
+        requestAnimationFrame(loop);
+      }
+      loop();
+    })();
+
+    /* =========================================================================
+       قفل زمانی و پنل مخفی دبیر
+    ========================================================================= */
+    const startTs = new Date(CONFIG.startDateISO).getTime();
+
+    function isUnlocked() {
+      return state.unlockedOverride || Date.now() >= startTs;
+    }
+
+    function checkLockStatus() {
+      if (isUnlocked()) {
+        document.getElementById("lockScreen").classList.add("hidden");
+        if (state.studentName) {
+          enterMainApp();
+        } else {
+          document.getElementById("loginScreen").classList.remove("hidden");
+        }
+        return true;
+      }
+      const diff = Math.max(0, startTs - Date.now());
+      const d = Math.floor(diff / 86400000);
+      const h = Math.floor((diff % 86400000) / 3600000);
+      const m = Math.floor((diff % 3600000) / 60000);
+      const s = Math.floor((diff % 60000) / 1000);
+      document.getElementById("cdDays").textContent = String(d).padStart(2, "0");
+      document.getElementById("cdHours").textContent = String(h).padStart(2, "0");
+      document.getElementById("cdMins").textContent = String(m).padStart(2, "0");
+      document.getElementById("cdSecs").textContent = String(s).padStart(2, "0");
+      return false;
+    }
+
+    let tapCount = 0, tapTimer = null;
+    document.getElementById("secretTrigger").addEventListener("click", () => {
+      tapCount++;
+      clearTimeout(tapTimer);
+      tapTimer = setTimeout(() => tapCount = 0, 1400);
+      if (tapCount >= 5) {
+        tapCount = 0;
+        openTeacherModal();
+      }
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.ctrlKey && e.shiftKey && (e.key === "K" || e.key === "k")) {
+        e.preventDefault();
+        openTeacherModal();
+      }
+    });
+
+    function openTeacherModal() {
+      document.getElementById("teacherPass").value = "";
+      document.getElementById("teacherAuthBox").classList.remove("hidden");
+      document.getElementById("teacherActionsBox").classList.add("hidden");
+      document.getElementById("teacherModal").classList.remove("hidden");
+    }
+    function closeTeacherModal() {
+      document.getElementById("teacherModal").classList.add("hidden");
+    }
+    document.getElementById("btnCloseModal").onclick = closeTeacherModal;
+    document.getElementById("btnCloseModal2").onclick = closeTeacherModal;
+
+    document.getElementById("btnTeacherAuth").onclick = () => {
+      if (document.getElementById("teacherPass").value.trim() === CONFIG.teacherCode) {
+        document.getElementById("teacherAuthBox").classList.add("hidden");
+        document.getElementById("teacherActionsBox").classList.remove("hidden");
+      } else {
+        showToast("رمز وارد شده نادرست است.");
+      }
+    };
+    document.getElementById("btnUnlockNow").onclick = () => {
+      state.unlockedOverride = true;
+      saveState();
+      closeTeacherModal();
+      checkLockStatus();
+      showToast("قفل زمانی توسط دبیر باز شد.");
+    };
+    document.getElementById("btnRelock").onclick = () => {
+      state.unlockedOverride = false;
+      saveState();
+      location.reload();
+    };
+    document.getElementById("btnResetAll").onclick = () => {
+      localStorage.removeItem(CONFIG.storageKey);
+      location.reload();
+    };
+
+    /* =========================================================================
+       ورود و راه‌اندازی داشبورد
+    ========================================================================= */
+    let presenceTimer = null;
+
+    document.getElementById("btnLogin").onclick = () => {
+      const name = document.getElementById("inpName").value.trim();
+      if (name.length < 3) {
+        showToast("لطفاً نام و نام خانوادگی را کامل وارد نمایید.");
+        return;
+      }
+      state.studentName = name;
+      state.loginCount = (state.loginCount || 0) + 1;
+      if (!state.firstEntryTime) state.firstEntryTime = new Date().toLocaleString("fa-IR");
+      saveState();
+      claimXP("login", "ورود موفق (+5 XP)");
+      enterMainApp();
+    };
+
+    function enterMainApp() {
+      document.getElementById("loginScreen").classList.add("hidden");
+      document.getElementById("lockScreen").classList.add("hidden");
+      document.getElementById("mainApp").classList.remove("hidden");
+      document.getElementById("topStudentName").textContent = state.studentName;
+      document.getElementById("topMetaInfo").textContent = `${CONFIG.schoolName} | پایه ${CONFIG.grade} | ${CONFIG.subject} | دبیر: ${CONFIG.teacherName}`;
+      updateTopBar();
+      renderDashboard();
+      if (!presenceTimer) {
+        presenceTimer = setInterval(() => {
+          state.totalSeconds++;
+          if (state.totalSeconds % 5 === 0) saveState();
+          document.getElementById("topTime").textContent = formatTime(state.totalSeconds);
+        }, 1000);
+      }
+    }
+
+    document.getElementById("btnSound").onclick = () => {
+      state.soundOn = !state.soundOn;
+      saveState();
+      document.getElementById("btnSound").textContent = state.soundOn ? "صدا: روشن" : "صدا: خاموش";
+    };
+
+    const DASH_ITEMS = [
+      { id: "lesson", icon: "📘", title: "آموزش جامع فصل اول", xp: 20 },
+      { id: "summary", icon: "⚡", title: "خلاصه هوشمند و فلش‌کارت", xp: 10 },
+      { id: "descriptiveTips", icon: "✍️", title: "نکات امتحانات تشریحی", xp: 15 },
+      { id: "testTips", icon: "🎯", title: "نکات تستی و تله‌های طراح", xp: 15 },
+      { id: "lab", icon: "🧪", title: "آزمایشگاه مجازی حرکت‌شناسی", xp: 30 },
+      { id: "mcqQuiz", icon: "📝", title: "آزمون تستی زمان‌دار", xp: 50 },
+      { id: "descQuiz", icon: "🧠", title: "آزمون تشریحی هوشمند", xp: 35 },
+      { id: "homework", icon: "📌", title: "تکالیف و اطلاعیه‌ها", xp: 10 },
+      { id: "report", icon: "📤", title: "ثبت و ارسال گزارش نهایی", xp: 0 }
+    ];
+
+    function renderDashboard() {
+      const grid = document.getElementById("dashGrid");
+      grid.innerHTML = "";
+      DASH_ITEMS.forEach(item => {
+        if (!CONFIG.enabledSections[item.id]) return;
+        const done = item.id === "report" ? state.reportSubmitted : Boolean(state.claimed[item.id]);
+        const card = document.createElement("div");
+        card.className = "glass dash-card";
+        card.innerHTML = `
+          <div>
+            <div class="dash-icon">${item.icon}</div>
+            <div class="dash-title" style="margin-top:8px;">${item.title}</div>
+          </div>
+          <div class="dash-status ${done ? "done" : ""}">
+            ${item.id === "report"
+              ? (done ? "گزارش ثبت شد" : "آماده ارسال")
+              : (done ? `تکمیل شده (+${item.xp} XP)` : `امتیاز: ${item.xp} XP`)}
+          </div>
+        `;
+        card.onclick = () => openSection(item.id, item.title);
+        grid.appendChild(card);
+      });
+    }
+
+    document.getElementById("btnBackDash").onclick = () => {
+      document.getElementById("sectionView").classList.add("hidden");
+      document.getElementById("dashboardView").classList.remove("hidden");
+      renderDashboard();
+    };
+
+    function openSection(id, title) {
+      document.getElementById("dashboardView").classList.add("hidden");
+      document.getElementById("sectionView").classList.remove("hidden");
+      document.getElementById("secTitle").textContent = title;
+      const box = document.getElementById("secContent");
+      box.innerHTML = "";
+
+      if (id === "lesson") renderLessons(box);
+      else if (id === "summary") renderSummary(box);
+      else if (id === "descriptiveTips") renderDescTips(box);
+      else if (id === "testTips") renderTestTips(box);
+      else if (id === "lab") renderLab(box);
+      else if (id === "mcqQuiz") renderMcqQuiz(box);
+      else if (id === "descQuiz") renderDescQuiz(box);
+      else if (id === "homework") renderHomework(box);
+      else if (id === "report") renderReport(box);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function appendClaimBar(container, key, label) {
+      const bar = document.createElement("div");
+      bar.className = "xp-claim-bar";
+      const claimed = Boolean(state.claimed[key]);
+      bar.innerHTML = `
+        <span style="font-size:0.9rem; color:var(--muted);">امتیاز این بخش: <strong>${XP_MAP[key]} XP</strong></span>
+        <button class="btn ${claimed ? "btn-success" : ""}" ${claimed ? "disabled" : ""} id="claimBtn_${key}">
+          ${claimed ? "امتیاز ثبت شده است" : (label || "ثبت امتیاز این بخش")}
+        </button>
+      `;
+      container.appendChild(bar);
+      if (!claimed) {
+        bar.querySelector(`#claimBtn_${key}`).onclick = (e) => {
+          if (claimXP(key)) {
+            e.target.disabled = true;
+            e.target.classList.add("btn-success");
+            e.target.textContent = "امتیاز ثبت شده است";
+          }
+        };
+      }
+    }
+
+    /* =========================================================================
+       بخش ۱: آموزش جامع
+    ========================================================================= */
+    function renderLessons(box) {
+      const tabs = document.createElement("div");
+      tabs.className = "tabs";
+      const content = document.createElement("div");
+
+      function show(idx) {
+        tabs.querySelectorAll(".tab-btn").forEach((b, i) => b.classList.toggle("active", i === idx));
+        content.innerHTML = LESSONS[idx].html;
+      }
+
+      LESSONS.forEach((l, i) => {
+        const b = document.createElement("button");
+        b.className = "tab-btn";
+        b.textContent = l.title;
+        b.onclick = () => show(i);
+        tabs.appendChild(b);
+      });
+
+      box.appendChild(tabs);
+      box.appendChild(content);
+      show(0);
+      appendClaimBar(box, "lesson", "مطالعه کامل شد — ثبت امتیاز آموزش");
+    }
+
+    /* =========================================================================
+       بخش ۲: خلاصه هوشمند و فلش‌کارت
+    ========================================================================= */
+    function renderSummary(box) {
+      box.innerHTML = `
+        <div class="info-card">
+          <h3>نقشه مرور سریع فصل اول (حرکت بر خط راست)</h3>
+          <ul>
+            <li><strong>جابه‌جایی و سرعت متوسط:</strong> <span class="math">Δx = x<sub>2</sub> - x<sub>1</sub></span> و <span class="math">v<sub>av</sub> = Δx / Δt</span></li>
+            <li><strong>حرکت یکنواخت:</strong> <span class="math">x = v t + x<sub>0</sub></span> (نمودار <span class="math">x-t</span> خط راست).</li>
+            <li><strong>حرکت با شتاب ثابت:</strong> <span class="math">v = a t + v<sub>0</sub></span> | <span class="math">x = ½ a t<sup>2</sup> + v<sub>0</sub> t + x<sub>0</sub></span> | <span class="math">v<sup>2</sup> - v<sub>0</sub><sup>2</sup> = 2 a Δx</span>.</li>
+            <li><strong>قانون نمودارها:</strong> شیب <span class="math">x-t</span> = سرعت | شیب <span class="math">v-t</span> = شتاب | سطح زیر <span class="math">v-t</span> = جابه‌جایی | سطح زیر <span class="math">a-t</span> = تغییرات سرعت.</li>
+          </ul>
+        </div>
+        <h3 style="color:var(--neon-cyan); margin:14px 0 8px;">فلش‌کارت‌های مرور (برای دیدن پاسخ کلیک کنید)</h3>
+        <div class="flash-grid" id="fcGrid"></div>
+      `;
+      const g = box.querySelector("#fcGrid");
+      FLASHCARDS.forEach(fc => {
+        const d = document.createElement("div");
+        d.className = "flashcard";
+        d.innerHTML = `<div><strong>${fc.q}</strong></div><div class="fc-ans hidden">${fc.a}</div>`;
+        d.onclick = () => d.querySelector(".fc-ans").classList.toggle("hidden");
+        g.appendChild(d);
+      });
+      appendClaimBar(box, "summary", "ثبت امتیاز خلاصه هوشمند");
+    }
+
+    /* =========================================================================
+       بخش ۳: نکات تشریحی
+    ========================================================================= */
+    function renderDescTips(box) {
+      box.innerHTML = `
+        <div class="info-card">
+          <h3>اصول کسب نمره کامل در امتحان نهایی و تشریحی</h3>
+          <ul>
+            <li><strong>گام ۱ (تبدیل یکا):</strong> پیش از جایگذاری در فرمول‌ها، تمام سرعت‌های <span class="math">km/h</span> را با تقسیم بر <span class="math">3.6</span> به <span class="math">m/s</span> تبدیل کنید.</li>
+            <li><strong>گام ۲ (انتخاب معادله):</strong> اگر زمان داده نشده باشد، از معادله مستقل از زمان (<span class="math">v<sup>2</sup> - v<sub>0</sub><sup>2</sup> = 2aΔx</span>) و اگر شتاب مجهول باشد، از معادله مستقل از شتاب استفاده کنید.</li>
+            <li><strong>گام ۳ (علامت بردارها):</strong> در مسائل حرکت با تغییر جهت یا ترمز، به علامت مثبت و منفی سرعت و شتاب دقت کنید.</li>
+          </ul>
+        </div>
+      `;
+      appendClaimBar(box, "descriptiveTips", "ثبت امتیاز نکات تشریحی");
+    }
+
+    /* =========================================================================
+       بخش ۴: نکات تستی و تله‌های طراح
+    ========================================================================= */
+    function renderTestTips(box) {
+      box.innerHTML = `
+        <div class="info-card">
+          <h3>تله‌های رایج طراحان سؤال</h3>
+          <ul>
+            <li><strong>تله ۱ (تفاوت مسافت و جابه‌جایی در نمودار <span class="math">v-t</span>):</strong> برای جابه‌جایی، مساحت زیر محور زمان را <strong>منفی</strong> در نظر می‌گیریم؛ اما برای مسافت طی‌شده، قدرمطلق تمام مساحت‌ها را با هم جمع می‌کنیم.</li>
+            <li><strong>تله ۲ (شتاب منفی همیشه کندشونده نیست):</strong> اگر هم سرعت و هم شتاب منفی باشند، حرکت در خلاف جهت محور ولی <strong>تندشونده</strong> است.</li>
+            <li><strong>تله ۳ (تفاوت «ثانیه چهارم» با «۴ ثانیه اول»):</strong> ثانیه چهارم یعنی بازه <span class="math">t = 3</span> تا <span class="math">t = 4</span> (یک ثانیه)، اما ۴ ثانیه اول یعنی از <span class="math">0</span> تا <span class="math">4</span>.</li>
+          </ul>
+        </div>
+      `;
+      appendClaimBar(box, "testTips", "ثبت امتیاز نکات تستی");
+    }
+
+    /* =========================================================================
+       بخش ۵: آزمایشگاه مجازی حرکت‌شناسی (۳ شبیه‌ساز)
+    ========================================================================= */
+    function renderLab(box) {
+      box.innerHTML = `
+        <div class="lab-box">
+          <h3 style="color:var(--neon-cyan);">آزمایشگاه ۱: شبیه‌ساز حرکت با شتاب ثابت و نمودار زنده <span class="math">x-t</span></h3>
+          <div class="lab-controls">
+            <div>
+              <label>سرعت اولیه <span class="math">v<sub>0</sub></span> (m/s): <strong id="lv0Lbl">4</strong></label>
+              <input id="lv0" type="range" min="-10" max="15" step="1" value="4" style="width:100%;" />
+            </div>
+            <div>
+              <label>شتاب <span class="math">a</span> (m/s²): <strong id="laLbl">-2</strong></label>
+              <input id="la" type="range" min="-6" max="6" step="0.5" value="-2" style="width:100%;" />
+            </div>
+            <div>
+              <label>مدت زمان <span class="math">t</span> (s): <strong id="ltLbl">6</strong></label>
+              <input id="lt" type="range" min="2" max="10" step="1" value="6" style="width:100%;" />
+            </div>
+          </div>
+          <canvas id="kinCanvas" class="lab-canvas" width="600" height="210"></canvas>
+          <div id="kinOut" style="padding:12px; border-radius:10px; background:rgba(56,189,248,0.12);"></div>
+        </div>
+
+        <div class="lab-box">
+          <h3 style="color:var(--neon-cyan);">آزمایشگاه ۲: مبدل سریع یکای سرعت (<span class="math">km/h ↔ m/s</span>)</h3>
+          <div class="lab-controls">
+            <div>
+              <label>مقدار سرعت:</label>
+              <input id="spVal" type="number" value="72" class="form-control" />
+            </div>
+            <div>
+              <label>تبدیل:</label>
+              <select id="spDir" class="form-control">
+                <option value="toMs">از km/h به m/s (تقسیم بر 3.6)</option>
+                <option value="toKmh">از m/s به km/h (ضرب در 3.6)</option>
+              </select>
+            </div>
+          </div>
+          <div id="spOut" style="padding:12px; border-radius:10px; background:rgba(168,85,247,0.14); margin-top:8px;"></div>
+        </div>
+
+        <div class="lab-box">
+          <h3 style="color:var(--neon-cyan);">آزمایشگاه ۳: تحلیل‌گر نوع حرکت (تندشونده / کندشونده)</h3>
+          <div class="lab-controls">
+            <div>
+              <label>سرعت لحظه‌ای <span class="math">v</span> (m/s):</label>
+              <input id="avV" type="number" value="-12" class="form-control" />
+            </div>
+            <div>
+              <label>شتاب لحظه‌ای <span class="math">a</span> (m/s²):</label>
+              <input id="avA" type="number" value="3" class="form-control" />
+            </div>
+          </div>
+          <div id="avOut" style="padding:12px; border-radius:10px; background:rgba(16,185,129,0.14); margin-top:8px;"></div>
+        </div>
+      `;
+
+      // آزمایشگاه ۱: نمودار زنده x-t
+      const c = box.querySelector("#kinCanvas");
+      const ctx = c.getContext("2d");
+      function drawKin() {
+        const v0 = parseFloat(box.querySelector("#lv0").value);
+        const a = parseFloat(box.querySelector("#la").value);
+        const tMax = parseFloat(box.querySelector("#lt").value);
+        box.querySelector("#lv0Lbl").textContent = v0;
+        box.querySelector("#laLbl").textContent = a;
+        box.querySelector("#ltLbl").textContent = tMax;
+
+        const vEnd = v0 + a * tMax;
+        const dx = 0.5 * a * tMax * tMax + v0 * tMax;
+        const tTurn = a !== 0 ? -v0 / a : -1;
+        const turnMsg = (tTurn > 0 && tTurn < tMax) ? `تغییر جهت در لحظه t = ${tTurn.toFixed(1)} s` : "بدون تغییر جهت در این بازه";
+
+        box.querySelector("#kinOut").innerHTML = `
+          معادله مکان: <span class="math">x = ${(0.5 * a).toFixed(1)}t<sup>2</sup> + (${v0})t</span> |
+          جابه‌جایی کل: <span class="math">Δx = ${dx.toFixed(1)} m</span> |
+          سرعت نهایی: <span class="math">v = ${vEnd.toFixed(1)} m/s</span> |
+          <strong>${turnMsg}</strong>
+        `;
+
+        ctx.clearRect(0, 0, c.width, c.height);
+        // محور افقی
+        ctx.strokeStyle = "rgba(148,163,184,0.4)";
+        ctx.beginPath();
+        ctx.moveTo(40, 105); ctx.lineTo(580, 105);
+        ctx.moveTo(40, 15); ctx.lineTo(40, 195);
+        ctx.stroke();
+
+        // محاسبه بیشینه دامنه برای مقیاس‌بندی
+        let maxAbs = 10;
+        for (let i = 0; i <= 100; i++) {
+          const ti = (tMax * i) / 100;
+          const xi = 0.5 * a * ti * ti + v0 * ti;
+          if (Math.abs(xi) > maxAbs) maxAbs = Math.abs(xi);
+        }
+
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        for (let i = 0; i <= 100; i++) {
+          const ti = (tMax * i) / 100;
+          const xi = 0.5 * a * ti * ti + v0 * ti;
+          const px = 40 + (i / 100) * 530;
+          const py = 105 - (xi / maxAbs) * 80;
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "12px Tahoma";
+        ctx.fillText("x(m)", 10, 22);
+        ctx.fillText("t(s)", 555, 122);
+      }
+      ["#lv0", "#la", "#lt"].forEach(s => box.querySelector(s).oninput = drawKin);
+      drawKin();
+
+      // آزمایشگاه ۲: مبدل سرعت
+      function calcSp() {
+        const v = parseFloat(box.querySelector("#spVal").value) || 0;
+        const dir = box.querySelector("#spDir").value;
+        if (dir === "toMs") {
+          box.querySelector("#spOut").innerHTML = `<span class="math">${v} km/h = ${(v / 3.6).toFixed(2)} m/s</span>`;
+        } else {
+          box.querySelector("#spOut").innerHTML = `<span class="math">${v} m/s = ${(v * 3.6).toFixed(2)} km/h</span>`;
+        }
+      }
+      ["#spVal", "#spDir"].forEach(s => box.querySelector(s).oninput = calcSp);
+      calcSp();
+
+      // آزمایشگاه ۳: نوع حرکت
+      function calcAv() {
+        const v = parseFloat(box.querySelector("#avV").value) || 0;
+        const a = parseFloat(box.querySelector("#avA").value) || 0;
+        let res = "";
+        if (a === 0) res = v === 0 ? "متحرک ساکن است." : "حرکت یکنواخت روی خط راست (شتاب صفر).";
+        else if (v * a > 0) res = "حرکت <strong>تندشونده</strong> است (سرعت و شتاب هم‌علامت).";
+        else if (v * a < 0) res = "حرکت <strong>کندشونده</strong> است (سرعت و شتاب مختلف‌العلامت).";
+        else res = "متحرک در لحظه شروع از سکون با شتاب غیرصفر است.";
+        box.querySelector("#avOut").innerHTML = `حاصل‌ضرب <span class="math">a · v = ${(a * v).toFixed(1)}</span> → ${res}`;
+      }
+      ["#avV", "#avA"].forEach(s => box.querySelector(s).oninput = calcAv);
+      calcAv();
+
+      appendClaimBar(box, "lab", "اتمام آزمایشگاه — ثبت امتیاز (30 XP)");
+    }
+
+    /* =========================================================================
+       بخش ۶: آزمون تستی ۳ سطحی (ضدتقلب — یک‌باره)
+    ========================================================================= */
+    function renderMcqQuiz(box) {
+      if (state.mcqDone) {
+        box.innerHTML = `
+          <div class="info-card" style="text-align:center;">
+            <h3>آزمون تستی شما قبلاً ثبت شده است</h3>
+            <p>سطح انتخابی: <strong>${state.mcqLevel}</strong></p>
+            <p>نتیجه: <strong>${state.mcqScore} از ${state.mcqTotal}</strong> (${Math.round((state.mcqScore / state.mcqTotal) * 100)}%)</p>
+          </div>
+        `;
+        appendClaimBar(box, "mcqQuiz", "امتیاز آزمون تستی ثبت شده است");
+        return;
+      }
+
+      box.innerHTML = `
+        <div class="info-card">
+          <h3>انتخاب سطح آزمون تستی</h3>
+          <p style="color:var(--muted); font-size:0.9rem; margin-bottom:12px;">توجه: پس از ثبت نهایی، امکان شرکت مجدد در آزمون وجود ندارد.</p>
+          <div style="display:flex; flex-wrap:wrap; gap:10px;">
+            <button class="btn btn-success" id="lvlEasy">سطح آسان</button>
+            <button class="btn btn-amber" id="lvlMed">سطح متوسط</button>
+            <button class="btn btn-danger" id="lvlHard">سطح سخت</button>
+          </div>
+        </div>
+        <div id="quizArea"></div>
+      `;
+
+      box.querySelector("#lvlEasy").onclick = () => startMcq("easy", "آسان");
+      box.querySelector("#lvlMed").onclick = () => startMcq("medium", "متوسط");
+      box.querySelector("#lvlHard").onclick = () => startMcq("hard", "سخت");
+
+      function startMcq(lvlKey, lvlLabel) {
+        const qs = [...MCQ_BANK[lvlKey]].sort(() => Math.random() - 0.5);
+        const answers = new Array(qs.length).fill(-1);
+        let timeLeft = 240;
+        const area = box.querySelector("#quizArea");
+        area.innerHTML = `<div style="margin-bottom:12px; color:var(--neon-amber); font-weight:bold;">زمان باقی‌مانده: <span id="qTimer">04:00</span></div>`;
+
+        qs.forEach((item, idx) => {
+          const card = document.createElement("div");
+          card.className = "q-card";
+          card.innerHTML = `<div><strong>سؤال ${idx + 1}:</strong> ${item.q}</div>`;
+          item.opts.forEach((op, oi) => {
+            const b = document.createElement("button");
+            b.className = "opt-btn";
+            b.textContent = `${oi + 1}) ${op}`;
+            b.onclick = () => {
+              answers[idx] = oi;
+              card.querySelectorAll(".opt-btn").forEach((x, xi) => x.classList.toggle("selected", xi === oi));
+            };
+            card.appendChild(b);
+          });
+          area.appendChild(card);
+        });
+
+        const subBtn = document.createElement("button");
+        subBtn.className = "btn btn-lg btn-success";
+        subBtn.textContent = "ثبت نهایی آزمون تستی و دریافت امتیاز";
+        area.appendChild(subBtn);
+
+        const iv = setInterval(() => {
+          timeLeft--;
+          const el = area.querySelector("#qTimer");
+          if (el) el.textContent = formatTime(Math.max(0, timeLeft));
+          if (timeLeft <= 0) {
+            clearInterval(iv);
+            finishMcq();
+          }
+        }, 1000);
+
+        function finishMcq() {
+          clearInterval(iv);
+          let correct = 0;
+          qs.forEach((item, idx) => {
+            if (answers[idx] === item.ans) correct++;
+          });
+          state.mcqDone = true;
+          state.mcqScore = correct;
+          state.mcqTotal = qs.length;
+          state.mcqLevel = lvlLabel;
+          saveState();
+          claimXP("mcqQuiz", `آزمون تستی ثبت شد (${correct} از ${qs.length}) — +50 XP`);
+
+          let reviewHtml = `<div class="info-card"><h3>نتیجه نهایی: ${correct} از ${qs.length} (${Math.round((correct / qs.length) * 100)}%)</h3></div>`;
+          qs.forEach((item, idx) => {
+            const ok = answers[idx] === item.ans;
+            reviewHtml += `
+              <div class="q-card" style="border-color:${ok ? "#10b981" : "#f43f5e"};">
+                <div><strong>سؤال ${idx + 1}:</strong> ${item.q}</div>
+                <div style="margin-top:6px; color:${ok ? "#34d399" : "#fb7185"};">
+                  پاسخ شما: ${answers[idx] >= 0 ? item.opts[answers[idx]] : "بدون پاسخ"} | پاسخ صحیح: ${item.opts[item.ans]}
+                </div>
+                <div style="margin-top:4px; font-size:0.86rem; color:#cbd5e1;">تحلیل: ${item.exp}</div>
+              </div>
+            `;
+          });
+          box.innerHTML = reviewHtml;
+          appendClaimBar(box, "mcqQuiz", "امتیاز آزمون تستی ثبت شده است");
+        }
+
+        subBtn.onclick = finishMcq;
+      }
+    }
+
+    /* =========================================================================
+       بخش ۷: آزمون تشریحی با موتور تصحیح هوشمند و کیبورد کامل
+    ========================================================================= */
+    function renderDescQuiz(box) {
+      if (state.descDone) {
+        box.innerHTML = `
+          <div class="info-card" style="text-align:center;">
+            <h3>آزمون تشریحی شما ثبت و تصحیح شده است</h3>
+            <p>نمره کسب‌شده: <strong>${state.descScore} از ${state.descTotal}</strong></p>
+            <p style="font-size:0.88rem; color:var(--muted); margin-top:8px;">${state.descDetails}</p>
+          </div>
+        `;
+        appendClaimBar(box, "descQuiz", "امتیاز آزمون تشریحی ثبت شده است");
+        return;
+      }
+
+      const syms = ["Δ", "×", "÷", "=", "²", "v", "a", "t", "/"];
+
+      const wrap = document.createElement("div");
+      DESC_QUESTIONS.forEach((dq) => {
+        const card = document.createElement("div");
+        card.className = "q-card";
+        card.innerHTML = `
+          <div style="margin-bottom:8px;"><strong>${dq.q}</strong> <span style="color:var(--neon-amber);">(${dq.maxScore} نمره)</span></div>
+          <div class="sym-bar"></div>
+          <textarea id="${dq.id}" rows="3" class="form-control" placeholder="پاسخ کامل خود را با حروف، اعداد و فرمول بنویسید..."></textarea>
+        `;
+        const ta = card.querySelector("textarea");
+        const sbar = card.querySelector(".sym-bar");
+        syms.forEach(s => {
+          const sb = document.createElement("button");
+          sb.type = "button";
+          sb.className = "sym-btn";
+          sb.textContent = s;
+          sb.onclick = () => {
+            ta.focus();
+            const start = ta.selectionStart || ta.value.length;
+            ta.value = ta.value.slice(0, start) + s + ta.value.slice(start);
+          };
+          sbar.appendChild(sb);
+        });
+        wrap.appendChild(card);
+      });
+
+      const btn = document.createElement("button");
+      btn.className = "btn btn-lg btn-success";
+      btn.textContent = "تصحیح هوشمند و ثبت نهایی آزمون تشریحی";
+      btn.onclick = () => {
+        let total = 0;
+        let feedbackHtml = "";
+        let detailsArr = [];
+
+        DESC_QUESTIONS.forEach((dq, i) => {
+          const ans = (box.querySelector(`#${dq.id}`).value || "").toLowerCase().replace(/\s+/g, " ").trim();
+          let qScore = 0;
+          let matched = [];
+          dq.keywords.forEach(kw => {
+            const hit = kw.words.some(w => ans.includes(w.toLowerCase()));
+            if (hit) {
+              qScore += kw.pts;
+              matched.push(kw.label);
+            }
+          });
+          qScore = Math.min(dq.maxScore, Math.round(qScore * 4) / 4);
+          total += qScore;
+          detailsArr.push(`س${i + 1}:${qScore}/${dq.maxScore}`);
+          feedbackHtml += `
+            <div class="q-card">
+              <div><strong>سؤال ${i + 1}:</strong> نمره شما <strong>${qScore} از ${dq.maxScore}</strong></div>
+              <div style="font-size:0.86rem; color:#34d399; margin-top:4px;">موارد صحیح تشخیص‌داده‌شده: ${matched.length ? matched.join("، ") : "موردی یافت نشد"}</div>
+              <div style="font-size:0.86rem; color:#cbd5e1; margin-top:4px;">پاسخ نمونه: ${dq.modelAns}</div>
+            </div>
+          `;
+        });
+
+        state.descDone = true;
+        state.descScore = Math.round(total * 4) / 4;
+        state.descDetails = detailsArr.join(" | ");
+        saveState();
+        claimXP("descQuiz", `آزمون تشریحی تصحیح شد (${state.descScore} از 20) — +35 XP`);
+        box.innerHTML = `<div class="info-card"><h3>نمره کل آزمون تشریحی: ${state.descScore} از 20</h3></div>` + feedbackHtml;
+        appendClaimBar(box, "descQuiz", "امتیاز آزمون تشریحی ثبت شده است");
+      };
+
+      box.appendChild(wrap);
+      box.appendChild(btn);
+    }
+
+    /* =========================================================================
+       بخش ۸: تکالیف و اطلاعیه‌ها
+    ========================================================================= */
+    function renderHomework(box) {
+      box.innerHTML = `
+        <div class="info-card">
+          <h3>تکالیف جلسه</h3>
+          <ul>${CONFIG.homeworkItems.map(h => `<li>${h}</li>`).join("")}</ul>
+        </div>
+        <div class="info-card">
+          <h3>اطلاعیه‌ها</h3>
+          <ul>${CONFIG.announcements.map(a => `<li>${a}</li>`).join("")}</ul>
+        </div>
+      `;
+      appendClaimBar(box, "homework", "مشاهده تکالیف — ثبت امتیاز (10 XP)");
+    }
+
+    /* =========================================================================
+       بخش ۹: ثبت و ارسال گزارش نهایی به Supabase
+    ========================================================================= */
+    function renderReport(box) {
+      const doneList = Object.keys(state.claimed).join("، ") || "هیچ بخشی";
+      const pct = getProgressPct();
+
+      box.innerHTML = `
+        <div class="info-card">
+          <h3>خلاصه عملکرد دانش‌آموز</h3>
+          <table class="styled-table">
+            <tbody>
+              <tr><th>نام دانش‌آموز</th><td>${state.studentName}</td></tr>
+              <tr><th>مدرسه و پایه</th><td>${CONFIG.schoolName} — پایه ${CONFIG.grade}</td></tr>
+              <tr><th>درس</th><td>${CONFIG.subject}</td></tr>
+              <tr><th>مجموع امتیاز (XP)</th><td>${state.xp} از ${CONFIG.maxXP}</td></tr>
+              <tr><th>درصد پیشرفت</th><td>${pct}%</td></tr>
+              <tr><th>مدت حضور</th><td>${formatTime(state.totalSeconds)}</td></tr>
+              <tr><th>آزمون تستی</th><td>${state.mcqDone ? `${state.mcqScore} از ${state.mcqTotal} (${state.mcqLevel})` : "انجام نشده"}</td></tr>
+              <tr><th>آزمون تشریحی</th><td>${state.descDone ? `${state.descScore} از ${state.descTotal}` : "انجام نشده"}</td></tr>
+              <tr><th>بخش‌های ثبت‌شده</th><td>${doneList}</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <button id="btnSendReport" class="btn btn-lg btn-success" ${state.reportSubmitted ? "disabled" : ""}>
+          ${state.reportSubmitted ? `گزارش با موفقیت ثبت شده است (${state.reportTime})` : "ثبت و ارسال گزارش"}
+        </button>
+      `;
+
+      const sendBtn = box.querySelector("#btnSendReport");
+      if (!state.reportSubmitted) {
+        sendBtn.onclick = async () => {
+          sendBtn.disabled = true;
+          sendBtn.textContent = "در حال ارسال به سامانه...";
+          const nowStr = new Date().toLocaleString("fa-IR");
+          const detailsText = [
+            `ورود: ${state.firstEntryTime || nowStr}`,
+            `ثبت گزارش: ${nowStr}`,
+            `مدت حضور: ${formatTime(state.totalSeconds)}`,
+            `دفعات ورود: ${state.loginCount}`,
+            `بخش‌ها: ${doneList}`,
+            `تستی: ${state.mcqDone ? `${state.mcqScore}/${state.mcqTotal} (${state.mcqLevel})` : "انجام نشده"}`,
+            `تشریحی: ${state.descDone ? `${state.descScore}/${state.descTotal} [${state.descDetails}]` : "انجام نشده"}`,
+            `XP کل: ${state.xp}/${CONFIG.maxXP}`,
+            `پیشرفت: ${pct}%`
+          ].join(" | ");
+
+          const payload = {
+            Student_name: state.studentName,
+            School_name: `${CONFIG.schoolName} - پایه ${CONFIG.grade}`,
+            Subject: CONFIG.subject,
+            Score: Number(state.xp),
+            Total_score: Number(CONFIG.maxXP),
+            Details: detailsText
+          };
+
+          try {
+            const res = await fetch(`${CONFIG.supabaseUrl}/rest/v1/Students`, {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "apikey": CONFIG.supabaseKey,
+                "Authorization": `Bearer ${CONFIG.supabaseKey}`,
+                "Prefer": "return=minimal"
+              },
+              body: JSON.stringify(payload)
+            });
+
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+            state.reportSubmitted = true;
+            state.reportTime = nowStr;
+            saveState();
+            sendBtn.textContent = `گزارش با موفقیت ثبت شده است (${nowStr})`;
+            playTone(880, 0.2);
+            showToast("گزارش عملکرد شما با موفقیت در سامانه ثبت شد.");
+          } catch (err) {
+            sendBtn.disabled = false;
+            sendBtn.textContent = "تلاش مجدد — ثبت و ارسال گزارش";
+            showToast("خطا در اتصال به اینترنت یا سرور. لطفاً دوباره تلاش کنید.");
+          }
+        };
+      }
+    }
+
+    /* =========================================================================
+       مقداردهی اولیه
+    ========================================================================= */
+    loadState();
+    document.getElementById("lockSchoolBadge").textContent = `${CONFIG.schoolName} — پایه ${CONFIG.grade}`;
+    document.getElementById("lockSubjectTitle").textContent = CONFIG.subject;
+    document.getElementById("lockScheduleText").textContent = `زمان فعال‌سازی: ${CONFIG.startDateLabel}`;
+    document.getElementById("inpSchool").value = CONFIG.schoolName;
+    document.getElementById("inpGrade").value = CONFIG.grade;
+    document.getElementById("inpSubject").value = CONFIG.subject;
+    document.getElementById("inpTeacher").value = CONFIG.teacherName;
+    document.getElementById("btnSound").textContent = state.soundOn ? "صدا: روشن" : "صدا: خاموش";
+
+    if (!checkLockStatus()) {
+      const lockInterval = setInterval(() => {
+        if (checkLockStatus()) clearInterval(lockInterval);
+      }, 1000);
+    }
+  </script>
+</body>
+</html>

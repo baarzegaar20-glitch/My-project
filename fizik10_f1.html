@@ -1,0 +1,1903 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>مرور فصل اول فیزیک دهم | مدرسه رستمانی طبل</title>
+  <style>
+    :root {
+      --bg-1: #070b14;
+      --bg-2: #0f172a;
+      --card: rgba(15, 23, 42, 0.72);
+      --card-hover: rgba(30, 41, 59, 0.85);
+      --border: rgba(56, 189, 248, 0.22);
+      --neon-cyan: #38bdf8;
+      --neon-purple: #a855f7;
+      --neon-emerald: #10b981;
+      --neon-amber: #f59e0b;
+      --neon-rose: #f43f5e;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --radius: 18px;
+      --shadow: 0 12px 35px rgba(0, 0, 0, 0.45);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      min-height: 100%;
+      font-family: Tahoma, "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top right, #13203d, var(--bg-1) 60%);
+      color: var(--text);
+      line-height: 1.85;
+      overflow-x: hidden;
+    }
+
+    #bgCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .app-wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 18px 14px 60px;
+    }
+
+    .glass {
+      background: var(--card);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .hidden { display: none !important; }
+
+    /* LTR Math & Physics Isolation */
+    .math {
+      direction: ltr;
+      unicode-bidi: isolate;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-family: "Times New Roman", Cambria, Georgia, serif;
+      font-size: 1.08em;
+      color: #7dd3fc;
+      background: rgba(56, 189, 248, 0.1);
+      padding: 2px 8px;
+      border-radius: 8px;
+      margin: 0 3px;
+      vertical-align: middle;
+    }
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      line-height: 1.15;
+      margin: 0 3px;
+      font-size: 0.95em;
+    }
+    .frac .num { border-bottom: 1.5px solid #7dd3fc; padding: 0 4px 1px; }
+    .frac .den { padding: 1px 4px 0; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border-radius: 12px;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.25), rgba(168, 85, 247, 0.25));
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+    }
+    .btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.4);
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.45), rgba(168, 85, 247, 0.45));
+    }
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+    }
+    .btn-success {
+      background: linear-gradient(135deg, #059669, #10b981);
+      border-color: #34d399;
+    }
+    .btn-danger {
+      background: linear-gradient(135deg, #be123c, #f43f5e);
+      border-color: #fb7185;
+    }
+    .btn-amber {
+      background: linear-gradient(135deg, #b45309, #f59e0b);
+      border-color: #fbbf24;
+    }
+    .btn-ghost {
+      background: rgba(148, 163, 184, 0.12);
+      border-color: rgba(148, 163, 184, 0.3);
+    }
+    .btn-lg { padding: 15px 28px; font-size: 1.05rem; width: 100%; }
+
+    /* Lock Screen */
+    .lock-container {
+      max-width: 780px;
+      margin: 24px auto;
+      padding: 28px 22px;
+      text-align: center;
+    }
+    .lock-badge {
+      display: inline-block;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: var(--neon-cyan);
+      font-size: 0.88rem;
+      margin-bottom: 14px;
+    }
+    .lock-title {
+      font-size: 1.55rem;
+      margin-bottom: 8px;
+      color: #fff;
+    }
+    .lock-sub {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-bottom: 22px;
+    }
+    .countdown-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin: 22px 0;
+    }
+    .cd-box {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 14px;
+      padding: 14px 6px;
+    }
+    .cd-num {
+      font-size: 1.8rem;
+      font-weight: bold;
+      color: var(--neon-cyan);
+      direction: ltr;
+    }
+    .cd-lbl { font-size: 0.82rem; color: var(--muted); margin-top: 4px; }
+
+    .guide-box {
+      text-align: right;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 14px;
+      padding: 18px;
+      margin-top: 22px;
+    }
+    .guide-box h3 {
+      color: var(--neon-cyan);
+      font-size: 1.05rem;
+      margin-bottom: 10px;
+    }
+    .guide-list {
+      list-style: none;
+      display: grid;
+      gap: 8px;
+      font-size: 0.9rem;
+      color: #cbd5e1;
+    }
+    .guide-list li::before {
+      content: "▪ ";
+      color: var(--neon-cyan);
+      font-weight: bold;
+    }
+    .lock-footer {
+      margin-top: 26px;
+      font-size: 0.78rem;
+      color: #64748b;
+      user-select: none;
+      cursor: default;
+    }
+
+    /* Login Screen */
+    .login-card {
+      max-width: 520px;
+      margin: 40px auto;
+      padding: 28px 22px;
+    }
+    .form-group { margin-bottom: 16px; }
+    .form-group label {
+      display: block;
+      font-size: 0.9rem;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+    .form-control {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      background: rgba(15, 23, 42, 0.85);
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.96rem;
+      outline: none;
+    }
+    .form-control:focus { border-color: var(--neon-cyan); box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18); }
+    .form-control[readonly] { opacity: 0.75; background: rgba(30, 41, 59, 0.6); }
+
+    /* Top Bar */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      margin-bottom: 18px;
+    }
+    .user-meta h2 { font-size: 1.12rem; color: #fff; }
+    .user-meta p { font-size: 0.84rem; color: var(--muted); }
+    .stats-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .stat-pill {
+      padding: 6px 12px;
+      border-radius: 10px;
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      font-size: 0.85rem;
+      font-weight: bold;
+    }
+    .progress-wrap {
+      width: 100%;
+      height: 10px;
+      background: rgba(15, 23, 42, 0.9);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+      border: 1px solid rgba(56, 189, 248, 0.2);
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--neon-cyan), var(--neon-purple), var(--neon-emerald));
+      transition: width 0.4s ease;
+    }
+
+    /* Dashboard Grid */
+    .dash-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+    .dash-card {
+      padding: 20px 18px;
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .dash-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--neon-cyan);
+      background: var(--card-hover);
+    }
+    .dash-icon { font-size: 1.8rem; }
+    .dash-title { font-size: 1.05rem; font-weight: bold; color: #fff; }
+    .dash-status {
+      font-size: 0.8rem;
+      padding: 4px 10px;
+      border-radius: 8px;
+      align-self: flex-start;
+      background: rgba(148, 163, 184, 0.16);
+      color: #cbd5e1;
+    }
+    .dash-status.done {
+      background: rgba(16, 185, 129, 0.2);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+    }
+
+    /* Section View */
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+    }
+    .section-body { padding: 22px 18px; }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .tab-btn {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: rgba(15, 23, 42, 0.7);
+      color: #cbd5e1;
+      font-family: inherit;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: var(--neon-cyan);
+      color: #fff;
+      font-weight: bold;
+    }
+
+    .info-card {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .info-card h3 { color: var(--neon-cyan); font-size: 1.02rem; margin-bottom: 8px; }
+    .info-card h4 { color: var(--neon-amber); font-size: 0.95rem; margin: 10px 0 6px; }
+    .info-card ul { padding-right: 20px; }
+    .info-card li { margin-bottom: 6px; }
+
+    .styled-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0;
+      font-size: 0.9rem;
+    }
+    .styled-table th, .styled-table td {
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      padding: 9px 10px;
+      text-align: center;
+    }
+    .styled-table th { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; }
+
+    /* Flashcards */
+    .flash-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 12px;
+      margin: 14px 0;
+    }
+    .flashcard {
+      background: rgba(30, 41, 59, 0.75);
+      border: 1px solid rgba(168, 85, 247, 0.35);
+      border-radius: 14px;
+      padding: 16px;
+      min-height: 125px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .flashcard:hover { transform: scale(1.02); border-color: var(--neon-cyan); }
+    .flashcard .fc-ans { color: #34d399; margin-top: 8px; font-size: 0.9rem; }
+
+    /* Lab */
+    .lab-box {
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .lab-controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin: 12px 0;
+    }
+    .lab-canvas {
+      width: 100%;
+      max-width: 100%;
+      background: #09101f;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      display: block;
+      margin: 12px 0;
+    }
+
+    /* Quiz & Descriptive */
+    .q-card {
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .opt-btn {
+      display: block;
+      width: 100%;
+      text-align: right;
+      padding: 10px 14px;
+      margin-top: 8px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: rgba(30, 41, 59, 0.65);
+      color: #f1f5f9;
+      font-family: inherit;
+      font-size: 0.93rem;
+      cursor: pointer;
+    }
+    .opt-btn.selected {
+      border-color: var(--neon-cyan);
+      background: rgba(56, 189, 248, 0.22);
+    }
+    .opt-btn.correct { border-color: #10b981; background: rgba(16, 185, 129, 0.25); }
+    .opt-btn.wrong { border-color: #f43f5e; background: rgba(244, 63, 94, 0.22); }
+
+    .sym-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 8px 0;
+    }
+    .sym-btn {
+      padding: 5px 11px;
+      border-radius: 8px;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: rgba(15, 23, 42, 0.9);
+      color: #7dd3fc;
+      font-family: "Times New Roman", serif;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    .sym-btn:hover { background: rgba(56, 189, 248, 0.25); }
+
+    .xp-claim-bar {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px dashed rgba(148, 163, 184, 0.3);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      z-index: 999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-box {
+      width: 100%;
+      max-width: 420px;
+      padding: 22px;
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid var(--neon-cyan);
+      color: #fff;
+      padding: 10px 20px;
+      border-radius: 12px;
+      z-index: 1000;
+      font-size: 0.9rem;
+      transition: transform 0.28s ease;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.5);
+    }
+    #toast.show { transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 600px) {
+      .countdown-grid { grid-template-columns: repeat(2, 1fr); }
+      .lock-title { font-size: 1.28rem; }
+      .topbar { padding: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="bgCanvas"></canvas>
+
+  <div class="app-wrap">
+    <!-- ==================== ۱. صفحه قفل زمانی ==================== -->
+    <section id="lockScreen" class="glass lock-container">
+      <div class="lock-badge" id="lockSchoolBadge"></div>
+      <h1 class="lock-title" id="lockSubjectTitle"></h1>
+      <p class="lock-sub" id="lockScheduleText"></p>
+
+      <div class="countdown-grid">
+        <div class="cd-box"><div class="cd-num" id="cdDays">00</div><div class="cd-lbl">روز</div></div>
+        <div class="cd-box"><div class="cd-num" id="cdHours">00</div><div class="cd-lbl">ساعت</div></div>
+        <div class="cd-box"><div class="cd-num" id="cdMins">00</div><div class="cd-lbl">دقیقه</div></div>
+        <div class="cd-box"><div class="cd-num" id="cdSecs">00</div><div class="cd-lbl">ثانیه</div></div>
+      </div>
+
+      <p style="font-size:0.9rem; color:#94a3b8;">
+        سامانه در زمان مقرر به صورت خودکار فعال می‌شود و پس از فعال‌سازی به صورت دائمی در دسترس خواهد بود.
+      </p>
+
+      <div class="guide-box">
+        <h3>راهنمای استفاده از سامانه، کسب امتیاز و ثبت گزارش نهایی</h3>
+        <ul class="guide-list">
+          <li>پس از باز شدن قفل زمانی، نام و نام خانوادگی خود را به صورت دقیق وارد کرده و وارد داشبورد شوید.</li>
+          <li>در هر بخش آموزشی، پس از مطالعه یا انجام فعالیت، دکمه <strong>«ثبت امتیاز این بخش»</strong> را بزنید تا امتیاز (XP) شما ثبت شود.</li>
+          <li>هر فعالیت فقط یک بار امتیاز دارد و بازخوانی صفحه (Refresh) باعث افزایش مجدد امتیاز نمی‌شود.</li>
+          <li>آزمون تستی و آزمون تشریحی پس از ثبت نهایی قفل می‌شوند؛ پیش از ثبت، پاسخ‌های خود را بررسی کنید.</li>
+          <li>در پایان، وارد بخش <strong>«ثبت و ارسال گزارش نهایی»</strong> شده و دکمه ثبت گزارش را بزنید تا عملکرد شما در سامانه ثبت شود.</li>
+        </ul>
+      </div>
+
+      <div class="lock-footer" id="secretTrigger">نسخه ۱.۰.۰ — سامانه جامع آموزشی فیزیک</div>
+    </section>
+
+    <!-- ==================== ۲. صفحه ورود ==================== -->
+    <section id="loginScreen" class="glass login-card hidden">
+      <h2 style="text-align:center; margin-bottom:6px; color:var(--neon-cyan);">ورود به سامانه آموزشی</h2>
+      <p style="text-align:center; font-size:0.88rem; color:var(--muted); margin-bottom:20px;">
+        لطفاً نام و نام خانوادگی خود را دقیق وارد نمایید.
+      </p>
+      <div class="form-group">
+        <label for="inpName">نام و نام خانوادگی (اجباری):</label>
+        <input id="inpName" type="text" class="form-control" placeholder="مثال: علی محمدی" autocomplete="name" />
+      </div>
+      <div class="form-group">
+        <label>مدرسه:</label>
+        <input id="inpSchool" type="text" class="form-control" readonly />
+      </div>
+      <div class="form-group">
+        <label>پایه تحصیلی:</label>
+        <input id="inpGrade" type="text" class="form-control" readonly />
+      </div>
+      <div class="form-group">
+        <label>درس:</label>
+        <input id="inpSubject" type="text" class="form-control" readonly />
+      </div>
+      <div class="form-group">
+        <label>دبیر:</label>
+        <input id="inpTeacher" type="text" class="form-control" readonly />
+      </div>
+      <button id="btnLogin" class="btn btn-lg">ورود به داشبورد آموزشی</button>
+    </section>
+
+    <!-- ==================== ۳. محیط اصلی (داشبورد + بخش‌ها) ==================== -->
+    <main id="mainApp" class="hidden">
+      <header class="glass topbar">
+        <div class="user-meta">
+          <h2 id="topStudentName"></h2>
+          <p id="topMetaInfo"></p>
+        </div>
+        <div class="stats-bar">
+          <div class="stat-pill" style="color:var(--neon-cyan);">امتیاز: <span id="topXP">0</span> / <span id="topMaxXP">190</span> XP</div>
+          <div class="stat-pill" style="color:var(--neon-emerald);">پیشرفت: <span id="topPct">0</span>%</div>
+          <div class="stat-pill" style="color:var(--neon-amber);">زمان حضور: <span id="topTime">00:00</span></div>
+          <button id="btnSound" class="btn btn-ghost" style="padding:6px 12px; font-size:0.82rem;">صدا: روشن</button>
+        </div>
+        <div class="progress-wrap"><div class="progress-fill" id="topProgressFill"></div></div>
+      </header>
+
+      <!-- داشبورد -->
+      <section id="dashboardView">
+        <div class="dash-grid" id="dashGrid"></div>
+      </section>
+
+      <!-- نمای داخلی هر بخش -->
+      <section id="sectionView" class="glass section-body hidden">
+        <div class="section-header">
+          <h2 id="secTitle" style="color:var(--neon-cyan); font-size:1.2rem;"></h2>
+          <button id="btnBackDash" class="btn btn-ghost">بازگشت به داشبورد</button>
+        </div>
+        <div id="secContent"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- مودال مخفی پنل دبیر -->
+  <div id="teacherModal" class="modal-backdrop hidden">
+    <div class="glass modal-box">
+      <h3 style="color:var(--neon-cyan); margin-bottom:12px;">پنل مدیریت دبیر</h3>
+      <div id="teacherAuthBox">
+        <div class="form-group">
+          <label for="teacherPass">رمز مدیریت:</label>
+          <input id="teacherPass" type="password" class="form-control" placeholder="رمز را وارد کنید" />
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button id="btnTeacherAuth" class="btn" style="flex:1;">تأیید</button>
+          <button id="btnCloseModal" class="btn btn-ghost">بستن</button>
+        </div>
+      </div>
+      <div id="teacherActionsBox" class="hidden" style="display:grid; gap:10px;">
+        <button id="btnUnlockNow" class="btn btn-success">باز کردن فوری قفل زمانی</button>
+        <button id="btnRelock" class="btn btn-amber">بازگردانی قفل زمانی به حالت اولیه</button>
+        <button id="btnResetAll" class="btn btn-danger">ریست کامل داده‌ها و آزمون‌های این دستگاه</button>
+        <button id="btnCloseModal2" class="btn btn-ghost">بستن پنل</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    /* =========================================================================
+       تنظیمات متغیرهای پروژه (مخصوص دبیر — بدون نیاز به تغییر سایر بخش‌های کد)
+    ========================================================================= */
+    const CONFIG = {
+      schoolName: "مدرسه رستمانی طبل",
+      grade: "دهم",
+      subject: "مرور فصل اول فیزیک دهم",
+      teacherName: "برزگری",
+      // تاریخ و ساعت شروع: یکشنبه ۲۲ آذر ۱۴۰۵ ساعت ۰۸:۵۵ صبح (به وقت ایران +03:30)
+      startDateISO: "2026-12-13T08:55:00+03:30",
+      startDateLabel: "یکشنبه ۲۲ آذر ساعت ۰۸:۵۵ صبح",
+      endDateISO: null, // پس از شروع برای همیشه فعال است
+      teacherCode: "9162",
+      supabaseUrl: "https://tpwdrzwfzdbmwqlblntu.supabase.co",
+      supabaseKey: "sb_publishable_ASPIzP1XV1iSweCV43Oy9Q_PCkz5htN",
+      storageKey: "phys10_ch1_rostamani_v1",
+      maxXP: 190,
+      enabledSections: {
+        lesson: true,
+        summary: true,
+        descriptiveTips: true,
+        testTips: true,
+        lab: true,
+        mcqQuiz: true,
+        descQuiz: true,
+        homework: true,
+        report: true
+      },
+      sessionLink: "",
+      homeworkItems: [
+        "حل ۵ تمرین تبدیل یکای زنجیره‌ای با پیشوندهای SI و نوشتن پاسخ به صورت نمادگذاری علمی.",
+        "اندازه‌گیری طول یک جسم با خط‌کش میلی‌متری و گزارش آن به همراه خطای اندازه‌گیری.",
+        "محاسبه چگالی یک جسم توخالی و تعیین حجم حفره درونی آن."
+      ],
+      announcements: [
+        "پس از اتمام مطالعه تمامی بخش‌ها و شرکت در آزمون‌ها، حتماً از بخش «ثبت و ارسال گزارش نهایی» عملکرد خود را ثبت نمایید.",
+        "در پاسخ‌های تشریحی، نوشتن فرمول، جایگذاری اعداد و ذکر یکای نهایی الزامی است."
+      ]
+    };
+
+    /* =========================================================================
+       داده‌های آموزشی فصل اول فیزیک دهم (بدون افشای منبع)
+    ========================================================================= */
+    const LESSONS = [
+      {
+        title: "۱. فیزیک و مدل‌سازی",
+        html: `
+          <div class="info-card">
+            <h3>مفهوم مدل‌سازی در فیزیک</h3>
+            <p>در فیزیک برای بررسی پدیده‌های پیچیده طبیعی، از جزئیات کم‌اهمیت چشم‌پوشی می‌کنیم و یک نسخه ساده و قابل محاسبه از پدیده می‌سازیم؛ به این فرآیند <strong>مدل‌سازی</strong> گفته می‌شود.</p>
+            <ul>
+              <li><strong>فرض‌های متداول در مدل‌سازی حرکت توپ:</strong> چشم‌پوشی از مقاومت هوا، در نظر گرفتن توپ به عنوان یک ذره نقطه‌ای، و ثابت فرض کردن نیروی گرانش در ارتفاع‌های نزدیک به سطح زمین.</li>
+              <li><strong>مدل‌سازی نور:</strong> نمایش باریکه نور به صورت پرتوهای موازی یا واگرا با خط‌های راست پیکان‌دار.</li>
+              <li><strong>تفاوت اصل و قانون:</strong> قانون رابطه‌ای است که از مشاهدات و آزمایش‌های مکرر به دست می‌آید و اغلب به صورت ریاضی بیان می‌شود؛ اصل قاعده‌ای بنیادی است که در گستره وسیعی از پدیده‌ها به کار می‌رود (مانند اصل پایستگی انرژی مکانیکی).</li>
+            </ul>
+            <h4>اشتباه رایج:</h4>
+            <p>مدل‌سازی به معنای نادیده گرفتن عوامل اصلی نیست؛ فقط عواملی حذف می‌شوند که اثر آن‌ها در دقت مورد نظر ناچیز است.</p>
+          </div>
+        `
+      },
+      {
+        title: "۲. کمیت‌ها و یکاهای SI",
+        html: `
+          <div class="info-card">
+            <h3>کمیت‌های نرده‌ای و برداری</h3>
+            <ul>
+              <li><strong>کمیت نرده‌ای:</strong> تنها با یک عدد و یکا به طور کامل مشخص می‌شود؛ مانند جرم، زمان، دما، تندی، مسافت و چگالی.</li>
+              <li><strong>کمیت برداری:</strong> علاوه بر بزرگی (عدد و یکا)، دارای جهت نیز هست؛ مانند جابه‌جایی، سرعت، شتاب و نیرو.</li>
+            </ul>
+            <h3>کمیت‌های اصلی و فرعی در دستگاه بین‌المللی (SI)</h3>
+            <table class="styled-table">
+              <thead><tr><th>کمیت اصلی</th><th>یکا در SI</th><th>نماد</th></tr></thead>
+              <tbody>
+                <tr><td>طول</td><td>متر</td><td><span class="math">m</span></td></tr>
+                <tr><td>جرم</td><td>کیلوگرم</td><td><span class="math">kg</span></td></tr>
+                <tr><td>زمان</td><td>ثانیه</td><td><span class="math">s</span></td></tr>
+                <tr><td>دما</td><td>کلوین</td><td><span class="math">K</span></td></tr>
+                <tr><td>جریان الکتریکی</td><td>آمپر</td><td><span class="math">A</span></td></tr>
+                <tr><td>مقدار ماده</td><td>مول</td><td><span class="math">mol</span></td></tr>
+                <tr><td>شدت روشنایی</td><td>کاندلا (شمع)</td><td><span class="math">cd</span></td></tr>
+              </tbody>
+            </table>
+            <p><strong>کمیت فرعی:</strong> کمیتی که یکای آن از ترکیب یکاهای اصلی ساخته می‌شود؛ مانند مساحت (<span class="math">m<sup>2</sup></span>)، حجم (<span class="math">m<sup>3</sup></span>)، سرعت (<span class="math">m/s</span>) و چگالی (<span class="math">kg/m<sup>3</sup></span>).</p>
+            <p><strong>آهنگ تغییر:</strong> نسبت تغییر هر کمیت به زمان را آهنگ آن کمیت می‌نامند.</p>
+          </div>
+        `
+      },
+      {
+        title: "۳. تبدیل یکا و نمادگذاری علمی",
+        html: `
+          <div class="info-card">
+            <h3>پیشوندهای مهم SI</h3>
+            <table class="styled-table">
+              <thead><tr><th>پیشوند</th><th>نماد</th><th>ضریب</th><th>پیشوند</th><th>نماد</th><th>ضریب</th></tr></thead>
+              <tbody>
+                <tr><td>ترا</td><td><span class="math">T</span></td><td><span class="math">10<sup>12</sup></span></td><td>دسی</td><td><span class="math">d</span></td><td><span class="math">10<sup>-1</sup></span></td></tr>
+                <tr><td>گیگا</td><td><span class="math">G</span></td><td><span class="math">10<sup>9</sup></span></td><td>سانتی</td><td><span class="math">c</span></td><td><span class="math">10<sup>-2</sup></span></td></tr>
+                <tr><td>مگا</td><td><span class="math">M</span></td><td><span class="math">10<sup>6</sup></span></td><td>میلی</td><td><span class="math">m</span></td><td><span class="math">10<sup>-3</sup></span></td></tr>
+                <tr><td>کیلو</td><td><span class="math">k</span></td><td><span class="math">10<sup>3</sup></span></td><td>میکرو</td><td><span class="math">μ</span></td><td><span class="math">10<sup>-6</sup></span></td></tr>
+                <tr><td>هکتو</td><td><span class="math">h</span></td><td><span class="math">10<sup>2</sup></span></td><td>نانو</td><td><span class="math">n</span></td><td><span class="math">10<sup>-9</sup></span></td></tr>
+                <tr><td>دکا</td><td><span class="math">da</span></td><td><span class="math">10<sup>1</sup></span></td><td>پیکو</td><td><span class="math">p</span></td><td><span class="math">10<sup>-12</sup></span></td></tr>
+              </tbody>
+            </table>
+            <h3>روش تبدیل یکای زنجیره‌ای</h3>
+            <p>مقدار اولیه را در کسرهایی برابر با <span class="math">1</span> (ضریب تبدیل) ضرب می‌کنیم تا یکای قبلی خط خورده و یکای جدید باقی بماند:</p>
+            <p>مثال: تبدیل <span class="math">72 km/h</span> به <span class="math">m/s</span>:</p>
+            <p><span class="math">72 <span class="frac"><span class="num">km</span><span class="den">h</span></span> × <span class="frac"><span class="num">1000 m</span><span class="den">1 km</span></span> × <span class="frac"><span class="num">1 h</span><span class="den">3600 s</span></span> = 20 m/s</span></p>
+            <h3>نمادگذاری علمی</h3>
+            <p>نمایش عدد به صورت <span class="math">a × 10<sup>n</sup></span> که در آن <span class="math">1 ≤ a &lt; 10</span> و <span class="math">n</span> عددی صحیح است. در تبدیل یکا و نمادگذاری علمی نباید تعداد ارقام بامعنا تغییر کند.</p>
+          </div>
+        `
+      },
+      {
+        title: "۴. دقت، خطا و ارقام بامعنا",
+        html: `
+          <div class="info-card">
+            <h3>دقت و خطای ابزارهای اندازه‌گیری</h3>
+            <ul>
+              <li><strong>دقت وسیله:</strong> کمینه تقسیم‌بندی (کوچک‌ترین مقداری که وسیله می‌تواند اندازه‌گیری کند).</li>
+              <li><strong>خطای ابزار مدرج (عقربه‌ای/خط‌کش):</strong> برابر با <span class="math">± <span class="frac"><span class="num">دقت</span><span class="den">2</span></span></span> است.</li>
+              <li><strong>خطای ابزار رقمی (دیجیتال):</strong> برابر با <span class="math">± 1</span> واحد از آخرین رقمی است که نمایش می‌دهد (یعنی <span class="math">± دقت</span>).</li>
+              <li><strong>نکته مهم گرد کردن خطا:</strong> خطا و عدد اندازه‌گیری‌شده باید هم‌مرتبه باشند (تعداد ارقام اعشار یکسان). اگر نصف دقت یک رقم اعشار بیشتر تولید کرد، خطا رو به بالا گرد می‌شود (مثلاً برای دقت <span class="math">0.05 mm</span>، نصف آن <span class="math">0.025</span> است که به <span class="math">±0.03 mm</span> گرد می‌شود).</li>
+            </ul>
+            <h3>قوانین ارقام بامعنا</h3>
+            <ul>
+              <li>تمام ارقام غیرصفر بامعنا هستند.</li>
+              <li>صفرهای بین ارقام غیرصفر بامعنا هستند (مثل <span class="math">1002</span> با ۴ رقم بامعنا).</li>
+              <li>صفرهای سمت چپ اولین رقم غیرصفر بامعنا <strong>نیستند</strong> (مثل <span class="math">0.00305</span> با ۳ رقم بامعنا).</li>
+              <li>در اعداد اعشاری، صفرهای سمت راست پس از ممیز بامعنا هستند (مثل <span class="math">0.10300</span> با ۵ رقم بامعنا).</li>
+            </ul>
+            <p><strong>میانگین‌گیری:</strong> برای کاهش خطا، اندازه‌گیری را تکرار کرده و میانگین می‌گیریم؛ داده‌ای که اختلاف فاحش با بقیه دارد (داده پرت) در میانگین‌گیری حذف می‌شود.</p>
+          </div>
+        `
+      },
+      {
+        title: "۵. تخمین مرتبه بزرگی",
+        html: `
+          <div class="info-card">
+            <h3>قاعده تخمین مرتبه بزرگی</h3>
+            <p>ابتدا عدد را به صورت نمادگذاری علمی <span class="math">x × 10<sup>n</sup></span> می‌نویسیم:</p>
+            <ul>
+              <li>اگر <span class="math">1 ≤ x &lt; 5</span> باشد، <span class="math">x ≈ 1</span> در نظر گرفته می‌شود و مرتبه بزرگی برابر <span class="math">10<sup>n</sup></span> است.</li>
+              <li>اگر <span class="math">5 ≤ x &lt; 10</span> باشد، <span class="math">x ≈ 10</span> در نظر گرفته می‌شود و مرتبه بزرگی برابر <span class="math">10<sup>n+1</sup></span> است.</li>
+            </ul>
+            <h4>مثال‌های حل‌شده:</h4>
+            <ul>
+              <li><span class="math">45 = 4.5 × 10<sup>1</sup> ≈ 1 × 10<sup>1</sup> = 10<sup>1</sup></span></li>
+              <li><span class="math">51 = 5.1 × 10<sup>1</sup> ≈ 10 × 10<sup>1</sup> = 10<sup>2</sup></span></li>
+              <li><span class="math">0.049 = 4.9 × 10<sup>-2</sup> ≈ 10<sup>-2</sup></span></li>
+              <li><span class="math">0.05 = 5 × 10<sup>-2</sup> ≈ 10 × 10<sup>-2</sup> = 10<sup>-1</sup></span></li>
+            </ul>
+          </div>
+        `
+      },
+      {
+        title: "۶. چگالی، حفره و مخلوط",
+        html: `
+          <div class="info-card">
+            <h3>تعریف و رابطه چگالی</h3>
+            <p>جرم یکای حجم هر ماده را <strong>چگالی</strong> آن ماده می‌نامند:</p>
+            <p><span class="math">ρ = <span class="frac"><span class="num">m</span><span class="den">V</span></span></span> &nbsp; که در آن <span class="math">m</span> جرم و <span class="math">V</span> حجم است.</p>
+            <ul>
+              <li>یکای چگالی در SI برابر <span class="math">kg/m<sup>3</sup></span> است. یکای رایج دیگر <span class="math">g/cm<sup>3</sup></span> می‌باشد.</li>
+              <li>تبدیل سریع: <span class="math">1 g/cm<sup>3</sup> = 1000 kg/m<sup>3</sup></span></li>
+              <li>چگالی جامدات معمولاً بیشتر از مایعات و چگالی مایعات بیشتر از گازهاست.</li>
+            </ul>
+            <h3>حجم حفره (فضای خالی درون جسم)</h3>
+            <p><span class="math">V<sub>حفره</sub> = V<sub>ظاهری</sub> - V<sub>واقعی</sub></span> &nbsp; که در آن <span class="math">V<sub>واقعی</sub> = <span class="frac"><span class="num">m</span><span class="den">ρ<sub>فلز</sub></span></span></span></p>
+            <h3>چگالی مخلوط (بدون تغییر حجم)</h3>
+            <p><span class="math">ρ<sub>مخلوط</sub> = <span class="frac"><span class="num">m<sub>1</sub> + m<sub>2</sub></span><span class="den">V<sub>1</sub> + V<sub>2</sub></span></span></span></p>
+            <p>چگالی مخلوط همواره بین چگالی اجزای تشکیل‌دهنده آن قرار دارد. اگر دو مایع با حجم برابر مخلوط شوند: <span class="math">ρ<sub>مخلوط</sub> = <span class="frac"><span class="num">ρ<sub>1</sub> + ρ<sub>2</sub></span><span class="den">2</span></span></span></p>
+          </div>
+        `
+      }
+    ];
+
+    const FLASHCARDS = [
+      { q: "یکای جرم و طول در SI چیست؟", a: "جرم: کیلوگرم (kg) — طول: متر (m)" },
+      { q: "خطای ابزار مدرج چگونه محاسبه می‌شود؟", a: "نصف کمینه تقسیم‌بندی (± دقت ÷ ۲)" },
+      { q: "خطای ابزار دیجیتال چیست؟", a: "± یک واحد از آخرین رقم نمایش‌داده‌شده (± دقت)" },
+      { q: "رابطه تبدیل g/cm³ به kg/m³ چیست؟", a: "ضرب در ۱۰۰۰ (1 g/cm³ = 1000 kg/m³)" },
+      { q: "مرتبه بزرگی عدد 0.052 چیست؟", a: "5.2 × 10⁻² → چون ۵.۲ ≥ ۵ است، می‌شود 10⁻¹" },
+      { q: "تعداد ارقام بامعنای 0.004050 چند تاست؟", a: "۴ رقم بامعنا (صفرهای سمت چپ بی‌معنا، صفر سمت راست اعشار بامعنا)" },
+      { q: "فرمول حجم حفره چیست؟", a: "V_حفره = V_ظاهری − (m / ρ)" },
+      { q: "تبدیل km/h به m/s چگونه است؟", a: "تقسیم بر ۳.۶" }
+    ];
+
+    const MCQ_BANK = {
+      easy: [
+        {
+          q: "کدام یک از کمیت‌های زیر جزء کمیت‌های اصلی در دستگاه SI است؟",
+          opts: ["نیرو", "سرعت", "جریان الکتریکی", "چگالی"],
+          ans: 2,
+          exp: "جریان الکتریکی (آمپر) یکی از ۷ کمیت اصلی SI است؛ بقیه فرعی هستند."
+        },
+        {
+          q: "تندی ۷۲ کیلومتر بر ساعت معادل چند متر بر ثانیه است؟",
+          opts: ["10", "15", "20", "25"],
+          ans: 2,
+          exp: "با تقسیم ۷۲ بر ۳.۶ مقدار ۲۰ متر بر ثانیه به دست می‌آید."
+        },
+        {
+          q: "چگالی مایعی برابر 0.8 g/cm³ است. این چگالی بر حسب kg/m³ کدام است؟",
+          opts: ["80", "800", "8000", "0.0008"],
+          ans: 1,
+          exp: "برای تبدیل g/cm³ به kg/m³ عدد را در ۱۰۰۰ ضرب می‌کنیم: 0.8 × 1000 = 800."
+        },
+        {
+          q: "تعداد ارقام بامعنا در عدد 0.02050 کدام است؟",
+          opts: ["3", "4", "5", "6"],
+          ans: 1,
+          exp: "صفرهای سمت چپ بامعنا نیستند، اما صفر میانی و صفر انتهایی پس از ممیز بامعنا هستند (۴ رقم)."
+        }
+      ],
+      medium: [
+        {
+          q: "نتیجه اندازه‌گیری یک خط‌کش میلی‌متری بر حسب سانتی‌متر کدام گزینه می‌تواند باشد؟",
+          opts: ["7.87 ± 0.01", "3.2 ± 0.05", "3.02 ± 0.05", "6.2 ± 0.01"],
+          ans: 2,
+          exp: "دقت خط‌کش 1 mm = 0.1 cm است؛ خطا برابر ±0.05 cm بوده و عدد اندازه‌گیری باید دو رقم اعشار داشته باشد."
+        },
+        {
+          q: "مرتبه بزرگی عدد 0.049 کدام است؟",
+          opts: ["10⁻¹", "10⁻²", "10⁻³", "10⁰"],
+          ans: 1,
+          exp: "0.049 = 4.9 × 10⁻²؛ چون 4.9 کمتر از ۵ است، مرتبه بزرگی 10⁻² می‌شود."
+        },
+        {
+          q: "جرم جسمی با حجم ظاهری 100 cm³ برابر 500 g است. اگر چگالی فلز آن 8 g/cm³ باشد، حجم حفره درونی آن چند cm³ است؟",
+          opts: ["37.5", "62.5", "25", "50"],
+          ans: 0,
+          exp: "حجم واقعی فلز: 500 ÷ 8 = 62.5 cm³. حجم حفره: 100 - 62.5 = 37.5 cm³."
+        },
+        {
+          q: "کدام گزینه می‌تواند نتیجه اندازه‌گیری یک ریزسنج با کمینه تقسیم‌بندی 0.05 mm باشد؟",
+          opts: ["5.203 ± 0.025", "5.20 ± 0.025", "5.20 ± 0.03", "5.203 ± 0.03"],
+          ans: 2,
+          exp: "نصف 0.05 برابر 0.025 است که به دلیل هم‌مرتبه نبودن با دقت، رو به بالا گرد شده و ±0.03 mm می‌شود."
+        }
+      ],
+      hard: [
+        {
+          q: "نتیجه اندازه‌گیری یک خط‌کش به صورت 35.8 ± 0.5 mm گزارش شده است. به ترتیب دقت ابزار، تعداد ارقام بامعنا و رقم غیرقطعی کدام است؟",
+          opts: ["0.5 mm , 4 , 8", "1 mm , 3 , 8", "1 mm , 2 , 5", "0.5 mm , 2 , 5"],
+          ans: 1,
+          exp: "چون خطا ±0.5 mm است، دقت 1 mm می‌باشد. عدد 35.8 دارای ۳ رقم بامعنا و آخرین رقم (۸) غیرقطعی است."
+        },
+        {
+          q: "12 g از مایعی با حجم 20 cm³ را با 18 g از مایع دیگری با حجم 30 cm³ مخلوط می‌کنیم (بدون تغییر حجم). چگالی مخلوط چند g/L است؟",
+          opts: ["0.6", "60", "600", "6000"],
+          ans: 2,
+          exp: "چگالی مخلوط: (12+18)/(20+30) = 30/50 = 0.6 g/cm³ که معادل 600 g/L است."
+        },
+        {
+          q: "قطعه فلزی با چگالی 7.8 g/cm³ را کاملاً در ظرف پر از الکل (چگالی 800 kg/m³) وارد می‌کنیم و 240 g الکل سرریز می‌شود. جرم قطعه فلز چند گرم است؟",
+          opts: ["234", "2.34", "23.4", "2340"],
+          ans: 3,
+          exp: "حجم الکل سرریز برابر حجم فلز است: V = 240 / 0.8 = 300 cm³. پس جرم فلز: m = 7.8 × 300 = 2340 g."
+        },
+        {
+          q: "درون مکعبی از آلیاژ با چگالی 6 g/cm³ حفره‌ای وجود دارد. اگر حجم ظاهری 400 cm³ و جرم 1500 g باشد، حجم حفره چند درصد حجم ظاهری است؟",
+          opts: ["25%", "37.5%", "50%", "62.5%"],
+          ans: 1,
+          exp: "حجم واقعی: 1500/6 = 250 cm³. حجم حفره: 150 cm³. درصد: (150/400)×100 = 37.5%."
+        }
+      ]
+    };
+
+    const DESC_QUESTIONS = [
+      {
+        id: "dq1",
+        q: "۱) چگالی قطعه‌ای به جرم ۴۴۰ گرم و حجم ۴۰ سانتی‌متر مکعب را بر حسب g/cm³ و kg/m³ حساب کنید (فرمول و مراحل را بنویسید).",
+        maxScore: 5,
+        keywords: [
+          { words: ["m/v", "ρ", "چگالی", "جرم", "حجم"], pts: 1.5, label: "نوشتن رابطه چگالی" },
+          { words: ["11", "۱۱"], pts: 2, label: "محاسبه صحیح عدد 11 g/cm³" },
+          { words: ["11000", "۱۱۰۰۰"], pts: 1.5, label: "تبدیل صحیح به 11000 kg/m³" }
+        ],
+        modelAns: "ρ = m / V = 440 / 40 = 11 g/cm³ = 11000 kg/m³"
+      },
+      {
+        id: "dq2",
+        q: "۲) روشی توضیح دهید که با یک خط‌کش میلی‌متری معمولی بتوان ضخامت یک برگ کاغذ را با دقت مناسب اندازه‌گیری کرد.",
+        maxScore: 5,
+        keywords: [
+          { words: ["تعداد", "برگ", "ورقه", "کاغذ", "روی هم", "دسته"], pts: 2, label: "قرار دادن تعداد زیادی برگ روی هم" },
+          { words: ["ضخامت", "اندازه", "خط‌کش", "خطکش"], pts: 1.5, label: "اندازه‌گیری ضخامت کل" },
+          { words: ["تقسیم", "نسبت", "تعداد"], pts: 1.5, label: "تقسیم ضخامت کل بر تعداد برگ‌ها" }
+        ],
+        modelAns: "تعداد مشخصی (مثلاً ۱۰۰ برگ) کاغذ را روی هم قرار داده، ضخامت کل را با خط‌کش اندازه می‌گیریم و عدد به دست آمده را بر تعداد برگ‌ها تقسیم می‌کنیم."
+      },
+      {
+        id: "dq3",
+        q: "۳) چرا کشتی‌های فولادی با وجود آنکه چگالی فولاد از آب بیشتر است، روی آب شناور می‌مانند؟",
+        maxScore: 5,
+        keywords: [
+          { words: ["فضا", "خالی", "هوا", "توخالی", "حفره"], pts: 2, label: "اشاره به فضای خالی و هوا درون کشتی" },
+          { words: ["چگالی کل", "چگالی متوسط", "کمتر", "کوچکتر", "آب"], pts: 3, label: "کمتر بودن چگالی کل کشتی از چگالی آب" }
+        ],
+        modelAns: "زیرا درون کشتی فضای خالی (پر از هوا) زیادی وجود دارد و در نتیجه چگالی کل (متوسط) کشتی از چگالی آب کمتر است."
+      },
+      {
+        id: "dq4",
+        q: "۴) تندی ۵۴ کیلومتر بر ساعت را به روش زنجیره‌ای به متر بر ثانیه تبدیل کنید.",
+        maxScore: 5,
+        keywords: [
+          { words: ["1000", "۱۰۰۰", "3600", "۳۶۰۰", "3.6", "۳.۶", "۳/۶"], pts: 2, label: "استفاده از ضریب تبدیل صحیح" },
+          { words: ["15", "۱۵"], pts: 3, label: "پاسخ نهایی 15 m/s" }
+        ],
+        modelAns: "54 × (1000 / 3600) = 15 m/s"
+      }
+    ];
+
+    /* =========================================================================
+       وضعیت سامانه و مدیریت LocalStorage (ضدتقلب)
+    ========================================================================= */
+    let state = {
+      unlockedOverride: false,
+      studentName: "",
+      loginCount: 0,
+      firstEntryTime: null,
+      totalSeconds: 0,
+      xp: 0,
+      claimed: {}, // { login:5, lesson:20, summary:10, descriptiveTips:15, testTips:15, lab:30, mcqQuiz:50, descQuiz:35, homework:10 }
+      mcqDone: false,
+      mcqScore: 0,
+      mcqTotal: 0,
+      mcqLevel: "",
+      descDone: false,
+      descScore: 0,
+      descTotal: 20,
+      descDetails: "",
+      reportSubmitted: false,
+      reportTime: null,
+      soundOn: true
+    };
+
+    const XP_MAP = {
+      login: 5,
+      lesson: 20,
+      summary: 10,
+      descriptiveTips: 15,
+      testTips: 15,
+      lab: 30,
+      mcqQuiz: 50,
+      descQuiz: 35,
+      homework: 10
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(CONFIG.storageKey);
+        if (raw) state = { ...state, ...JSON.parse(raw) };
+      } catch (e) {}
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(CONFIG.storageKey, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    /* =========================================================================
+       افکت صوتی کوتاه (Web Audio API کاملاً آفلاین)
+    ========================================================================= */
+    function playTone(freq = 580, dur = 0.12) {
+      if (!state.soundOn) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = freq;
+        gain.gain.value = 0.08;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + dur);
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 3200);
+    }
+
+    function claimXP(key, customMsg) {
+      if (state.claimed[key]) {
+        showToast("امتیاز این بخش قبلاً ثبت شده است.");
+        return false;
+      }
+      const pts = XP_MAP[key] || 0;
+      state.claimed[key] = pts;
+      state.xp = Object.values(state.claimed).reduce((a, b) => a + b, 0);
+      saveState();
+      updateTopBar();
+      playTone(740, 0.14);
+      showToast(customMsg || `امتیاز این بخش (+${pts} XP) با موفقیت ثبت شد.`);
+      return true;
+    }
+
+    function getProgressPct() {
+      return Math.min(100, Math.round((state.xp / CONFIG.maxXP) * 100));
+    }
+
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function updateTopBar() {
+      document.getElementById("topXP").textContent = state.xp;
+      document.getElementById("topMaxXP").textContent = CONFIG.maxXP;
+      const pct = getProgressPct();
+      document.getElementById("topPct").textContent = pct;
+      document.getElementById("topProgressFill").style.width = pct + "%";
+      document.getElementById("topTime").textContent = formatTime(state.totalSeconds);
+    }
+
+    /* =========================================================================
+       انیمیشن پس‌زمینه ذرات (60FPS Canvas)
+    ========================================================================= */
+    (function initParticles() {
+      const c = document.getElementById("bgCanvas");
+      const ctx = c.getContext("2d");
+      let w, h, pts = [];
+      function resize() {
+        w = c.width = window.innerWidth;
+        h = c.height = window.innerHeight;
+      }
+      window.addEventListener("resize", resize);
+      resize();
+      for (let i = 0; i < 48; i++) {
+        pts.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          vx: (Math.random() - 0.5) * 0.45,
+          vy: (Math.random() - 0.5) * 0.45,
+          r: Math.random() * 2 + 1
+        });
+      }
+      function loop() {
+        ctx.clearRect(0, 0, w, h);
+        for (let i = 0; i < pts.length; i++) {
+          const p = pts[i];
+          p.x += p.vx; p.y += p.vy;
+          if (p.x < 0 || p.x > w) p.vx *= -1;
+          if (p.y < 0 || p.y > h) p.vy *= -1;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(56, 189, 248, 0.45)";
+          ctx.fill();
+          for (let j = i + 1; j < pts.length; j++) {
+            const q = pts[j];
+            const d = Math.hypot(p.x - q.x, p.y - q.y);
+            if (d < 120) {
+              ctx.beginPath();
+              ctx.moveTo(p.x, p.y);
+              ctx.lineTo(q.x, q.y);
+              ctx.strokeStyle = `rgba(56, 189, 248, ${0.12 * (1 - d / 120)})`;
+              ctx.stroke();
+            }
+          }
+        }
+        requestAnimationFrame(loop);
+      }
+      loop();
+    })();
+
+    /* =========================================================================
+       قفل زمانی و پنل مخفی دبیر
+    ========================================================================= */
+    const startTs = new Date(CONFIG.startDateISO).getTime();
+
+    function isUnlocked() {
+      return state.unlockedOverride || Date.now() >= startTs;
+    }
+
+    function checkLockStatus() {
+      if (isUnlocked()) {
+        document.getElementById("lockScreen").classList.add("hidden");
+        if (state.studentName) {
+          enterMainApp();
+        } else {
+          document.getElementById("loginScreen").classList.remove("hidden");
+        }
+        return true;
+      }
+      const diff = Math.max(0, startTs - Date.now());
+      const d = Math.floor(diff / 86400000);
+      const h = Math.floor((diff % 86400000) / 3600000);
+      const m = Math.floor((diff % 3600000) / 60000);
+      const s = Math.floor((diff % 60000) / 1000);
+      document.getElementById("cdDays").textContent = String(d).padStart(2, "0");
+      document.getElementById("cdHours").textContent = String(h).padStart(2, "0");
+      document.getElementById("cdMins").textContent = String(m).padStart(2, "0");
+      document.getElementById("cdSecs").textContent = String(s).padStart(2, "0");
+      return false;
+    }
+
+    // پنل مخفی دبیر: ۵ کلیک سریع روی فوتر یا Ctrl+Shift+K
+    let tapCount = 0, tapTimer = null;
+    document.getElementById("secretTrigger").addEventListener("click", () => {
+      tapCount++;
+      clearTimeout(tapTimer);
+      tapTimer = setTimeout(() => tapCount = 0, 1400);
+      if (tapCount >= 5) {
+        tapCount = 0;
+        openTeacherModal();
+      }
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.ctrlKey && e.shiftKey && (e.key === "K" || e.key === "k")) {
+        e.preventDefault();
+        openTeacherModal();
+      }
+    });
+
+    function openTeacherModal() {
+      document.getElementById("teacherPass").value = "";
+      document.getElementById("teacherAuthBox").classList.remove("hidden");
+      document.getElementById("teacherActionsBox").classList.add("hidden");
+      document.getElementById("teacherModal").classList.remove("hidden");
+    }
+    function closeTeacherModal() {
+      document.getElementById("teacherModal").classList.add("hidden");
+    }
+    document.getElementById("btnCloseModal").onclick = closeTeacherModal;
+    document.getElementById("btnCloseModal2").onclick = closeTeacherModal;
+
+    document.getElementById("btnTeacherAuth").onclick = () => {
+      if (document.getElementById("teacherPass").value.trim() === CONFIG.teacherCode) {
+        document.getElementById("teacherAuthBox").classList.add("hidden");
+        document.getElementById("teacherActionsBox").classList.remove("hidden");
+      } else {
+        showToast("رمز وارد شده نادرست است.");
+      }
+    };
+    document.getElementById("btnUnlockNow").onclick = () => {
+      state.unlockedOverride = true;
+      saveState();
+      closeTeacherModal();
+      checkLockStatus();
+      showToast("قفل زمانی توسط دبیر باز شد.");
+    };
+    document.getElementById("btnRelock").onclick = () => {
+      state.unlockedOverride = false;
+      saveState();
+      location.reload();
+    };
+    document.getElementById("btnResetAll").onclick = () => {
+      localStorage.removeItem(CONFIG.storageKey);
+      location.reload();
+    };
+
+    /* =========================================================================
+       ورود و راه‌اندازی داشبورد
+    ========================================================================= */
+    let presenceTimer = null;
+
+    document.getElementById("btnLogin").onclick = () => {
+      const name = document.getElementById("inpName").value.trim();
+      if (name.length < 3) {
+        showToast("لطفاً نام و نام خانوادگی را کامل وارد نمایید.");
+        return;
+      }
+      state.studentName = name;
+      state.loginCount = (state.loginCount || 0) + 1;
+      if (!state.firstEntryTime) state.firstEntryTime = new Date().toLocaleString("fa-IR");
+      saveState();
+      claimXP("login", "ورود موفق (+5 XP)");
+      enterMainApp();
+    };
+
+    function enterMainApp() {
+      document.getElementById("loginScreen").classList.add("hidden");
+      document.getElementById("lockScreen").classList.add("hidden");
+      document.getElementById("mainApp").classList.remove("hidden");
+      document.getElementById("topStudentName").textContent = state.studentName;
+      document.getElementById("topMetaInfo").textContent = `${CONFIG.schoolName} | پایه ${CONFIG.grade} | ${CONFIG.subject} | دبیر: ${CONFIG.teacherName}`;
+      updateTopBar();
+      renderDashboard();
+      if (!presenceTimer) {
+        presenceTimer = setInterval(() => {
+          state.totalSeconds++;
+          if (state.totalSeconds % 5 === 0) saveState();
+          document.getElementById("topTime").textContent = formatTime(state.totalSeconds);
+        }, 1000);
+      }
+    }
+
+    document.getElementById("btnSound").onclick = () => {
+      state.soundOn = !state.soundOn;
+      saveState();
+      document.getElementById("btnSound").textContent = state.soundOn ? "صدا: روشن" : "صدا: خاموش";
+    };
+
+    const DASH_ITEMS = [
+      { id: "lesson", icon: "📘", title: "آموزش جامع فصل اول", xp: 20 },
+      { id: "summary", icon: "⚡", title: "خلاصه هوشمند و فلش‌کارت", xp: 10 },
+      { id: "descriptiveTips", icon: "✍️", title: "نکات امتحانات تشریحی", xp: 15 },
+      { id: "testTips", icon: "🎯", title: "نکات تستی و تله‌های طراح", xp: 15 },
+      { id: "lab", icon: "🧪", title: "آزمایشگاه مجازی فیزیک", xp: 30 },
+      { id: "mcqQuiz", icon: "📝", title: "آزمون تستی زمان‌دار", xp: 50 },
+      { id: "descQuiz", icon: "🧠", title: "آزمون تشریحی هوشمند", xp: 35 },
+      { id: "homework", icon: "📌", title: "تکالیف و اطلاعیه‌ها", xp: 10 },
+      { id: "report", icon: "📤", title: "ثبت و ارسال گزارش نهایی", xp: 0 }
+    ];
+
+    function renderDashboard() {
+      const grid = document.getElementById("dashGrid");
+      grid.innerHTML = "";
+      DASH_ITEMS.forEach(item => {
+        if (!CONFIG.enabledSections[item.id]) return;
+        const done = item.id === "report" ? state.reportSubmitted : Boolean(state.claimed[item.id]);
+        const card = document.createElement("div");
+        card.className = "glass dash-card";
+        card.innerHTML = `
+          <div>
+            <div class="dash-icon">${item.icon}</div>
+            <div class="dash-title" style="margin-top:8px;">${item.title}</div>
+          </div>
+          <div class="dash-status ${done ? "done" : ""}">
+            ${item.id === "report"
+              ? (done ? "گزارش ثبت شد" : "آماده ارسال")
+              : (done ? `تکمیل شده (+${item.xp} XP)` : `امتیاز: ${item.xp} XP`)}
+          </div>
+        `;
+        card.onclick = () => openSection(item.id, item.title);
+        grid.appendChild(card);
+      });
+    }
+
+    document.getElementById("btnBackDash").onclick = () => {
+      document.getElementById("sectionView").classList.add("hidden");
+      document.getElementById("dashboardView").classList.remove("hidden");
+      renderDashboard();
+    };
+
+    function openSection(id, title) {
+      document.getElementById("dashboardView").classList.add("hidden");
+      document.getElementById("sectionView").classList.remove("hidden");
+      document.getElementById("secTitle").textContent = title;
+      const box = document.getElementById("secContent");
+      box.innerHTML = "";
+
+      if (id === "lesson") renderLessons(box);
+      else if (id === "summary") renderSummary(box);
+      else if (id === "descriptiveTips") renderDescTips(box);
+      else if (id === "testTips") renderTestTips(box);
+      else if (id === "lab") renderLab(box);
+      else if (id === "mcqQuiz") renderMcqQuiz(box);
+      else if (id === "descQuiz") renderDescQuiz(box);
+      else if (id === "homework") renderHomework(box);
+      else if (id === "report") renderReport(box);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function appendClaimBar(container, key, label) {
+      const bar = document.createElement("div");
+      bar.className = "xp-claim-bar";
+      const claimed = Boolean(state.claimed[key]);
+      bar.innerHTML = `
+        <span style="font-size:0.9rem; color:var(--muted);">امتیاز این بخش: <strong>${XP_MAP[key]} XP</strong></span>
+        <button class="btn ${claimed ? "btn-success" : ""}" ${claimed ? "disabled" : ""} id="claimBtn_${key}">
+          ${claimed ? "امتیاز ثبت شده است" : (label || "ثبت امتیاز این بخش")}
+        </button>
+      `;
+      container.appendChild(bar);
+      if (!claimed) {
+        bar.querySelector(`#claimBtn_${key}`).onclick = (e) => {
+          if (claimXP(key)) {
+            e.target.disabled = true;
+            e.target.classList.add("btn-success");
+            e.target.textContent = "امتیاز ثبت شده است";
+          }
+        };
+      }
+    }
+
+    /* =========================================================================
+       بخش ۱: آموزش جامع
+    ========================================================================= */
+    function renderLessons(box) {
+      let cur = 0;
+      const tabs = document.createElement("div");
+      tabs.className = "tabs";
+      const content = document.createElement("div");
+
+      function show(idx) {
+        cur = idx;
+        tabs.querySelectorAll(".tab-btn").forEach((b, i) => b.classList.toggle("active", i === idx));
+        content.innerHTML = LESSONS[idx].html;
+      }
+
+      LESSONS.forEach((l, i) => {
+        const b = document.createElement("button");
+        b.className = "tab-btn";
+        b.textContent = l.title;
+        b.onclick = () => show(i);
+        tabs.appendChild(b);
+      });
+
+      box.appendChild(tabs);
+      box.appendChild(content);
+      show(0);
+      appendClaimBar(box, "lesson", "مطالعه کامل شد — ثبت امتیاز آموزش");
+    }
+
+    /* =========================================================================
+       بخش ۲: خلاصه هوشمند و فلش‌کارت
+    ========================================================================= */
+    function renderSummary(box) {
+      box.innerHTML = `
+        <div class="info-card">
+          <h3>نقشه مرور سریع فصل اول</h3>
+          <ul>
+            <li><strong>مدل‌سازی:</strong> ساده‌سازی پدیده با حذف عوامل ناچیز.</li>
+            <li><strong>SI:</strong> ۷ کمیت اصلی (<span class="math">m, kg, s, K, A, mol, cd</span>).</li>
+            <li><strong>تبدیل یکا:</strong> ضرب در کسرهای تبدیل برابر با ۱ و رعایت نمادگذاری علمی.</li>
+            <li><strong>خطا:</strong> مدرج <span class="math">± دقت ÷ 2</span> | رقمی <span class="math">± دقت</span>.</li>
+            <li><strong>مرتبه بزرگی:</strong> کمتر از ۵ → <span class="math">10<sup>n</sup></span> | ۵ و بیشتر → <span class="math">10<sup>n+1</sup></span>.</li>
+            <li><strong>چگالی:</strong> <span class="math">ρ = m / V</span> و <span class="math">1 g/cm<sup>3</sup> = 1000 kg/m<sup>3</sup></span>.</li>
+          </ul>
+        </div>
+        <h3 style="color:var(--neon-cyan); margin:14px 0 8px;">فلش‌کارت‌های مرور (برای دیدن پاسخ کلیک کنید)</h3>
+        <div class="flash-grid" id="fcGrid"></div>
+      `;
+      const g = box.querySelector("#fcGrid");
+      FLASHCARDS.forEach(fc => {
+        const d = document.createElement("div");
+        d.className = "flashcard";
+        d.innerHTML = `<div><strong>${fc.q}</strong></div><div class="fc-ans hidden">${fc.a}</div>`;
+        d.onclick = () => d.querySelector(".fc-ans").classList.toggle("hidden");
+        g.appendChild(d);
+      });
+      appendClaimBar(box, "summary", "ثبت امتیاز خلاصه هوشمند");
+    }
+
+    /* =========================================================================
+       بخش ۳: نکات تشریحی
+    ========================================================================= */
+    function renderDescTips(box) {
+      box.innerHTML = `
+        <div class="info-card">
+          <h3>اصول کسب نمره کامل در امتحان تشریحی</h3>
+          <ul>
+            <li><strong>گام ۱ (داده‌ها):</strong> مقادیر معلوم و مجهول را همراه با یکا بنویسید و در صورت نیاز یکاها را هم‌جنس کنید.</li>
+            <li><strong>گام ۲ (فرمول):</strong> رابطه اصلی را پیش از جایگذاری بنویسید (مثلاً <span class="math">ρ = m / V</span>).</li>
+            <li><strong>گام ۳ (جایگذاری و یکا):</strong> پس از محاسبه، حتماً یکای پاسخ نهایی را بنویسید؛ نبود یکا باعث کسر نمره می‌شود.</li>
+          </ul>
+          <h4>اشتباهات پرتکرار دانش‌آموزان:</h4>
+          <ul>
+            <li>فراموش کردن تبدیل <span class="math">cm<sup>3</sup></span> به <span class="math">m<sup>3</sup></span> (توجه: <span class="math">1 m<sup>3</sup> = 10<sup>6</sup> cm<sup>3</sup></span>).</li>
+            <li>اشتباه در گرد کردن خطای ابزار مدرج وقتی یک رقم اعشار بیشتر از دقت دارد.</li>
+            <li>وارد کردن داده پرت در میانگین‌گیری آزمایشگاهی.</li>
+          </ul>
+        </div>
+      `;
+      appendClaimBar(box, "descriptiveTips", "ثبت امتیاز نکات تشریحی");
+    }
+
+    /* =========================================================================
+       بخش ۴: نکات تستی و تله‌های طراح
+    ========================================================================= */
+    function renderTestTips(box) {
+      box.innerHTML = `
+        <div class="info-card">
+          <h3>تله‌های رایج طراحان سؤال</h3>
+          <ul>
+            <li><strong>تله ۱ (هم‌مرتبه بودن خطا و عدد):</strong> در گزارش <span class="math">3.2 ± 0.05</span> تعداد ارقام اعشار یکسان نیست؛ پس این گزینه غلط است و باید به صورت <span class="math">3.20 ± 0.05</span> باشد.</li>
+            <li><strong>تله ۲ (تبدیل یکای توان‌دار):</strong> هنگام تبدیل <span class="math">km<sup>2</sup></span> به <span class="math">m<sup>2</sup></span>، ضریب <span class="math">10<sup>3</sup></span> به توان ۲ می‌رسد و می‌شود <span class="math">10<sup>6</sup></span>.</li>
+            <li><strong>تله ۳ (تفاوت لیتر و متر مکعب):</strong> <span class="math">1 L = 1000 cm<sup>3</sup> = 10<sup>-3</sup> m<sup>3</sup></span>.</li>
+            <li><strong>تله ۴ (حجم واقعی و ظاهری):</strong> در مسائل جسم توخالی، حجم حاصل از رابطه <span class="math">m / ρ</span> حجم واقعی فلز است نه حجم کل جسم.</li>
+          </ul>
+        </div>
+      `;
+      appendClaimBar(box, "testTips", "ثبت امتیاز نکات تستی");
+    }
+
+    /* =========================================================================
+       بخش ۵: آزمایشگاه مجازی تعاملی (۳ شبیه‌ساز)
+    ========================================================================= */
+    function renderLab(box) {
+      box.innerHTML = `
+        <div class="lab-box">
+          <h3 style="color:var(--neon-cyan);">آزمایشگاه ۱: دقت و خطای ابزار اندازه‌گیری</h3>
+          <div class="lab-controls">
+            <div>
+              <label>نوع ابزار:</label>
+              <select id="labToolType" class="form-control">
+                <option value="analog">ابزار مدرج (خط‌کش / عقربه‌ای)</option>
+                <option value="digital">ابزار رقمی (دیجیتال)</option>
+              </select>
+            </div>
+            <div>
+              <label>دقت وسیله (کمینه تقسیم‌بندی):</label>
+              <select id="labPrec" class="form-control">
+                <option value="1">1 mm</option>
+                <option value="0.1">0.1 cm</option>
+                <option value="0.05">0.05 mm</option>
+                <option value="0.01">0.01 mm</option>
+              </select>
+            </div>
+            <div>
+              <label>مقدار خوانده‌شده:</label>
+              <input id="labVal" type="number" step="0.01" value="12.4" class="form-control" />
+            </div>
+          </div>
+          <div id="labErrOut" style="padding:12px; border-radius:10px; background:rgba(56,189,248,0.12); margin-top:8px;"></div>
+        </div>
+
+        <div class="lab-box">
+          <h3 style="color:var(--neon-cyan);">آزمایشگاه ۲: مبدل پیشوندهای SI</h3>
+          <div class="lab-controls">
+            <div>
+              <label>مقدار عددی:</label>
+              <input id="uVal" type="number" value="25" class="form-control" />
+            </div>
+            <div>
+              <label>از پیشوند:</label>
+              <select id="uFrom" class="form-control">
+                <option value="6">مگا (M - 10⁶)</option>
+                <option value="3" selected>کیلو (k - 10³)</option>
+                <option value="0">اصلی (10⁰)</option>
+                <option value="-2">سانتی (c - 10⁻²)</option>
+                <option value="-3">میلی (m - 10⁻³)</option>
+                <option value="-6">میکرو (μ - 10⁻⁶)</option>
+              </select>
+            </div>
+            <div>
+              <label>به پیشوند:</label>
+              <select id="uTo" class="form-control">
+                <option value="6">مگا (M - 10⁶)</option>
+                <option value="3">کیلو (k - 10³)</option>
+                <option value="0">اصلی (10⁰)</option>
+                <option value="-2" selected>سانتی (c - 10⁻²)</option>
+                <option value="-3">میلی (m - 10⁻³)</option>
+                <option value="-6">میکرو (μ - 10⁻⁶)</option>
+              </select>
+            </div>
+          </div>
+          <div id="uOut" style="padding:12px; border-radius:10px; background:rgba(168,85,247,0.14); margin-top:8px;"></div>
+        </div>
+
+        <div class="lab-box">
+          <h3 style="color:var(--neon-cyan);">آزمایشگاه ۳: چگالی، شناوری و استوانه مدرج</h3>
+          <div class="lab-controls">
+            <div>
+              <label>جرم جسم (گرم): <strong id="dMassLbl">150</strong> g</label>
+              <input id="dMass" type="range" min="10" max="500" value="150" style="width:100%;" />
+            </div>
+            <div>
+              <label>حجم جسم (cm³): <strong id="dVolLbl">100</strong> cm³</label>
+              <input id="dVol" type="range" min="20" max="250" value="100" style="width:100%;" />
+            </div>
+          </div>
+          <canvas id="densityCanvas" class="lab-canvas" width="600" height="210"></canvas>
+          <div id="dOut" style="padding:10px; border-radius:10px; background:rgba(16,185,129,0.14);"></div>
+        </div>
+      `;
+
+      // منطق آزمایشگاه ۱
+      function calcErr() {
+        const type = box.querySelector("#labToolType").value;
+        const p = parseFloat(box.querySelector("#labPrec").value);
+        const v = parseFloat(box.querySelector("#labVal").value) || 0;
+        let err = type === "digital" ? p : p / 2;
+        const decimals = (String(p).split(".")[1] || "").length;
+        if (type === "analog" && p === 0.05) err = 0.03; // گرد کردن رو به بالا برای هم‌مرتبگی
+        const outDec = type === "analog" && p === 1 ? 1 : (type === "analog" && p === 0.1 ? 2 : decimals);
+        box.querySelector("#labErrOut").innerHTML = `
+          گزارش استاندارد: <span class="math">(${v.toFixed(outDec)} ± ${err.toFixed(outDec)})</span>
+          — بازه مقدار واقعی: از <span class="math">${(v - err).toFixed(outDec)}</span> تا <span class="math">${(v + err).toFixed(outDec)}</span>
+        `;
+      }
+      ["#labToolType", "#labPrec", "#labVal"].forEach(s => box.querySelector(s).oninput = calcErr);
+      calcErr();
+
+      // منطق آزمایشگاه ۲
+      function calcUnit() {
+        const val = parseFloat(box.querySelector("#uVal").value) || 0;
+        const f = parseInt(box.querySelector("#uFrom").value, 10);
+        const t = parseInt(box.querySelector("#uTo").value, 10);
+        const diff = f - t;
+        const res = val * Math.pow(10, diff);
+        box.querySelector("#uOut").innerHTML = `
+          نتیجه تبدیل: <span class="math">${val} × 10<sup>${diff}</sup> = ${res.toExponential(2)}</span>
+        `;
+      }
+      ["#uVal", "#uFrom", "#uTo"].forEach(s => box.querySelector(s).oninput = calcUnit);
+      calcUnit();
+
+      // منطق آزمایشگاه ۳
+      const c = box.querySelector("#densityCanvas");
+      const ctx = c.getContext("2d");
+      function drawDensity() {
+        const m = parseFloat(box.querySelector("#dMass").value);
+        const v = parseFloat(box.querySelector("#dVol").value);
+        box.querySelector("#dMassLbl").textContent = m;
+        box.querySelector("#dVolLbl").textContent = v;
+        const rho = m / v;
+        const status = rho < 1 ? "شناور روی آب (چگالی کمتر از آب)" : (rho === 1 ? "غوطه‌ور در آب" : "فرورونده در آب (چگالی بیشتر از آب)");
+        box.querySelector("#dOut").innerHTML = `
+          چگالی جسم: <span class="math">ρ = ${rho.toFixed(2)} g/cm<sup>3</sup> = ${Math.round(rho * 1000)} kg/m<sup>3</sup></span> | وضعیت در آب: <strong>${status}</strong>
+        `;
+
+        ctx.clearRect(0, 0, c.width, c.height);
+        // ظرف آب
+        ctx.fillStyle = "rgba(14, 165, 233, 0.28)";
+        ctx.fillRect(180, 75, 240, 120);
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(180, 35, 240, 160);
+        // جسم
+        const yPos = rho < 1 ? 65 : (rho === 1 ? 115 : 155);
+        ctx.fillStyle = rho < 1 ? "#10b981" : (rho === 1 ? "#f59e0b" : "#f43f5e");
+        ctx.fillRect(275, yPos, 50, 38);
+        ctx.fillStyle = "#fff";
+        ctx.font = "13px Tahoma";
+        ctx.textAlign = "center";
+        ctx.fillText(`ρ = ${rho.toFixed(2)}`, 300, yPos + 24);
+      }
+      box.querySelector("#dMass").oninput = drawDensity;
+      box.querySelector("#dVol").oninput = drawDensity;
+      drawDensity();
+
+      appendClaimBar(box, "lab", "اتمام آزمایشگاه — ثبت امتیاز (30 XP)");
+    }
+
+    /* =========================================================================
+       بخش ۶: آزمون تستی ۳ سطحی (ضدتقلب — یک‌باره)
+    ========================================================================= */
+    function renderMcqQuiz(box) {
+      if (state.mcqDone) {
+        box.innerHTML = `
+          <div class="info-card" style="text-align:center;">
+            <h3>آزمون تستی شما قبلاً ثبت شده است</h3>
+            <p>سطح انتخابی: <strong>${state.mcqLevel}</strong></p>
+            <p>نتیجه: <strong>${state.mcqScore} از ${state.mcqTotal}</strong> (${Math.round((state.mcqScore / state.mcqTotal) * 100)}%)</p>
+          </div>
+        `;
+        appendClaimBar(box, "mcqQuiz", "امتیاز آزمون تستی ثبت شده است");
+        return;
+      }
+
+      box.innerHTML = `
+        <div class="info-card">
+          <h3>انتخاب سطح آزمون تستی</h3>
+          <p style="color:var(--muted); font-size:0.9rem; margin-bottom:12px;">توجه: پس از ثبت نهایی، امکان شرکت مجدد در آزمون وجود ندارد.</p>
+          <div style="display:flex; flex-wrap:wrap; gap:10px;">
+            <button class="btn btn-success" id="lvlEasy">سطح آسان</button>
+            <button class="btn btn-amber" id="lvlMed">سطح متوسط</button>
+            <button class="btn btn-danger" id="lvlHard">سطح سخت</button>
+          </div>
+        </div>
+        <div id="quizArea"></div>
+      `;
+
+      box.querySelector("#lvlEasy").onclick = () => startMcq("easy", "آسان");
+      box.querySelector("#lvlMed").onclick = () => startMcq("medium", "متوسط");
+      box.querySelector("#lvlHard").onclick = () => startMcq("hard", "سخت");
+
+      function startMcq(lvlKey, lvlLabel) {
+        const qs = [...MCQ_BANK[lvlKey]].sort(() => Math.random() - 0.5);
+        const answers = new Array(qs.length).fill(-1);
+        let timeLeft = 240;
+        const area = box.querySelector("#quizArea");
+        area.innerHTML = `<div style="margin-bottom:12px; color:var(--neon-amber); font-weight:bold;">زمان باقی‌مانده: <span id="qTimer">04:00</span></div>`;
+
+        qs.forEach((item, idx) => {
+          const card = document.createElement("div");
+          card.className = "q-card";
+          card.innerHTML = `<div><strong>سؤال ${idx + 1}:</strong> ${item.q}</div>`;
+          item.opts.forEach((op, oi) => {
+            const b = document.createElement("button");
+            b.className = "opt-btn";
+            b.textContent = `${oi + 1}) ${op}`;
+            b.onclick = () => {
+              answers[idx] = oi;
+              card.querySelectorAll(".opt-btn").forEach((x, xi) => x.classList.toggle("selected", xi === oi));
+            };
+            card.appendChild(b);
+          });
+          area.appendChild(card);
+        });
+
+        const subBtn = document.createElement("button");
+        subBtn.className = "btn btn-lg btn-success";
+        subBtn.textContent = "ثبت نهایی آزمون تستی و دریافت امتیاز";
+        area.appendChild(subBtn);
+
+        const iv = setInterval(() => {
+          timeLeft--;
+          const el = area.querySelector("#qTimer");
+          if (el) el.textContent = formatTime(Math.max(0, timeLeft));
+          if (timeLeft <= 0) {
+            clearInterval(iv);
+            finishMcq();
+          }
+        }, 1000);
+
+        function finishMcq() {
+          clearInterval(iv);
+          let correct = 0;
+          qs.forEach((item, idx) => {
+            if (answers[idx] === item.ans) correct++;
+          });
+          state.mcqDone = true;
+          state.mcqScore = correct;
+          state.mcqTotal = qs.length;
+          state.mcqLevel = lvlLabel;
+          saveState();
+          claimXP("mcqQuiz", `آزمون تستی ثبت شد (${correct} از ${qs.length}) — +50 XP`);
+
+          let reviewHtml = `<div class="info-card"><h3>نتیجه نهایی: ${correct} از ${qs.length} (${Math.round((correct / qs.length) * 100)}%)</h3></div>`;
+          qs.forEach((item, idx) => {
+            const ok = answers[idx] === item.ans;
+            reviewHtml += `
+              <div class="q-card" style="border-color:${ok ? "#10b981" : "#f43f5e"};">
+                <div><strong>سؤال ${idx + 1}:</strong> ${item.q}</div>
+                <div style="margin-top:6px; color:${ok ? "#34d399" : "#fb7185"};">
+                  پاسخ شما: ${answers[idx] >= 0 ? item.opts[answers[idx]] : "بدون پاسخ"} | پاسخ صحیح: ${item.opts[item.ans]}
+                </div>
+                <div style="margin-top:4px; font-size:0.86rem; color:#cbd5e1;">تحلیل: ${item.exp}</div>
+              </div>
+            `;
+          });
+          box.innerHTML = reviewHtml;
+          appendClaimBar(box, "mcqQuiz", "امتیاز آزمون تستی ثبت شده است");
+        }
+
+        subBtn.onclick = finishMcq;
+      }
+    }
+
+    /* =========================================================================
+       بخش ۷: آزمون تشریحی با موتور تصحیح هوشمند و کیبورد کامل
+    ========================================================================= */
+    function renderDescQuiz(box) {
+      if (state.descDone) {
+        box.innerHTML = `
+          <div class="info-card" style="text-align:center;">
+            <h3>آزمون تشریحی شما ثبت و تصحیح شده است</h3>
+            <p>نمره کسب‌شده: <strong>${state.descScore} از ${state.descTotal}</strong></p>
+            <p style="font-size:0.88rem; color:var(--muted); margin-top:8px;">${state.descDetails}</p>
+          </div>
+        `;
+        appendClaimBar(box, "descQuiz", "امتیاز آزمون تشریحی ثبت شده است");
+        return;
+      }
+
+      const syms = ["ρ", "±", "×", "÷", "=", "²", "³", "μ", "/"];
+      let activeInput = null;
+
+      const wrap = document.createElement("div");
+      DESC_QUESTIONS.forEach((dq) => {
+        const card = document.createElement("div");
+        card.className = "q-card";
+        card.innerHTML = `
+          <div style="margin-bottom:8px;"><strong>${dq.q}</strong> <span style="color:var(--neon-amber);">(${dq.maxScore} نمره)</span></div>
+          <div class="sym-bar"></div>
+          <textarea id="${dq.id}" rows="3" class="form-control" placeholder="پاسخ کامل خود را با حروف، اعداد و فرمول بنویسید..."></textarea>
+        `;
+        const ta = card.querySelector("textarea");
+        ta.onfocus = () => activeInput = ta;
+        const sbar = card.querySelector(".sym-bar");
+        syms.forEach(s => {
+          const sb = document.createElement("button");
+          sb.type = "button";
+          sb.className = "sym-btn";
+          sb.textContent = s;
+          sb.onclick = () => {
+            ta.focus();
+            const start = ta.selectionStart || ta.value.length;
+            ta.value = ta.value.slice(0, start) + s + ta.value.slice(start);
+          };
+          sbar.appendChild(sb);
+        });
+        wrap.appendChild(card);
+      });
+
+      const btn = document.createElement("button");
+      btn.className = "btn btn-lg btn-success";
+      btn.textContent = "تصحیح هوشمند و ثبت نهایی آزمون تشریحی";
+      btn.onclick = () => {
+        let total = 0;
+        let feedbackHtml = "";
+        let detailsArr = [];
+
+        DESC_QUESTIONS.forEach((dq, i) => {
+          const ans = (box.querySelector(`#${dq.id}`).value || "").toLowerCase().replace(/\s+/g, " ").trim();
+          let qScore = 0;
+          let matched = [];
+          dq.keywords.forEach(kw => {
+            const hit = kw.words.some(w => ans.includes(w.toLowerCase()));
+            if (hit) {
+              qScore += kw.pts;
+              matched.push(kw.label);
+            }
+          });
+          qScore = Math.min(dq.maxScore, Math.round(qScore * 4) / 4);
+          total += qScore;
+          detailsArr.push(`س${i + 1}:${qScore}/${dq.maxScore}`);
+          feedbackHtml += `
+            <div class="q-card">
+              <div><strong>سؤال ${i + 1}:</strong> نمره شما <strong>${qScore} از ${dq.maxScore}</strong></div>
+              <div style="font-size:0.86rem; color:#34d399; margin-top:4px;">موارد صحیح تشخیص‌داده‌شده: ${matched.length ? matched.join("، ") : "موردی یافت نشد"}</div>
+              <div style="font-size:0.86rem; color:#cbd5e1; margin-top:4px;">پاسخ نمونه: ${dq.modelAns}</div>
+            </div>
+          `;
+        });
+
+        state.descDone = true;
+        state.descScore = Math.round(total * 4) / 4;
+        state.descDetails = detailsArr.join(" | ");
+        saveState();
+        claimXP("descQuiz", `آزمون تشریحی تصحیح شد (${state.descScore} از 20) — +35 XP`);
+        box.innerHTML = `<div class="info-card"><h3>نمره کل آزمون تشریحی: ${state.descScore} از 20</h3></div>` + feedbackHtml;
+        appendClaimBar(box, "descQuiz", "امتیاز آزمون تشریحی ثبت شده است");
+      };
+
+      box.appendChild(wrap);
+      box.appendChild(btn);
+    }
+
+    /* =========================================================================
+       بخش ۸: تکالیف و اطلاعیه‌ها
+    ========================================================================= */
+    function renderHomework(box) {
+      box.innerHTML = `
+        <div class="info-card">
+          <h3>تکالیف جلسه</h3>
+          <ul>${CONFIG.homeworkItems.map(h => `<li>${h}</li>`).join("")}</ul>
+        </div>
+        <div class="info-card">
+          <h3>اطلاعیه‌ها</h3>
+          <ul>${CONFIG.announcements.map(a => `<li>${a}</li>`).join("")}</ul>
+        </div>
+      `;
+      appendClaimBar(box, "homework", "مشاهده تکالیف — ثبت امتیاز (10 XP)");
+    }
+
+    /* =========================================================================
+       بخش ۹: ثبت و ارسال گزارش نهایی به Supabase
+    ========================================================================= */
+    function renderReport(box) {
+      const doneList = Object.keys(state.claimed).join("، ") || "هیچ بخشی";
+      const pct = getProgressPct();
+
+      box.innerHTML = `
+        <div class="info-card">
+          <h3>خلاصه عملکرد دانش‌آموز</h3>
+          <table class="styled-table">
+            <tbody>
+              <tr><th>نام دانش‌آموز</th><td>${state.studentName}</td></tr>
+              <tr><th>مدرسه و پایه</th><td>${CONFIG.schoolName} — پایه ${CONFIG.grade}</td></tr>
+              <tr><th>درس</th><td>${CONFIG.subject}</td></tr>
+              <tr><th>مجموع امتیاز (XP)</th><td>${state.xp} از ${CONFIG.maxXP}</td></tr>
+              <tr><th>درصد پیشرفت</th><td>${pct}%</td></tr>
+              <tr><th>مدت حضور</th><td>${formatTime(state.totalSeconds)}</td></tr>
+              <tr><th>آزمون تستی</th><td>${state.mcqDone ? `${state.mcqScore} از ${state.mcqTotal} (${state.mcqLevel})` : "انجام نشده"}</td></tr>
+              <tr><th>آزمون تشریحی</th><td>${state.descDone ? `${state.descScore} از ${state.descTotal}` : "انجام نشده"}</td></tr>
+              <tr><th>بخش‌های ثبت‌شده</th><td>${doneList}</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <button id="btnSendReport" class="btn btn-lg btn-success" ${state.reportSubmitted ? "disabled" : ""}>
+          ${state.reportSubmitted ? `گزارش با موفقیت ثبت شده است (${state.reportTime})` : "ثبت و ارسال گزارش"}
+        </button>
+      `;
+
+      const sendBtn = box.querySelector("#btnSendReport");
+      if (!state.reportSubmitted) {
+        sendBtn.onclick = async () => {
+          sendBtn.disabled = true;
+          sendBtn.textContent = "در حال ارسال به سامانه...";
+          const nowStr = new Date().toLocaleString("fa-IR");
+          const detailsText = [
+            `ورود: ${state.firstEntryTime || nowStr}`,
+            `ثبت گزارش: ${nowStr}`,
+            `مدت حضور: ${formatTime(state.totalSeconds)}`,
+            `دفعات ورود: ${state.loginCount}`,
+            `بخش‌ها: ${doneList}`,
+            `تستی: ${state.mcqDone ? `${state.mcqScore}/${state.mcqTotal} (${state.mcqLevel})` : "انجام نشده"}`,
+            `تشریحی: ${state.descDone ? `${state.descScore}/${state.descTotal} [${state.descDetails}]` : "انجام نشده"}`,
+            `XP کل: ${state.xp}/${CONFIG.maxXP}`,
+            `پیشرفت: ${pct}%`
+          ].join(" | ");
+
+          const payload = {
+            Student_name: state.studentName,
+            School_name: `${CONFIG.schoolName} - پایه ${CONFIG.grade}`,
+            Subject: CONFIG.subject,
+            Score: Number(state.xp),
+            Total_score: Number(CONFIG.maxXP),
+            Details: detailsText
+          };
+
+          try {
+            const res = await fetch(`${CONFIG.supabaseUrl}/rest/v1/Students`, {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "apikey": CONFIG.supabaseKey,
+                "Authorization": `Bearer ${CONFIG.supabaseKey}`,
+                "Prefer": "return=minimal"
+              },
+              body: JSON.stringify(payload)
+            });
+
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+            state.reportSubmitted = true;
+            state.reportTime = nowStr;
+            saveState();
+            sendBtn.textContent = `گزارش با موفقیت ثبت شده است (${nowStr})`;
+            playTone(880, 0.2);
+            showToast("گزارش عملکرد شما با موفقیت در سامانه ثبت شد.");
+          } catch (err) {
+            sendBtn.disabled = false;
+            sendBtn.textContent = "تلاش مجدد — ثبت و ارسال گزارش";
+            showToast("خطا در اتصال به اینترنت یا سرور. لطفاً دوباره تلاش کنید.");
+          }
+        };
+      }
+    }
+
+    /* =========================================================================
+       مقداردهی اولیه
+    ========================================================================= */
+    loadState();
+    document.getElementById("lockSchoolBadge").textContent = `${CONFIG.schoolName} — پایه ${CONFIG.grade}`;
+    document.getElementById("lockSubjectTitle").textContent = CONFIG.subject;
+    document.getElementById("lockScheduleText").textContent = `زمان فعال‌سازی: ${CONFIG.startDateLabel}`;
+    document.getElementById("inpSchool").value = CONFIG.schoolName;
+    document.getElementById("inpGrade").value = CONFIG.grade;
+    document.getElementById("inpSubject").value = CONFIG.subject;
+    document.getElementById("inpTeacher").value = CONFIG.teacherName;
+    document.getElementById("btnSound").textContent = state.soundOn ? "صدا: روشن" : "صدا: خاموش";
+
+    if (!checkLockStatus()) {
+      const lockInterval = setInterval(() => {
+        if (checkLockStatus()) clearInterval(lockInterval);
+      }, 1000);
+    }
+  </script>
+</body>
+</html>

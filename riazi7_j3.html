@@ -1,0 +1,2685 @@
+```html
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>سامانه آموزشی مرور فصل سوم ریاضی هفتم</title>
+  <style>
+    /* ==========================================================================
+       1. متغیرهای طراحی و تم تیره مدرن (Dark Mode + Neon + Glassmorphism)
+       ========================================================================== */
+    :root {
+      --bg-deep: #070b14;
+      --bg-surface: rgba(15, 23, 42, 0.78);
+      --bg-card: rgba(30, 41, 59, 0.62);
+      --bg-card-hover: rgba(30, 41, 59, 0.88);
+      --border-glass: rgba(148, 163, 184, 0.18);
+      --border-neon: rgba(56, 189, 248, 0.45);
+      --primary: #38bdf8;
+      --primary-dark: #0284c7;
+      --secondary: #a855f7;
+      --accent: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --shadow-glow: 0 0 24px rgba(56, 189, 248, 0.18);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --font-fa: "Vazirmatn", "IRANSans", "Segoe UI", Tahoma, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      min-height: 100%;
+      background-color: var(--bg-deep);
+      color: var(--text-main);
+      font-family: var(--font-fa);
+      line-height: 1.8;
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+    }
+
+    /* پس‌زمینه ذرات متحرک 60FPS */
+    #bgCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* ظرف اصلی برنامه */
+    .app-wrapper {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ==========================================================================
+       2. کلاس‌های کمکی، شیشه‌ای (Glassmorphism) و نمایش استاندارد ریاضی
+       ========================================================================== */
+    .glass {
+      background: var(--bg-surface);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-glass);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* نمایش استاندارد عبارات ریاضی (چپ به راست، بدون LaTeX خام) */
+    .math {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      direction: ltr;
+      unicode-bidi: isolate;
+      font-family: "Cambria Math", "Times New Roman", Georgia, serif;
+      font-size: 1.08em;
+      font-weight: 600;
+      color: #7dd3fc;
+      background: rgba(56, 189, 248, 0.08);
+      padding: 1px 8px;
+      border-radius: 6px;
+      border: 1px solid rgba(56, 189, 248, 0.18);
+      margin: 0 3px;
+      vertical-align: middle;
+    }
+
+    .math-block {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      direction: ltr;
+      unicode-bidi: isolate;
+      font-family: "Cambria Math", "Times New Roman", Georgia, serif;
+      font-size: 1.22rem;
+      font-weight: 700;
+      color: #bae6fd;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      margin: 12px 0;
+      box-shadow: inset 0 0 18px rgba(56, 189, 248, 0.07);
+    }
+
+    /* کسر عمودی استاندارد ریاضی */
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 4px;
+      font-size: 0.92em;
+      line-height: 1.15;
+    }
+    .frac .num {
+      border-bottom: 1.5px solid currentColor;
+      padding: 0 5px 2px;
+      text-align: center;
+    }
+    .frac .den {
+      padding: 2px 5px 0;
+      text-align: center;
+    }
+
+    /* دکمه‌های مدرن نئونی */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border-radius: var(--radius-md);
+      border: 1px solid transparent;
+      font-family: var(--font-fa);
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      user-select: none;
+      min-height: 46px;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      color: #fff;
+      box-shadow: 0 6px 20px rgba(14, 165, 233, 0.35);
+    }
+    .btn-primary:hover {
+      box-shadow: 0 8px 28px rgba(14, 165, 233, 0.55);
+      transform: translateY(-2px);
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff;
+      box-shadow: 0 6px 20px rgba(16, 185, 129, 0.32);
+    }
+    .btn-success:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 26px rgba(16, 185, 129, 0.5);
+    }
+
+    .btn-outline {
+      background: rgba(30, 41, 59, 0.65);
+      color: var(--text-main);
+      border-color: var(--border-glass);
+    }
+    .btn-outline:hover {
+      border-color: var(--primary);
+      background: rgba(56, 189, 248, 0.12);
+    }
+
+    .btn-danger {
+      background: linear-gradient(135deg, #ef4444, #b91c1c);
+      color: #fff;
+    }
+
+    .btn-warning {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #0f172a;
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none !important;
+      box-shadow: none !important;
+    }
+
+    /* ==========================================================================
+       3. صفحه قفل زمانی (Lock Screen) - اسکرول کاملاً روان
+       ========================================================================== */
+    #lockScreen {
+      width: 100%;
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 28px 16px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .lock-hero {
+      text-align: center;
+      padding: 32px 22px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .lock-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #7dd3fc;
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .lock-icon-wrap {
+      width: 82px;
+      height: 82px;
+      margin: 0 auto 16px;
+      border-radius: 24px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(168, 85, 247, 0.2));
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 32px rgba(56, 189, 248, 0.22);
+      animation: floatY 3.6s ease-in-out infinite;
+    }
+
+    @keyframes floatY {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-7px); }
+    }
+
+    .countdown-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(64px, 1fr));
+      gap: 12px;
+      max-width: 480px;
+      margin: 22px auto 12px;
+      direction: ltr;
+    }
+
+    .cd-box {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: var(--radius-md);
+      padding: 14px 8px;
+      text-align: center;
+    }
+    .cd-num {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1.1;
+    }
+    .cd-lbl {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .guide-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .guide-card {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--border-glass);
+      border-radius: var(--radius-md);
+      padding: 18px;
+    }
+
+    .guide-card h3 {
+      font-size: 1.02rem;
+      color: #7dd3fc;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .guide-card p, .guide-card li {
+      font-size: 0.9rem;
+      color: #cbd5e1;
+    }
+
+    .guide-card ul {
+      padding-right: 18px;
+      margin-top: 6px;
+    }
+
+    .lock-footer {
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      padding: 12px;
+      user-select: none;
+    }
+
+    /* ==========================================================================
+       4. صفحه ورود (Login Screen)
+       ========================================================================== */
+    #loginScreen {
+      width: 100%;
+      max-width: 520px;
+      margin: auto;
+      padding: 28px 16px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: #e2e8f0;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 13px 15px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-glass);
+      background: rgba(15, 23, 42, 0.85);
+      color: var(--text-main);
+      font-family: var(--font-fa);
+      font-size: 0.98rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .form-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+    }
+
+    .form-input[readonly] {
+      opacity: 0.8;
+      background: rgba(15, 23, 42, 0.55);
+    }
+
+    /* ==========================================================================
+       5. هدر و داشبورد اصلی
+       ========================================================================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(7, 11, 20, 0.86);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-glass);
+      padding: 12px 18px;
+    }
+
+    .topbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #fff;
+    }
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .hud-chips {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid var(--border-glass);
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    .chip-xp {
+      border-color: rgba(56, 189, 248, 0.45);
+      color: #7dd3fc;
+    }
+
+    .main-container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 22px 16px 64px;
+      flex: 1;
+    }
+
+    /* نوار پیشرفت کلی */
+    .progress-banner {
+      padding: 20px;
+      margin-bottom: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .progress-bar-track {
+      width: 100%;
+      height: 12px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border-glass);
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38bdf8, #a855f7, #10b981);
+      border-radius: 999px;
+      transition: width 0.55s ease;
+    }
+
+    /* کارت‌های داشبورد (فقط عنوان و وضعیت، بدون نمایش جزئیات داخلی) */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 16px;
+    }
+
+    .dash-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-glass);
+      border-radius: var(--radius-lg);
+      padding: 22px 20px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .dash-card:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-neon);
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-glow);
+    }
+
+    .dash-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .dash-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.45rem;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    .status-pill {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.15);
+      color: #cbd5e1;
+    }
+    .status-pill.done {
+      background: rgba(16, 185, 129, 0.2);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+    }
+
+    .dash-card h3 {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .dash-card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    /* ==========================================================================
+       6. نمای داخلی بخش‌ها (Section View)
+       ========================================================================== */
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-glass);
+    }
+
+    .section-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* تب‌ها */
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-glass);
+      background: rgba(15, 23, 42, 0.7);
+      color: #cbd5e1;
+      font-family: var(--font-fa);
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 4px 14px rgba(14, 165, 233, 0.35);
+    }
+
+    /* کارت‌های آموزشی */
+    .content-box {
+      padding: 22px;
+      margin-bottom: 18px;
+    }
+
+    .content-box h3 {
+      font-size: 1.12rem;
+      color: #7dd3fc;
+      margin-bottom: 10px;
+    }
+
+    .content-box h4 {
+      font-size: 1rem;
+      color: #c4b5fd;
+      margin: 14px 0 6px;
+    }
+
+    .callout {
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin: 12px 0;
+      border-right: 4px solid var(--primary);
+      background: rgba(56, 189, 248, 0.08);
+    }
+    .callout.gold {
+      border-right-color: var(--warning);
+      background: rgba(245, 158, 11, 0.09);
+    }
+    .callout.danger {
+      border-right-color: var(--danger);
+      background: rgba(239, 68, 68, 0.09);
+    }
+    .callout.success {
+      border-right-color: var(--accent);
+      background: rgba(16, 185, 129, 0.09);
+    }
+
+    /* جداول استاندارد */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      margin: 12px 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 320px;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      border: 1px solid var(--border-glass);
+      text-align: center;
+      font-size: 0.92rem;
+    }
+
+    th {
+      background: rgba(56, 189, 248, 0.14);
+      color: #bae6fd;
+      font-weight: 700;
+    }
+
+    /* باکس ثبت امتیاز در پایان هر بخش */
+    .xp-claim-box {
+      margin-top: 24px;
+      padding: 18px 20px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.12), rgba(56, 189, 248, 0.12));
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    /* فلش‌کارت‌های چرخشی */
+    .flashcard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .flashcard {
+      perspective: 1000px;
+      height: 165px;
+      cursor: pointer;
+    }
+
+    .flashcard-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.6s;
+      transform-style: preserve-3d;
+    }
+
+    .flashcard.flipped .flashcard-inner {
+      transform: rotateY(180deg);
+    }
+
+    .flash-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      border: 1px solid var(--border-glass);
+    }
+
+    .flash-front {
+      background: rgba(30, 41, 59, 0.85);
+    }
+
+    .flash-back {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.25), rgba(168, 85, 247, 0.25));
+      border-color: var(--primary);
+      transform: rotateY(180deg);
+    }
+
+    /* نوار درج سریع نمادهای ریاضی کنار فیلدهای پاسخ */
+    .math-keypad {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+      direction: ltr;
+      justify-content: flex-end;
+    }
+
+    .mk-btn {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: rgba(15, 23, 42, 0.85);
+      color: #7dd3fc;
+      font-family: "Cambria Math", monospace;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      min-width: 36px;
+      min-height: 36px;
+    }
+    .mk-btn:hover {
+      background: rgba(56, 189, 248, 0.22);
+    }
+
+    /* گزینه‌های آزمون تستی */
+    .quiz-option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      text-align: right;
+      padding: 13px 16px;
+      margin-bottom: 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-glass);
+      background: rgba(15, 23, 42, 0.72);
+      color: var(--text-main);
+      font-family: var(--font-fa);
+      font-size: 0.96rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .quiz-option:hover {
+      border-color: var(--primary);
+      background: rgba(56, 189, 248, 0.12);
+    }
+    .quiz-option.selected {
+      border-color: var(--primary);
+      background: rgba(56, 189, 248, 0.22);
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.2);
+    }
+
+    /* بوم آزمایشگاه */
+    .lab-canvas-wrap {
+      width: 100%;
+      background: rgba(10, 16, 30, 0.9);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      margin: 12px 0;
+    }
+    .lab-canvas {
+      display: block;
+      width: 100%;
+      height: 280px;
+    }
+
+    /* نشان‌ها و دستاوردها */
+    .badge-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .badge-item {
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid var(--border-glass);
+      text-align: center;
+      opacity: 0.45;
+      transition: all 0.3s;
+    }
+    .badge-item.unlocked {
+      opacity: 1;
+      border-color: rgba(16, 185, 129, 0.5);
+      background: rgba(16, 185, 129, 0.1);
+      box-shadow: 0 0 18px rgba(16, 185, 129, 0.15);
+    }
+
+    /* ==========================================================================
+       7. مودال و اعلان‌های سفارشی (جایگزین کامل alert/confirm)
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 460px;
+      padding: 24px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    #toastContainer {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      z-index: 120;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: 340px;
+    }
+
+    .toast {
+      padding: 13px 16px;
+      border-radius: var(--radius-sm);
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid var(--primary);
+      color: #fff;
+      font-size: 0.9rem;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+      animation: slideInToast 0.3s ease;
+    }
+    .toast.success { border-color: var(--accent); }
+    .toast.danger { border-color: var(--danger); }
+    .toast.warning { border-color: var(--warning); }
+
+    @keyframes slideInToast {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 640px) {
+      .countdown-grid { gap: 8px; }
+      .cd-num { font-size: 1.4rem; }
+      .section-title { font-size: 1.15rem; }
+      .content-box { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- پس‌زمینه ذرات متحرک -->
+  <canvas id="bgCanvas"></canvas>
+
+  <div class="app-wrapper">
+    <!-- ======================================================================
+         بخش ۱: صفحه قفل زمانی (پیش از زمان شروع تنها این صفحه نمایش داده می‌شود)
+         ====================================================================== -->
+    <section id="lockScreen" class="hidden">
+      <div class="glass lock-hero">
+        <div class="lock-badge">سامانه هوشمند آموزش و ارزیابی</div>
+        <div class="lock-icon-wrap" aria-hidden="true">
+          <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+        </div>
+        <h1 style="font-size: 1.55rem; font-weight: 800; margin-bottom: 8px;" id="lockTitle">دسترسی به سامانه در زمان مقرر فعال می‌شود</h1>
+        <p style="color: #cbd5e1; font-size: 0.96rem; max-width: 640px; margin: 0 auto;">
+          زمان آغاز فعالیت رسمی این جلسه آموزشی <strong id="lockStartDisplay" style="color: #7dd3fc;">یکشنبه ۲۲ آذر ۱۴۰۵ ساعت ۱۱:۰۰</strong> تعیین شده است. پس از فرا رسیدن زمان شروع، سامانه به‌صورت خودکار باز شده و به‌طور دائمی در دسترس خواهد بود.
+        </p>
+
+        <div class="countdown-grid" aria-label="شمارش معکوس تا فعال‌سازی">
+          <div class="cd-box"><div class="cd-num" id="cdDays">00</div><div class="cd-lbl">روز</div></div>
+          <div class="cd-box"><div class="cd-num" id="cdHours">00</div><div class="cd-lbl">ساعت</div></div>
+          <div class="cd-box"><div class="cd-num" id="cdMins">00</div><div class="cd-lbl">دقیقه</div></div>
+          <div class="cd-box"><div class="cd-num" id="cdSecs">00</div><div class="cd-lbl">ثانیه</div></div>
+        </div>
+      </div>
+
+      <!-- راهنمای کامل کار با سامانه، کسب امتیاز و ارسال گزارش نهایی -->
+      <div class="glass" style="padding: 24px;">
+        <h2 style="font-size: 1.2rem; font-weight: 800; color: #7dd3fc; margin-bottom: 6px;">راهنمای رسمی کار با سامانه، نظام امتیازدهی و ارسال نتایج</h2>
+        <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 14px;">
+          پیش از آغاز جلسه، لطفاً مراحل زیر را با دقت مطالعه فرمایید تا در ثبت حضور، کسب امتیاز و ارسال گزارش نهایی دچار خطا نشوید.
+        </p>
+
+        <div class="guide-grid">
+          <div class="guide-card">
+            <h3>۱. ورود و ثبت حضور</h3>
+            <p>پس از باز شدن قفل زمانی، نام و نام خانوادگی خود را به‌صورت کامل وارد نمایید. زمان ورود و مدت حضور شما به‌طور خودکار در سامانه ثبت می‌گردد.</p>
+          </div>
+          <div class="guide-card">
+            <h3>۲. مطالعه و ثبت امتیاز هر بخش</h3>
+            <p>در پایان هر بخش آموزشی، آزمایشگاه و تمرین، دکمه <strong>«ثبت امتیاز این بخش»</strong> قرار دارد. امتیاز هر فعالیت تنها یک بار محاسبه می‌شود و تازه‌سازی صفحه (Refresh) امتیاز تکراری ایجاد نمی‌کند.</p>
+          </div>
+          <div class="guide-card">
+            <h3>۳. ساختار امتیازدهی (مجموع ۱۹۰ XP)</h3>
+            <ul>
+              <li>ورود به سامانه: ۵ XP</li>
+              <li>آموزش جامع: ۲۰ XP | خلاصه: ۱۰ XP</li>
+              <li>نکات تشریحی: ۱۰ XP | تستی و تله‌ها: ۱۵ XP</li>
+              <li>آزمایشگاه مجازی: ۳۰ XP | تکالیف: ۱۰ XP</li>
+              <li>آزمون تستی: ۵۰ XP | تشریحی هوشمند: ۴۰ XP</li>
+            </ul>
+          </div>
+          <div class="guide-card">
+            <h3>۴. ثبت و ارسال گزارش نهایی</h3>
+            <p>پس از تکمیل بخش‌ها و آزمون‌ها، به بخش <strong>«ثبت گزارش نهایی»</strong> مراجعه کرده و دکمه <strong>«ثبت و ارسال گزارش»</strong> را بزنید. ارسال گزارش نهایی تنها یک بار امکان‌پذیر است و مستقیماً در سامانه دبیر ثبت می‌شود.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- فوتر صفحه قفل (نقطه فعال‌سازی مخفی پنل دبیر با ۵ کلیک سریع) -->
+      <footer class="lock-footer">
+        <span id="secretTrigger" style="cursor: default;">سامانه آموزش الکترونیک — نسخه ۴.۲</span>
+      </footer>
+    </section>
+
+    <!-- ======================================================================
+         بخش ۲: صفحه ورود کاربر (Login Screen)
+         ====================================================================== -->
+    <section id="loginScreen" class="hidden">
+      <div class="glass" style="padding: 28px 24px;">
+        <div style="text-align: center; margin-bottom: 20px;">
+          <div class="lock-badge" id="loginSubjectBadge">مرور فصل سوم ریاضی هفتم</div>
+          <h1 style="font-size: 1.4rem; font-weight: 800;">ورود به جلسه آموزشی</h1>
+          <p style="font-size: 0.88rem; color: var(--text-muted); margin-top: 4px;">
+            تکمیل نام و نام خانوادگی جهت ثبت حضور و گزارش عملکرد الزامی است.
+          </p>
+        </div>
+
+        <form id="loginForm" autocomplete="off">
+          <div class="form-group">
+            <label class="form-label" for="inpFullName">نام و نام خانوادگی (اجباری)</label>
+            <input type="text" id="inpFullName" class="form-input" placeholder="مثال: علی رضایی" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="inpGrade">پایه تحصیلی</label>
+            <input type="text" id="inpGrade" class="form-input" readonly />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="inpSchool">نام مدرسه</label>
+            <input type="text" id="inpSchool" class="form-input" readonly />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="inpSubject">عنوان درس</label>
+            <input type="text" id="inpSubject" class="form-input" readonly />
+          </div>
+          <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 6px;">
+            ورود به داشبورد آموزشی
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         بخش ۳: بدنه اصلی سامانه (داشبورد + نمای بخش‌ها)
+         ====================================================================== -->
+    <div id="mainApp" class="hidden">
+      <header class="topbar">
+        <div class="topbar-inner">
+          <div class="brand-box">
+            <button id="btnBackDash" class="btn btn-outline hidden" style="padding: 8px 14px; min-height: 40px;">
+              بازگشت به داشبورد
+            </button>
+            <div>
+              <div class="brand-title" id="hdrSubject">مرور فصل سوم ریاضی هفتم</div>
+              <div class="brand-sub" id="hdrStudentInfo">کاربر: —</div>
+            </div>
+          </div>
+
+          <div class="hud-chips">
+            <div class="chip chip-xp">امتیاز: <span id="hdrXP">0</span> / <span id="hdrTotalXP">190</span> XP</div>
+            <div class="chip">سطح: <span id="hdrLevel">1</span></div>
+            <div class="chip">حضور: <span id="hdrTimer">00:00</span></div>
+            <button id="btnSoundToggle" class="btn btn-outline" style="padding: 6px 12px; min-height: 36px; font-size: 0.82rem;">
+              صدا: روشن
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main class="main-container">
+        <!-- نمای داشبورد (فقط عناوین بخش‌ها) -->
+        <div id="dashboardView">
+          <div class="glass progress-banner">
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;">
+              <div>
+                <h2 style="font-size: 1.15rem; font-weight: 800;">داشبورد آموزشی جلسه</h2>
+                <p style="font-size: 0.86rem; color: var(--text-muted);">برای مشاهده محتوا و ثبت امتیاز هر بخش، روی کارت مربوطه کلیک نمایید.</p>
+              </div>
+              <div style="font-size: 1.05rem; font-weight: 800; color: #7dd3fc;">
+                پیشرفت کل: <span id="dashProgressPct">0</span>٪
+              </div>
+            </div>
+            <div class="progress-bar-track">
+              <div class="progress-bar-fill" id="dashProgressFill"></div>
+            </div>
+          </div>
+
+          <div class="dashboard-grid" id="dashboardGrid"></div>
+        </div>
+
+        <!-- نمای داخلی هر بخش -->
+        <div id="sectionView" class="hidden">
+          <div class="section-header">
+            <h2 class="section-title" id="secTitle">عنوان بخش</h2>
+            <button class="btn btn-outline" onclick="navigateToDashboard()">بازگشت به داشبورد</button>
+          </div>
+          <div id="sectionContent"></div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- مودال مخفی دبیر (بدون هیچ دکمه قابل مشاهده در رابط کاربری) -->
+  <div id="teacherModal" class="modal-backdrop hidden">
+    <div class="glass modal-card">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+        <h3 style="font-size: 1.1rem; color: #7dd3fc;">مدیریت جلسه (ویژه دبیر)</h3>
+        <button class="btn btn-outline" style="padding: 6px 12px; min-height: 34px;" onclick="closeTeacherModal()">بستن</button>
+      </div>
+
+      <div id="teacherAuthBox">
+        <div class="form-group">
+          <label class="form-label" for="inpTeacherPin">رمز عبور مدیریت</label>
+          <input type="text" id="inpTeacherPin" class="form-input" placeholder="رمز عبور را وارد کنید" />
+        </div>
+        <button class="btn btn-primary" style="width: 100%;" onclick="verifyTeacherPin()">تأیید و ورود</button>
+      </div>
+
+      <div id="teacherControlsBox" class="hidden" style="display: flex; flex-direction: column; gap: 10px;">
+        <p style="font-size: 0.88rem; color: #cbd5e1; margin-bottom: 4px;">ابزارهای کنترل وضعیت قفل زمانی و آزمون‌ها:</p>
+        <button class="btn btn-success" onclick="teacherUnlockNow()">باز کردن فوری قفل زمانی</button>
+        <button class="btn btn-warning" onclick="teacherRelock()">بازگرداندن به حالت قفل زمانی</button>
+        <button class="btn btn-outline" onclick="teacherResetExams()">بازگشایی مجدد آزمون‌ها و گزارش</button>
+        <button class="btn btn-danger" onclick="teacherResetAll()">پاک‌سازی کامل داده‌های این دستگاه</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ظرف اعلان‌ها (Toast) -->
+  <div id="toastContainer"></div>
+
+  <script>
+    /* ==========================================================================
+       ۱. تنظیمات متغیرهای پروژه (ویژه دبیر - فقط این بخش را برای کلاس‌های جدید تغییر دهید)
+       ========================================================================== */
+    const CONFIG = {
+      schoolName: "دبیرستان دوره اول",
+      grade: "پایه هفتم",
+      subject: "مرور فصل سوم ریاضی هفتم",
+      teacherName: "دبیر ریاضی",
+      // تاریخ و ساعت شروع (یکشنبه ۲۲ آذر ۱۴۰۵ ساعت ۱۱:۰۰ به وقت ایران)
+      startDate: "2026-12-13",
+      startTime: "11:00",
+      // تاریخ و ساعت پایان (خالی باشد یعنی پس از باز شدن برای همیشه فعال است)
+      endDate: "",
+      endTime: "",
+      // رمز مخفی دبیر برای مدیریت قفل و آزمون‌ها
+      teacherSecretCode: "9162",
+      // مشخصات اتصال به Supabase
+      supabaseUrl: "https://tpwdrzwfzdbmwqlblntu.supabase.co",
+      supabaseKey: "sb_publishable_ASPIzP1XV1iSweCV43Oy9Q_PCkz5htN",
+      // بخش‌های فعال در داشبورد
+      enabledSections: {
+        lesson: true,
+        summary: true,
+        descriptiveTips: true,
+        testTips: true,
+        lab: true,
+        mcqExam: true,
+        descriptiveExam: true,
+        resources: true,
+        report: true
+      },
+      // لینک جلسه آنلاین
+      sessionLink: "https://meet.google.com/",
+      // فایل‌های جلسه (بدون ذکر منبع یا شماره صفحات)
+      sessionFiles: [
+        { title: "کاربرگ تمرینی الگوهای عددی و عبارت‌های جبری", type: "PDF تمرینی", note: "شامل ۱۰ تمرین طبقه‌بندی‌شده برای تسلط بر جملات متشابه و جمله‌سازی" },
+        { title: "مجموعه مسائل کاربردی معادله و مدل‌سازی", type: "کاربرگ کلاسی", note: "تمرین‌های تبدیل مسائل کلامی به معادله و امتحان جواب" }
+      ],
+      // تکالیف جلسه
+      homeworkList: [
+        "پنج الگوی عددی خطی بنویسید و جمله nام هر یک را مشخص کنید.",
+        "پنج عبارت جبری شامل پرانتز و ضریب منفی طراحی کرده و پس از ساده‌سازی، مقدار عددی آن‌ها را به ازای x = −2 محاسبه کنید.",
+        "چهار معادله دوطرفه حل کرده و درستی جواب هر معادله را با روش جایگذاری (امتحان جواب) بررسی نمایید."
+      ],
+      // اطلاعیه‌های رسمی
+      announcements: [
+        "ثبت نهایی گزارش در پایان جلسه جهت محاسبه حضور و نمره مستمر الزامی است.",
+        "پیش از شرکت در آزمون تستی و تشریحی، مطالعه بخش‌های آموزش جامع، نکات تشریحی و آزمایشگاه توصیه می‌شود."
+      ]
+    };
+
+    /* ==========================================================================
+       ۲. ساختار امتیازدهی (مجموع ۱۹۰ XP) و مدیریت وضعیت ضدتقلب در LocalStorage
+       ========================================================================== */
+    const XP_MAP = {
+      login: 5,
+      lesson: 20,
+      summary: 10,
+      descriptiveTips: 10,
+      testTips: 15,
+      lab: 30,
+      mcqExam: 50,
+      descriptiveExam: 40,
+      resources: 10
+    };
+    const TOTAL_POSSIBLE_XP = Object.values(XP_MAP).reduce((a, b) => a + b, 0); // 190
+
+    const STORAGE_KEY = "math7_ch3_state_v4";
+    const OVERRIDE_KEY = "math7_ch3_teacher_override";
+
+    function getDefaultState() {
+      return {
+        studentName: "",
+        loginCount: 0,
+        firstLoginAt: null,
+        lastActiveAt: null,
+        studySeconds: 0,
+        xpEarned: {}, // کلید فعالیت -> امتیاز کسب‌شده (فقط یک بار)
+        visitedSections: {},
+        mcqDone: false,
+        mcqScore: 0,
+        mcqPercent: 0,
+        mcqLevel: "",
+        descDone: false,
+        descScore: 0,
+        descDetails: "",
+        reportSubmitted: false,
+        reportSubmittedAt: null,
+        soundEnabled: true
+      };
+    }
+
+    let state = loadState();
+    let currentSection = null;
+    let studyInterval = null;
+    let countdownInterval = null;
+    let mcqTimerInterval = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getDefaultState();
+        return Object.assign(getDefaultState(), JSON.parse(raw));
+      } catch (e) {
+        return getDefaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        state.lastActiveAt = new Date().toISOString();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function getTotalXP() {
+      return Object.values(state.xpEarned).reduce((sum, val) => sum + Number(val || 0), 0);
+    }
+
+    function getProgressPercent() {
+      return Math.min(100, Math.round((getTotalXP() / TOTAL_POSSIBLE_XP) * 100));
+    }
+
+    function getLevel() {
+      const xp = getTotalXP();
+      if (xp >= 170) return 5;
+      if (xp >= 130) return 4;
+      if (xp >= 90) return 3;
+      if (xp >= 45) return 2;
+      return 1;
+    }
+
+    // ثبت امتیاز ضدتقلب (هر فعالیت فقط یک بار)
+    function claimXP(activityKey, customAmount = null, label = "") {
+      if (state.xpEarned[activityKey] !== undefined) {
+        showToast("امتیاز این بخش پیش‌تر ثبت شده است.", "warning");
+        return false;
+      }
+      const amount = customAmount !== null ? customAmount : (XP_MAP[activityKey] || 0);
+      state.xpEarned[activityKey] = amount;
+      state.visitedSections[activityKey] = true;
+      saveState();
+      updateHUD();
+      playTone(660, 0.12);
+      setTimeout(() => playTone(880, 0.16), 100);
+      showToast(`امتیاز ${label || "این بخش"} (+${amount} XP) با موفقیت ثبت شد.`, "success");
+      return true;
+    }
+
+    /* ==========================================================================
+       ۳. افکت‌های صوتی آفلاین با Web Audio API و اعلان‌های Toast
+       ========================================================================== */
+    let audioCtx = null;
+    function playTone(freq = 520, duration = 0.08) {
+      if (!state.soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function showToast(msg, type = "info") {
+      const container = document.getElementById("toastContainer");
+      const el = document.createElement("div");
+      el.className = `toast ${type}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = "0";
+        el.style.transform = "translateY(10px)";
+        el.style.transition = "all 0.3s";
+        setTimeout(() => el.remove(), 300);
+      }, 3400);
+    }
+
+    /* ==========================================================================
+       ۴. پس‌زمینه ذرات متحرک 60FPS (Canvas Particle System)
+       ========================================================================== */
+    function initBackgroundParticles() {
+      const canvas = document.getElementById("bgCanvas");
+      const ctx = canvas.getContext("2d");
+      let w, h, particles = [];
+
+      function resize() {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+        particles = Array.from({ length: Math.min(55, Math.floor(w / 24)) }, () => ({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          vx: (Math.random() - 0.5) * 0.45,
+          vy: (Math.random() - 0.5) * 0.45,
+          r: Math.random() * 2 + 1
+        }));
+      }
+
+      window.addEventListener("resize", resize);
+      resize();
+
+      function loop() {
+        ctx.clearRect(0, 0, w, h);
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.x < 0 || p.x > w) p.vx *= -1;
+          if (p.y < 0 || p.y > h) p.vy *= -1;
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(56, 189, 248, 0.38)";
+          ctx.fill();
+
+          for (let j = i + 1; j < particles.length; j++) {
+            const q = particles[j];
+            const dx = p.x - q.x;
+            const dy = p.y - q.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist < 125) {
+              ctx.beginPath();
+              ctx.moveTo(p.x, p.y);
+              ctx.lineTo(q.x, q.y);
+              ctx.strokeStyle = `rgba(168, 85, 247, ${0.14 * (1 - dist / 125)})`;
+              ctx.lineWidth = 1;
+              ctx.stroke();
+            }
+          }
+        }
+        requestAnimationFrame(loop);
+      }
+      requestAnimationFrame(loop);
+    }
+
+    /* ==========================================================================
+       ۵. مدیریت قفل زمانی و پنل مخفی دبیر (کد 9162)
+       ========================================================================== */
+    function getStartTimestamp() {
+      return new Date(`${CONFIG.startDate}T${CONFIG.startTime}:00+03:30`).getTime();
+    }
+
+    function isSystemUnlocked() {
+      const override = localStorage.getItem(OVERRIDE_KEY);
+      if (override === "UNLOCKED") return true;
+      if (override === "LOCKED") return false;
+      return Date.now() >= getStartTimestamp();
+    }
+
+    function checkLockAndRoute() {
+      const lockEl = document.getElementById("lockScreen");
+      const loginEl = document.getElementById("loginScreen");
+      const mainEl = document.getElementById("mainApp");
+
+      if (!isSystemUnlocked()) {
+        lockEl.classList.remove("hidden");
+        loginEl.classList.add("hidden");
+        mainEl.classList.add("hidden");
+        startCountdown();
+        return;
+      }
+
+      if (countdownInterval) clearInterval(countdownInterval);
+      lockEl.classList.add("hidden");
+
+      if (!state.studentName) {
+        loginEl.classList.remove("hidden");
+        mainEl.classList.add("hidden");
+        document.getElementById("loginSubjectBadge").textContent = CONFIG.subject;
+        document.getElementById("inpGrade").value = CONFIG.grade;
+        document.getElementById("inpSchool").value = CONFIG.schoolName;
+        document.getElementById("inpSubject").value = CONFIG.subject;
+      } else {
+        loginEl.classList.add("hidden");
+        mainEl.classList.remove("hidden");
+        initMainApp();
+      }
+    }
+
+    function startCountdown() {
+      if (countdownInterval) clearInterval(countdownInterval);
+      const target = getStartTimestamp();
+
+      function tick() {
+        const diff = target - Date.now();
+        if (diff <= 0 || isSystemUnlocked()) {
+          clearInterval(countdownInterval);
+          checkLockAndRoute();
+          return;
+        }
+        const d = Math.floor(diff / 86400000);
+        const h = Math.floor((diff % 86400000) / 3600000);
+        const m = Math.floor((diff % 3600000) / 60000);
+        const s = Math.floor((diff % 60000) / 1000);
+
+        document.getElementById("cdDays").textContent = String(d).padStart(2, "0");
+        document.getElementById("cdHours").textContent = String(h).padStart(2, "0");
+        document.getElementById("cdMins").textContent = String(m).padStart(2, "0");
+        document.getElementById("cdSecs").textContent = String(s).padStart(2, "0");
+      }
+      tick();
+      countdownInterval = setInterval(tick, 1000);
+    }
+
+    // فعال‌سازی مخفی پنل دبیر: ۵ کلیک سریع روی متن نسخه در فوتر یا Ctrl+Shift+K
+    let secretClicks = 0;
+    let secretTimer = null;
+    document.getElementById("secretTrigger").addEventListener("click", () => {
+      secretClicks++;
+      clearTimeout(secretTimer);
+      secretTimer = setTimeout(() => { secretClicks = 0; }, 1600);
+      if (secretClicks >= 5) {
+        secretClicks = 0;
+        openTeacherModal();
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.ctrlKey && e.shiftKey && (e.key === "K" || e.key === "k")) {
+        e.preventDefault();
+        openTeacherModal();
+      }
+    });
+
+    function openTeacherModal() {
+      document.getElementById("teacherModal").classList.remove("hidden");
+      document.getElementById("teacherAuthBox").classList.remove("hidden");
+      document.getElementById("teacherControlsBox").classList.add("hidden");
+      document.getElementById("inpTeacherPin").value = "";
+      document.getElementById("inpTeacherPin").focus();
+    }
+
+    function closeTeacherModal() {
+      document.getElementById("teacherModal").classList.add("hidden");
+    }
+
+    function verifyTeacherPin() {
+      const pin = normalizeDigits(document.getElementById("inpTeacherPin").value.trim());
+      if (pin === CONFIG.teacherSecretCode) {
+        document.getElementById("teacherAuthBox").classList.add("hidden");
+        document.getElementById("teacherControlsBox").classList.remove("hidden");
+        showToast("دسترسی مدیریت فعال شد.", "success");
+      } else {
+        showToast("رمز عبور نادرست است.", "danger");
+      }
+    }
+
+    function teacherUnlockNow() {
+      localStorage.setItem(OVERRIDE_KEY, "UNLOCKED");
+      closeTeacherModal();
+      showToast("قفل زمانی توسط دبیر باز شد.", "success");
+      checkLockAndRoute();
+    }
+
+    function teacherRelock() {
+      localStorage.setItem(OVERRIDE_KEY, "LOCKED");
+      closeTeacherModal();
+      showToast("قفل زمانی مجدداً فعال شد.", "warning");
+      checkLockAndRoute();
+    }
+
+    function teacherResetExams() {
+      state.mcqDone = false;
+      state.mcqScore = 0;
+      state.mcqPercent = 0;
+      state.descDone = false;
+      state.descScore = 0;
+      state.reportSubmitted = false;
+      delete state.xpEarned.mcqExam;
+      delete state.xpEarned.descriptiveExam;
+      saveState();
+      closeTeacherModal();
+      showToast("وضعیت آزمون‌ها و گزارش بازگشایی شد.", "success");
+      if (currentSection) openSection(currentSection);
+      updateHUD();
+    }
+
+    function teacherResetAll() {
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(OVERRIDE_KEY);
+      state = getDefaultState();
+      closeTeacherModal();
+      showToast("تمامی اطلاعات این دستگاه پاک‌سازی شد.", "warning");
+      checkLockAndRoute();
+    }
+
+    /* ==========================================================================
+       ۶. فرم ورود و شروع تایمر حضور
+       ========================================================================== */
+    document.getElementById("loginForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("inpFullName").value.trim();
+      if (name.length < 3) {
+        showToast("لطفاً نام و نام خانوادگی کامل را وارد نمایید.", "danger");
+        return;
+      }
+      state.studentName = name;
+      state.loginCount = (state.loginCount || 0) + 1;
+      if (!state.firstLoginAt) state.firstLoginAt = new Date().toISOString();
+      if (state.xpEarned.login === undefined) {
+        state.xpEarned.login = XP_MAP.login;
+      }
+      saveState();
+      playTone(600, 0.1);
+      checkLockAndRoute();
+    });
+
+    function initMainApp() {
+      document.getElementById("hdrSubject").textContent = CONFIG.subject;
+      document.getElementById("hdrStudentInfo").textContent = `${state.studentName} | ${CONFIG.grade} — ${CONFIG.schoolName}`;
+      document.getElementById("hdrTotalXP").textContent = TOTAL_POSSIBLE_XP;
+      document.getElementById("btnSoundToggle").textContent = state.soundEnabled ? "صدا: روشن" : "صدا: خاموش";
+
+      document.getElementById("btnSoundToggle").onclick = () => {
+        state.soundEnabled = !state.soundEnabled;
+        saveState();
+        document.getElementById("btnSoundToggle").textContent = state.soundEnabled ? "صدا: روشن" : "صدا: خاموش";
+      };
+
+      document.getElementById("btnBackDash").onclick = navigateToDashboard;
+
+      if (!studyInterval) {
+        studyInterval = setInterval(() => {
+          state.studySeconds = (state.studySeconds || 0) + 1;
+          document.getElementById("hdrTimer").textContent = formatDuration(state.studySeconds);
+          if (state.studySeconds % 10 === 0) saveState();
+        }, 1000);
+      }
+      document.getElementById("hdrTimer").textContent = formatDuration(state.studySeconds);
+      updateHUD();
+      renderDashboard();
+    }
+
+    function formatDuration(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function updateHUD() {
+      const xp = getTotalXP();
+      const pct = getProgressPercent();
+      document.getElementById("hdrXP").textContent = xp;
+      document.getElementById("hdrLevel").textContent = getLevel();
+      document.getElementById("dashProgressPct").textContent = pct;
+      document.getElementById("dashProgressFill").style.width = `${pct}%`;
+    }
+
+    /* ==========================================================================
+       ۷. داشبورد اصلی (فقط عناوین بخش‌ها) و مسیریابی
+       ========================================================================== */
+    const SECTIONS_META = [
+      { id: "lesson", title: "آموزش جامع فصل سوم", icon: "📘", xp: XP_MAP.lesson },
+      { id: "summary", title: "خلاصه هوشمند و فلش‌کارت", icon: "🧠", xp: XP_MAP.summary },
+      { id: "descriptiveTips", title: "نکات امتحانات تشریحی", icon: "✍️", xp: XP_MAP.descriptiveTips },
+      { id: "testTips", title: "نکات تستی و تله‌های طراح", icon: "🎯", xp: XP_MAP.testTips },
+      { id: "lab", title: "آزمایشگاه مجازی جبر و معادله", icon: "🧪", xp: XP_MAP.lab },
+      { id: "mcqExam", title: "آزمون تستی زمان‌دار", icon: "⏱️", xp: XP_MAP.mcqExam },
+      { id: "descriptiveExam", title: "آزمون تشریحی و نیمه‌تشریحی هوشمند", icon: "📝", xp: XP_MAP.descriptiveExam },
+      { id: "resources", title: "تکالیف، فایل‌ها و اطلاعیه‌ها", icon: "📂", xp: XP_MAP.resources },
+      { id: "report", title: "ثبت گزارش نهایی و ارسال", icon: "📊", xp: 0 }
+    ];
+
+    function renderDashboard() {
+      const grid = document.getElementById("dashboardGrid");
+      grid.innerHTML = "";
+      SECTIONS_META.forEach((sec) => {
+        if (!CONFIG.enabledSections[sec.id]) return;
+        const done = sec.id === "report" ? state.reportSubmitted : (state.xpEarned[sec.id] !== undefined);
+        const card = document.createElement("div");
+        card.className = "dash-card";
+        card.onclick = () => openSection(sec.id);
+        card.innerHTML = `
+          <div class="dash-card-top">
+            <div class="dash-icon">${sec.icon}</div>
+            <span class="status-pill ${done ? "done" : ""}">
+              ${sec.id === "report" ? (done ? "ارسال شده" : "آماده ثبت") : (done ? `تکمیل شده (+${state.xpEarned[sec.id]} XP)` : `${sec.xp} XP`)}
+            </span>
+          </div>
+          <h3>${sec.title}</h3>
+          <div class="dash-card-footer">
+            <span>ورود به بخش</span>
+            <span>←</span>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function navigateToDashboard() {
+      if (mcqTimerInterval) clearInterval(mcqTimerInterval);
+      currentSection = null;
+      document.getElementById("dashboardView").classList.remove("hidden");
+      document.getElementById("sectionView").classList.add("hidden");
+      document.getElementById("btnBackDash").classList.add("hidden");
+      updateHUD();
+      renderDashboard();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function openSection(secId) {
+      playTone(480, 0.06);
+      currentSection = secId;
+      state.visitedSections[secId] = true;
+      saveState();
+
+      const meta = SECTIONS_META.find((s) => s.id === secId);
+      document.getElementById("secTitle").innerHTML = `<span>${meta.icon}</span><span>${meta.title}</span>`;
+      document.getElementById("dashboardView").classList.add("hidden");
+      document.getElementById("sectionView").classList.remove("hidden");
+      document.getElementById("btnBackDash").classList.remove("hidden");
+
+      const container = document.getElementById("sectionContent");
+      if (secId === "lesson") renderLessonSection(container);
+      else if (secId === "summary") renderSummarySection(container);
+      else if (secId === "descriptiveTips") renderDescriptiveTipsSection(container);
+      else if (secId === "testTips") renderTestTipsSection(container);
+      else if (secId === "lab") renderLabSection(container);
+      else if (secId === "mcqExam") renderMcqExamSection(container);
+      else if (secId === "descriptiveExam") renderDescriptiveExamSection(container);
+      else if (secId === "resources") renderResourcesSection(container);
+      else if (secId === "report") renderReportSection(container);
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderClaimBox(key, title) {
+      const done = state.xpEarned[key] !== undefined;
+      return `
+        <div class="xp-claim-box">
+          <div>
+            <strong style="color: #6ee7b7;">ثبت امتیاز بخش «${title}»</strong>
+            <div style="font-size: 0.85rem; color: #cbd5e1;">
+              ${done ? `امتیاز این بخش (+${state.xpEarned[key]} XP) در کارنامه شما ثبت شده است.` : `پس از مطالعه کامل این بخش، امتیاز آن (+${XP_MAP[key]} XP) را ثبت نمایید.`}
+            </div>
+          </div>
+          <button class="btn ${done ? "btn-outline" : "btn-success"}" ${done ? "disabled" : ""} onclick="if(claimXP('${key}', null, '${title}')) openSection('${key}')">
+            ${done ? "امتیاز ثبت شد ✓" : `ثبت امتیاز این بخش (+${XP_MAP[key]} XP)`}
+          </button>
+        </div>
+      `;
+    }
+
+    /* ==========================================================================
+       ۸. بخش آموزش جامع (۴ درس فصل سوم ریاضی هفتم با نمایش استاندارد ریاضی)
+       ========================================================================== */
+    let activeLessonTab = 0;
+    function renderLessonSection(container) {
+      const lessons = [
+        {
+          tab: "درس ۱: الگوهای عددی",
+          html: `
+            <div class="glass content-box">
+              <h3>درس اول: الگوهای عددی و معرفی متغیر</h3>
+              <p>در جبر، برای نمایش عددهای نامعلوم یا مقدارهایی که تغییر می‌کنند از حروف انگلیسی استفاده می‌کنیم که به آن‌ها <strong>متغیر</strong> می‌گوییم. عددی که در متغیر ضرب می‌شود <strong>ضریب عددی</strong> نام دارد.</p>
+              <div class="callout gold">
+                <strong>نکته طلایی حذف علامت ضرب:</strong> برای جلوگیری از اشتباه شدن علامت ضرب با حرف <span class="math">x</span>، بین عدد و متغیر علامت ضرب را نمی‌نویسیم یا از نقطه (·) و پرانتز استفاده می‌کنیم:
+                <div class="math-block">3 × b = 3 · b = 3(b) = 3b</div>
+              </div>
+
+              <h4>روش نوشتن جمله nام در الگوهای خطی (فاصله ثابت)</h4>
+              <p>مثال: جمله nام الگوی <span class="math">3, 7, 11, 15, 19, …</span> را بیابید.</p>
+              <ul style="padding-right: 20px; margin: 8px 0;">
+                <li><strong>گام ۱:</strong> فاصله ثابت بین جملات برابر با <span class="math">+4</span> است.</li>
+                <li><strong>گام ۲:</strong> این عدد را ضریب <span class="math">n</span> قرار می‌دهیم: <span class="math">4n</span>.</li>
+                <li><strong>گام ۳:</strong> به جای <span class="math">n</span> عدد ۱ می‌گذاریم (<span class="math">4 × 1 = 4</span>). برای رسیدن به جمله اول (۳)، باید ۱ واحد کم کنیم.</li>
+              </ul>
+              <div class="math-block">جمله nام = 4n − 1</div>
+
+              <h4>الگوهای مربعی، ترکیبی و کسری</h4>
+              <p>در الگوی <span class="math">1, 4, 9, 16, …</span> هر جمله از ضرب شماره جمله در خودش به دست می‌آید: <span class="math">n · n</span>. در الگوی <span class="math">3, 6, 11, 18, …</span> هر جمله ۲ واحد بیشتر از مربع شماره است: <span class="math">n · n + 2</span>.</p>
+              <p>در الگوهای کسری، صورت و مخرج را جداگانه بررسی می‌کنیم؛ مثلاً در <span class="math"><span class="frac"><span class="num">1</span><span class="den">5</span></span>, <span class="frac"><span class="num">3</span><span class="den">9</span></span>, <span class="frac"><span class="num">5</span><span class="den">13</span></span>, …</span> جمله nام برابر است با:</p>
+              <div class="math-block"><span class="frac"><span class="num">2n − 1</span><span class="den">4n + 1</span></span></div>
+
+              <h4>فرمول‌های هندسی و مدل‌سازی</h4>
+              <div class="table-wrap">
+                <table>
+                  <tr><th>شکل هندسی</th><th>محیط (P)</th><th>مساحت (S) یا حجم (V)</th></tr>
+                  <tr><td>مستطیل به طول <span class="math">a</span> و عرض <span class="math">b</span></td><td><span class="math">P = 2(a + b)</span></td><td><span class="math">S = ab</span></td></tr>
+                  <tr><td>دایره به شعاع <span class="math">r</span></td><td><span class="math">P = 2πr</span></td><td><span class="math">S = πr²</span></td></tr>
+                  <tr><td>مکعب‌مستطیل با ابعاد <span class="math">a, b, c</span></td><td>—</td><td><span class="math">V = abc</span></td></tr>
+                </table>
+              </div>
+              <div class="callout danger">
+                <strong>اشتباه رایج:</strong> نماد <span class="math">π ≈ 3/14</span> یک عدد ثابت است؛ بنابراین <strong>ضریب عددی</strong> محسوب می‌شود و متغیر نیست.
+              </div>
+            </div>
+          `
+        },
+        {
+          tab: "درس ۲: عبارت‌های جبری",
+          html: `
+            <div class="glass content-box">
+              <h3>درس دوم: عبارت‌های جبری و ساده‌سازی</h3>
+              <p>عبارت جبری ترکیبی از اعداد، متغیرها و عمل‌های ریاضی است. علامت‌های <span class="math">+</span> و <span class="math">−</span> جداکننده جمله‌ها هستند. برای مثال عبارت <span class="math">−x + 3ab + 4</span> دارای ۳ جمله است.</p>
+
+              <div class="callout">
+                <strong>جملات متشابه:</strong> جملاتی که قسمت حرفی آن‌ها کاملاً یکسان باشد. برای مثال <span class="math">4ab</span> و <span class="math">−7ba</span> متشابه هستند (چون در ضرب خاصیت جابه‌جایی برقرار است: <span class="math">ab = ba</span>).
+              </div>
+
+              <h4>ساده‌سازی عبارت‌های جبری</h4>
+              <p>تنها می‌توان جملات متشابه را با هم جمع یا تفریق کرد (ضریب‌ها را جمع می‌کنیم و قسمت حرفی را بدون تغییر می‌نویسیم):</p>
+              <div class="math-block">7x − 3 − 2x − 5 + 9y = 5x − 8 + 9y</div>
+              <div class="callout danger">
+                <strong>توجه:</strong> عبارت <span class="math">3x + 2y</span> به هیچ وجه برابر با <span class="math">5xy</span> نیست و ساده نمی‌شود.
+              </div>
+
+              <h4>ضرب عدد در پرانتز و قرینه کردن</h4>
+              <p>عدد بیرون پرانتز در <strong>تک‌تک</strong> جملات داخل پرانتز ضرب می‌شود. هنگام قرینه کردن یک پرانتز، علامت همه جملات داخل آن تغییر می‌کند:</p>
+              <div class="math-block">−3(2a + 3b − 4) = −6a − 9b + 12</div>
+              <div class="math-block">(3m + 7n) − (−2m + 6n) = 3m + 7n + 2m − 6n = 5m + n</div>
+
+              <h4>تبدیل عبارت کلامی به جبری</h4>
+              <ul style="padding-right: 20px;">
+                <li>۶ واحد بیشتر از ۳ برابر عددی: <span class="math">3x + 6</span></li>
+                <li>۲ برابرِ (۵ واحد کمتر از ربع عددی): <span class="math">2(<span class="frac"><span class="num">1</span><span class="den">4</span></span>a − 5)</span></li>
+              </ul>
+            </div>
+          `
+        },
+        {
+          tab: "درس ۳: مقدار عددی عبارت جبری",
+          html: `
+            <div class="glass content-box">
+              <h3>درس سوم: محاسبه مقدار عددی یک عبارت جبری</h3>
+              <p>اگر در یک عبارت جبری به جای متغیرها عددهای مشخصی قرار دهیم، یک مقدار عددی به دست می‌آید.</p>
+
+              <div class="callout gold">
+                <strong>قانون طلایی جایگذاری:</strong> همیشه عدد جایگزین‌شده (به‌ویژه اعداد منفی) را داخل <strong>پرانتز</strong> قرار دهید و ترتیب عملیات را رعایت کنید: ۱) پرانتز ۲) ضرب و تقسیم ۳) جمع و تفریق (از چپ به راست).
+              </div>
+
+              <h4>مثال حل‌شده ۱ (جایگذاری مستقیم)</h4>
+              <p>مقدار عددی عبارت <span class="math">3m · m − 6n</span> را به ازای <span class="math">m = −2</span> و <span class="math">n = <span class="frac"><span class="num">1</span><span class="den">2</span></span></span> بیابید:</p>
+              <div class="math-block">3(−2)(−2) − 6(<span class="frac"><span class="num">1</span><span class="den">2</span></span>) = 12 − 3 = 9</div>
+
+              <h4>مثال حل‌شده ۲ (ابتدا ساده‌سازی، سپس جایگذاری)</h4>
+              <p>اگر عبارت قابل ساده‌سازی باشد، ابتدا آن را ساده کنید تا احتمال خطا کاهش یابد:</p>
+              <p>مقدار عبارت <span class="math">2(3x − 4y + 3) + 2(x − 2y + 1)</span> به ازای <span class="math">x = −1</span> و <span class="math">y = 2</span>:</p>
+              <div class="math-block">ساده‌سازی: 6x − 8y + 6 + 2x − 4y + 2 = 8x − 12y + 8</div>
+              <div class="math-block">جایگذاری: 8(−1) − 12(2) + 8 = −8 − 24 + 8 = −24</div>
+            </div>
+          `
+        },
+        {
+          tab: "درس ۴: معادله و حل مسئله",
+          html: `
+            <div class="glass content-box">
+              <h3>درس چهارم: معادله و روش‌های حل آن</h3>
+              <p><strong>معادله</strong> یک تساوی جبری است که فقط به ازای برخی عددها به یک تساوی عددی درست تبدیل می‌شود. متغیر در معادله <strong>مجهول</strong> نامیده می‌شود.</p>
+              <div class="callout danger">
+                <strong>نکته مهم:</strong> تساوی <span class="math">x + 2 = x + 2</span> به ازای هر عددی درست است؛ بنابراین <strong>معادله نیست</strong>. همچنین معادله <span class="math">x · x = −16</span> در اعداد حقیقی <strong>جواب ندارد</strong>.
+              </div>
+
+              <h4>مراحل حل معادله به روش جبری</h4>
+              <ol style="padding-right: 20px; margin: 8px 0;">
+                <li>در صورت وجود پرانتز، ابتدا عبارت دو طرف را ساده کنید.</li>
+                <li>جملات مجهول را به یک طرف و اعداد معلوم را به طرف دیگر منتقل کنید (هر جمله هنگام انتقال <strong>قرینه</strong> می‌شود).</li>
+                <li>دو طرف را ساده کرده و در پایان <strong>عدد معلوم را بر ضریب مجهول تقسیم کنید</strong>.</li>
+              </ol>
+
+              <div class="math-block">6a + 2 = 20  ⇒  6a = 20 − 2  ⇒  6a = 18  ⇒  a = <span class="frac"><span class="num">18</span><span class="den">6</span></span> = 3</div>
+              <div class="math-block">3(3x − 4) = −3(x − 5) + 3  ⇒  9x − 12 = −3x + 18  ⇒  12x = 30  ⇒  x = <span class="frac"><span class="num">30</span><span class="den">12</span></span> = <span class="frac"><span class="num">5</span><span class="den">2</span></span></div>
+
+              <h4>امتحان جواب معادله و حل مسئله</h4>
+              <p>برای اطمینان از درستی جواب، عدد به‌دست‌آمده را در معادله اصلی جایگذاری می‌کنیم. در حل مسائل (مانند سه عدد متوالی با مجموع ۳۹)، می‌توانیم عدد وسطی را <span class="math">x</span> بگیریم:</p>
+              <div class="math-block">(x − 1) + x + (x + 1) = 39  ⇒  3x = 39  ⇒  x = 13  ⇒  اعداد: 12, 13, 14</div>
+            </div>
+          `
+        }
+      ];
+
+      container.innerHTML = `
+        <div class="tabs">
+          ${lessons.map((l, idx) => `<button class="tab-btn ${idx === activeLessonTab ? "active" : ""}" onclick="activeLessonTab=${idx}; renderLessonSection(document.getElementById('sectionContent'))">${l.tab}</button>`).join("")}
+        </div>
+        ${lessons[activeLessonTab].html}
+        ${renderClaimBox("lesson", "آموزش جامع فصل سوم")}
+      `;
+    }
+
+    /* ==========================================================================
+       ۹. بخش خلاصه هوشمند (نقشه ذهنی SVG + جدول مقایسه + ۸ فلش‌کارت)
+       ========================================================================== */
+    function renderSummarySection(container) {
+      const flashcards = [
+        { q: "ضریب عددی در عبارت −x چند است؟", a: "ضریب عددی برابر با −1 است." },
+        { q: "آیا π در فرمول 2πr متغیر است؟", a: "خیر، π یک عدد ثابت (حدود 3/14) و ضریب عددی است." },
+        { q: "شرط متشابه بودن دو جمله جبری چیست؟", a: "قسمت حرفی (متغیرها) کاملاً یکسان باشد؛ مانند 3xy و −5yx." },
+        { q: "حاصل −(a − b) چیست؟", a: "−a + b که می‌توان آن را به صورت b − a نوشت." },
+        { q: "در محاسبه مقدار عددی، اولویت عملیات چیست؟", a: "۱) پرانتز ۲) ضرب و تقسیم ۳) جمع و تفریق (از چپ به راست)." },
+        { q: "آیا x + 2 = x + 2 یک معادله است؟", a: "خیر، زیرا به ازای همه اعداد درست است و تساوی همواره برقرار است." },
+        { q: "در معادله 4x = 0 مقدار x چند است؟", a: "x = 0 ÷ 4 = 0 (پاسخ ۴ نیست!)." },
+        { q: "فرمول جمله nام الگوی خطی با فاصله d چیست؟", a: "d·n به علاوه یا منهای اختلاف با جمله اول." }
+      ];
+
+      container.innerHTML = `
+        <div class="glass content-box">
+          <h3>نقشه ذهنی جامع فصل سوم (جبر و معادله)</h3>
+          <div style="width: 100%; overflow-x: auto; text-align: center; margin: 12px 0;">
+            <svg viewBox="0 0 760 270" style="width: 100%; max-width: 760px; height: auto;">
+              <defs>
+                <linearGradient id="gCenter" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#0ea5e9"/><stop offset="100%" stop-color="#a855f7"/>
+                </linearGradient>
+              </defs>
+              <line x1="380" y1="135" x2="140" y2="55" stroke="#38bdf8" stroke-width="2.5"/>
+              <line x1="380" y1="135" x2="620" y2="55" stroke="#a855f7" stroke-width="2.5"/>
+              <line x1="380" y1="135" x2="140" y2="215" stroke="#10b981" stroke-width="2.5"/>
+              <line x1="380" y1="135" x2="620" y2="215" stroke="#f59e0b" stroke-width="2.5"/>
+
+              <rect x="295" y="105" width="170" height="60" rx="16" fill="url(#gCenter)"/>
+              <text x="380" y="141" fill="#fff" font-size="16" font-weight="800" text-anchor="middle">فصل ۳: جبر و معادله</text>
+
+              <rect x="30" y="25" width="220" height="58" rx="12" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+              <text x="140" y="50" fill="#7dd3fc" font-size="13" font-weight="700" text-anchor="middle">۱. الگوهای عددی</text>
+              <text x="140" y="70" fill="#cbd5e1" font-size="11" text-anchor="middle">متغیر، ضریب، جمله nام، مدل‌سازی</text>
+
+              <rect x="510" y="25" width="220" height="58" rx="12" fill="#0f172a" stroke="#a855f7" stroke-width="2"/>
+              <text x="620" y="50" fill="#d8b4fe" font-size="13" font-weight="700" text-anchor="middle">۲. عبارت‌های جبری</text>
+              <text x="620" y="70" fill="#cbd5e1" font-size="11" text-anchor="middle">جملات متشابه، ساده‌سازی، ضرب در پرانتز</text>
+
+              <rect x="30" y="185" width="220" height="58" rx="12" fill="#0f172a" stroke="#10b981" stroke-width="2"/>
+              <text x="140" y="210" fill="#6ee7b7" font-size="13" font-weight="700" text-anchor="middle">۳. مقدار عددی</text>
+              <text x="140" y="230" fill="#cbd5e1" font-size="11" text-anchor="middle">جایگذاری با پرانتز، ترتیب عملیات</text>
+
+              <rect x="510" y="185" width="220" height="58" rx="12" fill="#0f172a" stroke="#f59e0b" stroke-width="2"/>
+              <text x="620" y="210" fill="#fcd34d" font-size="13" font-weight="700" text-anchor="middle">۴. معادله</text>
+              <text x="620" y="230" fill="#cbd5e1" font-size="11" text-anchor="middle">انتقال و قرینه، تقسیم بر ضریب، امتحان جواب</text>
+            </svg>
+          </div>
+        </div>
+
+        <div class="glass content-box">
+          <h3>فلش‌کارت‌های مرور سریع (برای مشاهده پاسخ روی هر کارت کلیک کنید)</h3>
+          <div class="flashcard-grid">
+            ${flashcards.map((fc) => `
+              <div class="flashcard" onclick="this.classList.toggle('flipped'); playTone(540, 0.05);">
+                <div class="flashcard-inner">
+                  <div class="flash-face flash-front">
+                    <div style="font-size: 0.78rem; color: #38bdf8; margin-bottom: 6px;">پرسش</div>
+                    <strong style="font-size: 0.94rem;">${fc.q}</strong>
+                  </div>
+                  <div class="flash-face flash-back">
+                    <div style="font-size: 0.78rem; color: #6ee7b7; margin-bottom: 6px;">پاسخ</div>
+                    <div style="font-size: 0.92rem; font-weight: 700;">${fc.a}</div>
+                  </div>
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+
+        ${renderClaimBox("summary", "خلاصه هوشمند و فلش‌کارت")}
+      `;
+    }
+
+    /* ==========================================================================
+       ۱۰. بخش نکات تشریحی
+       ========================================================================== */
+    function renderDescriptiveTipsSection(container) {
+      container.innerHTML = `
+        <div class="glass content-box">
+          <h3>اصول کسب نمره کامل در امتحانات تشریحی</h3>
+          <div class="callout success">
+            <strong>۱. نوشتن مرحله به مرحله در حل معادله:</strong> در امتحانات تشریحی، نوشتن جواب نهایی بدون نمایش مراحل انتقال جملات، ساده‌سازی و تقسیم بر ضریب مجهول باعث کسر نمره می‌شود.
+          </div>
+          <div class="callout gold">
+            <strong>۲. تعریف متغیر در حل مسئله:</strong> پیش از تشکیل معادله، حتماً بنویسید که متغیر <span class="math">x</span> نماینده چه کمیتی است (مثلاً: «سن حسین را <span class="math">x</span> در نظر می‌گیریم»).
+          </div>
+          <div class="callout">
+            <strong>۳. جایگذاری با پرانتز در مقدار عددی:</strong> هنگام قرار دادن عدد منفی به جای متغیر، حتماً از پرانتز استفاده کنید؛ مانند <span class="math">−3 × (−2) = +6</span>.
+          </div>
+          <div class="callout danger">
+            <strong>۴. ساده‌سازی کسر نهایی:</strong> اگر جواب معادله کسری شد (مثلاً <span class="math"><span class="frac"><span class="num">30</span><span class="den">12</span></span></span>)، حتماً آن را تا حد امکان ساده کرده و به صورت <span class="math"><span class="frac"><span class="num">5</span><span class="den">2</span></span></span> بنویسید.
+          </div>
+
+          <h4>نمونه پاسخ استاندارد (درجه یک)</h4>
+          <p><strong>سؤال:</strong> معادله <span class="math">−2x + 4 = −8</span> را حل کرده و درستی جواب را امتحان کنید.</p>
+          <div class="math-block">−2x = −8 − 4  ⇒  −2x = −12  ⇒  x = <span class="frac"><span class="num">−12</span><span class="den">−2</span></span> = +6</div>
+          <p style="font-size: 0.92rem; color: #6ee7b7;">امتحان جواب: <span class="math">−2(6) + 4 = −12 + 4 = −8</span> (تساوی برقرار است، پس <span class="math">x = 6</span> درست است).</p>
+        </div>
+        ${renderClaimBox("descriptiveTips", "نکات امتحانات تشریحی")}
+      `;
+    }
+
+    /* ==========================================================================
+       ۱۱. بخش نکات تستی و تله‌های طراح سؤال
+       ========================================================================== */
+    function renderTestTipsSection(container) {
+      const traps = [
+        {
+          title: "تله ۱: برعکس تقسیم کردن معلوم و ضریب مجهول",
+          desc: "در معادله −20x = 10 بسیاری از دانش‌آموزان به اشتباه ۲۰ را بر ۱۰ تقسیم می‌کنند و ۲− می‌نویسند؛ در حالی که همیشه باید عدد معلوم بر ضریب مجهول تقسیم شود: x = −1/2."
+        },
+        {
+          title: "تله ۲: فراموش کردن ضرب علامت منفی در کل پرانتز",
+          desc: "در عبارت −(2x − 5) علامت منفی باید در هر دو جمله ضرب شود و حاصل −2x + 5 است، نه −2x − 5."
+        },
+        {
+          title: "تله ۳: جمع کردن جملات غیرمتشابه",
+          desc: "در ساده‌سازی 4x + 2y − x حاصل برابر با 3x + 2y است. گزینه انحرافی 5xy یکی از پرتکرارترین دام‌های تستی است."
+        },
+        {
+          title: "تله ۴: معادله بدون جواب یا با دو جواب",
+          desc: "معادله x · x = 16 دو جواب (4 و −4) دارد، اما معادله x · x = −16 هیچ جوابی ندارد زیرا حاصل‌ضرب هیچ عددی در خودش منفی نمی‌شود."
+        },
+        {
+          title: "تله ۵: اشتباه گرفتن π با متغیر",
+          desc: "در عبارت 2πr متغیر فقط r است و ضریب عددی آن 2π می‌باشد."
+        },
+        {
+          title: "تله ۶: تساوی همواره برقرار (معادله نبودن)",
+          desc: "عبارت x + 2 = x + 2 یا 2(x + 1) = 2x + 2 معادله نیستند، زیرا به ازای هر عددی برقرارند."
+        }
+      ];
+
+      container.innerHTML = `
+        <div class="glass content-box">
+          <h3>تکنیک‌های سرعتی آزمون تستی</h3>
+          <ul style="padding-right: 20px;">
+            <li><strong>روش عددگذاری در الگوها:</strong> برای یافتن جمله nام، به جای <span class="math">n</span> عدد ۱ و ۲ را در گزینه‌ها جایگذاری کنید و با جملات اول و دوم الگو تطبیق دهید.</li>
+            <li><strong>تست مستقیم گزینه‌ها در معادله:</strong> در معادله‌های کسری یا پیچیده، جایگذاری گزینه‌ها در معادله اغلب سریع‌تر از حل کامل است.</li>
+          </ul>
+        </div>
+
+        <div class="glass content-box">
+          <h3>۶ تله پرتکرار طراحان سؤال در فصل سوم</h3>
+          ${traps.map((t) => `
+            <div class="callout danger" style="margin-bottom: 12px;">
+              <strong>${t.title}</strong>
+              <p style="font-size: 0.92rem; margin-top: 4px;">${t.desc}</p>
+            </div>
+          `).join("")}
+        </div>
+        ${renderClaimBox("testTips", "نکات تستی و تله‌های طراح")}
+      `;
+    }
+
+    /* ==========================================================================
+       ۱۲. بخش آزمایشگاه مجازی تعاملی (۳ شبیه‌ساز زنده با Canvas)
+       ========================================================================== */
+    let activeLabTab = 0;
+    // وضعیت شبیه‌ساز ترازو: Lx * x + Lc = Rx * x + Rc (جواب هدف x = 4)
+    let scaleState = { lx: 3, lc: 2, rx: 1, rc: 10, angle: 0 };
+
+    function renderLabSection(container) {
+      container.innerHTML = `
+        <div class="tabs">
+          <button class="tab-btn ${activeLabTab === 0 ? "active" : ""}" onclick="activeLabTab=0; renderLabSection(document.getElementById('sectionContent'))">۱. ترازوی تعادل معادله</button>
+          <button class="tab-btn ${activeLabTab === 1 ? "active" : ""}" onclick="activeLabTab=1; renderLabSection(document.getElementById('sectionContent'))">۲. الگوساز عددی (an + b)</button>
+          <button class="tab-btn ${activeLabTab === 2 ? "active" : ""}" onclick="activeLabTab=2; renderLabSection(document.getElementById('sectionContent'))">۳. ماشین مقدار عددی</button>
+        </div>
+        <div id="labBody"></div>
+        ${renderClaimBox("lab", "آزمایشگاه مجازی جبر و معادله")}
+      `;
+
+      const body = document.getElementById("labBody");
+      if (activeLabTab === 0) renderScaleLab(body);
+      else if (activeLabTab === 1) renderPatternLab(body);
+      else renderMachineLab(body);
+    }
+
+    function renderScaleLab(body) {
+      body.innerHTML = `
+        <div class="glass content-box">
+          <h3>شبیه‌ساز ترازوی تعادل معادله</h3>
+          <p style="font-size: 0.9rem; color: var(--text-muted);">با انجام عملیات یکسان روی هر دو کفه ترازو، متغیر <span class="math">x</span> را در یک کفه تنها کنید تا مقدار آن مشخص شود.</p>
+          <div class="math-block" id="scaleEqDisplay"></div>
+          <div class="lab-canvas-wrap"><canvas id="scaleCanvas" class="lab-canvas"></canvas></div>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 10px;">
+            <button class="btn btn-outline" onclick="scaleOp('subC', 2)">کم کردن ۲ از دو طرف</button>
+            <button class="btn btn-outline" onclick="scaleOp('subX', 1)">کم کردن x از دو طرف</button>
+            <button class="btn btn-outline" onclick="scaleOp('addC', 2)">افزودن ۲ به دو طرف</button>
+            <button class="btn btn-primary" onclick="scaleOp('div2', 2)">تقسیم دو طرف بر ۲</button>
+            <button class="btn btn-warning" onclick="scaleOp('reset', 0)">شروع مجدد معادله</button>
+          </div>
+          <div id="scaleFeedback" style="text-align: center; margin-top: 12px; font-weight: 700; color: #6ee7b7;"></div>
+        </div>
+      `;
+      drawScaleLab();
+    }
+
+    function scaleOp(op, val) {
+      playTone(520, 0.06);
+      if (op === "reset") {
+        scaleState = { lx: 3, lc: 2, rx: 1, rc: 10, angle: 0 };
+      } else if (op === "subC") {
+        scaleState.lc -= val;
+        scaleState.rc -= val;
+      } else if (op === "addC") {
+        scaleState.lc += val;
+        scaleState.rc += val;
+      } else if (op === "subX") {
+        scaleState.lx -= val;
+        scaleState.rx -= val;
+      } else if (op === "div2") {
+        if (scaleState.lx % 2 === 0 && scaleState.lc % 2 === 0 && scaleState.rx % 2 === 0 && scaleState.rc % 2 === 0) {
+          scaleState.lx /= 2;
+          scaleState.lc /= 2;
+          scaleState.rx /= 2;
+          scaleState.rc /= 2;
+        } else {
+          showToast("ابتدا هر دو طرف را به ضرایب زوج برسانید.", "warning");
+        }
+      }
+      drawScaleLab();
+    }
+
+    function fmtSide(x, c) {
+      let parts = [];
+      if (x !== 0) parts.push(x === 1 ? "x" : (x === -1 ? "−x" : `${x}x`));
+      if (c !== 0 || parts.length === 0) {
+        if (parts.length > 0 && c > 0) parts.push(`+ ${c}`);
+        else if (parts.length > 0 && c < 0) parts.push(`− ${Math.abs(c)}`);
+        else parts.push(`${c}`);
+      }
+      return parts.join(" ");
+    }
+
+    function drawScaleLab() {
+      const eqEl = document.getElementById("scaleEqDisplay");
+      if (!eqEl) return;
+      eqEl.textContent = `${fmtSide(scaleState.lx, scaleState.lc)}  =  ${fmtSide(scaleState.rx, scaleState.rc)}`;
+
+      const fb = document.getElementById("scaleFeedback");
+      if ((scaleState.lx === 1 && scaleState.lc === 0 && scaleState.rx === 0) ||
+          (scaleState.rx === 1 && scaleState.rc === 0 && scaleState.lx === 0)) {
+        fb.textContent = "معادله با موفقیت حل شد! مقدار مجهول برابر با 4 است.";
+      } else {
+        fb.textContent = "ترازو در تعادل است — عملیات بعدی را انتخاب کنید.";
+      }
+
+      const canvas = document.getElementById("scaleCanvas");
+      const ctx = canvas.getContext("2d");
+      canvas.width = canvas.clientWidth || 600;
+      canvas.height = 260;
+      const w = canvas.width, h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      // پایه ترازو
+      ctx.fillStyle = "#334155";
+      ctx.fillRect(w / 2 - 45, h - 24, 90, 14);
+      ctx.beginPath();
+      ctx.moveTo(w / 2, 75);
+      ctx.lineTo(w / 2 - 22, h - 24);
+      ctx.lineTo(w / 2 + 22, h - 24);
+      ctx.closePath();
+      ctx.fillStyle = "#475569";
+      ctx.fill();
+
+      // میله ترازو
+      const beamW = Math.min(360, w * 0.72);
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.moveTo(w / 2 - beamW / 2, 85);
+      ctx.lineTo(w / 2 + beamW / 2, 85);
+      ctx.stroke();
+
+      // کفه چپ و راست
+      const leftX = w / 2 - beamW / 2;
+      const rightX = w / 2 + beamW / 2;
+      [
+        { cx: leftX, label: fmtSide(scaleState.lx, scaleState.lc), color: "#38bdf8" },
+        { cx: rightX, label: fmtSide(scaleState.rx, scaleState.rc), color: "#a855f7" }
+      ].forEach((pan) => {
+        ctx.strokeStyle = "#94a3b8";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(pan.cx, 85);
+        ctx.lineTo(pan.cx - 38, 165);
+        ctx.moveTo(pan.cx, 85);
+        ctx.lineTo(pan.cx + 38, 165);
+        ctx.stroke();
+
+        ctx.fillStyle = "rgba(15, 23, 42, 0.9)";
+        ctx.strokeStyle = pan.color;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.roundRect(pan.cx - 58, 165, 116, 44, 10);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = "bold 16px Cambria Math, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(pan.label, pan.cx, 193);
+      });
+    }
+
+    function renderPatternLab(body) {
+      body.innerHTML = `
+        <div class="glass content-box">
+          <h3>الگوساز عددی و نمودار زنده (<span class="math">an + b</span>)</h3>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin: 12px 0;">
+            <div>
+              <label class="form-label">ضریب ثابت (<span class="math">a</span>): <strong id="valA">3</strong></label>
+              <input type="range" id="rngA" min="-5" max="8" value="3" style="width: 100%;" oninput="updatePatternLab()" />
+            </div>
+            <div>
+              <label class="form-label">مقدار ثابت (<span class="math">b</span>): <strong id="valB">-1</strong></label>
+              <input type="range" id="rngB" min="-10" max="10" value="-1" style="width: 100%;" oninput="updatePatternLab()" />
+            </div>
+          </div>
+          <div class="math-block" id="patFormula"></div>
+          <div class="lab-canvas-wrap"><canvas id="patCanvas" class="lab-canvas"></canvas></div>
+          <div class="table-wrap" id="patTable"></div>
+        </div>
+      `;
+      updatePatternLab();
+    }
+
+    function updatePatternLab() {
+      const a = Number(document.getElementById("rngA").value);
+      const b = Number(document.getElementById("rngB").value);
+      document.getElementById("valA").textContent = a;
+      document.getElementById("valB").textContent = b;
+
+      const signB = b >= 0 ? `+ ${b}` : `− ${Math.abs(b)}`;
+      document.getElementById("patFormula").textContent = `جمله nام:  ${a}n ${signB}`;
+
+      const nums = [1, 2, 3, 4, 5, 6].map((n) => ({ n, val: a * n + b }));
+      document.getElementById("patTable").innerHTML = `
+        <table>
+          <tr><th>شماره جمله (n)</th>${nums.map((x) => `<th>${x.n}</th>`).join("")}</tr>
+          <tr><td>مقدار جمله</td>${nums.map((x) => `<td><span class="math">${x.val}</span></td>`).join("")}</tr>
+        </table>
+      `;
+
+      const canvas = document.getElementById("patCanvas");
+      const ctx = canvas.getContext("2d");
+      canvas.width = canvas.clientWidth || 600;
+      canvas.height = 240;
+      const w = canvas.width, h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const maxAbs = Math.max(10, ...nums.map((x) => Math.abs(x.val)));
+      const midY = h / 2;
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.35)";
+      ctx.beginPath();
+      ctx.moveTo(30, midY);
+      ctx.lineTo(w - 20, midY);
+      ctx.stroke();
+
+      const stepX = (w - 80) / 5;
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      nums.forEach((pt, idx) => {
+        const px = 45 + idx * stepX;
+        const py = midY - (pt.val / maxAbs) * (h * 0.38);
+        if (idx === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      });
+      ctx.stroke();
+
+      nums.forEach((pt, idx) => {
+        const px = 45 + idx * stepX;
+        const py = midY - (pt.val / maxAbs) * (h * 0.38);
+        ctx.beginPath();
+        ctx.arc(px, py, 6, 0, Math.PI * 2);
+        ctx.fillStyle = "#a855f7";
+        ctx.fill();
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = "bold 12px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(pt.val, px, py - 12);
+      });
+    }
+
+    function renderMachineLab(body) {
+      body.innerHTML = `
+        <div class="glass content-box">
+          <h3>ماشین مقدار عددی عبارت <span class="math">−6b + 3</span></h3>
+          <p style="font-size: 0.9rem; color: var(--text-muted);">عدد ورودی را تغییر دهید و مراحل دقیق جایگذاری و خروجی را مشاهده کنید:</p>
+          <div style="margin: 14px 0;">
+            <label class="form-label">مقدار ورودی (<span class="math">b</span>): <strong id="machVal">2</strong></label>
+            <input type="range" id="rngMach" min="-10" max="10" value="2" style="width: 100%;" oninput="updateMachineLab()" />
+          </div>
+          <div class="math-block" id="machStep"></div>
+        </div>
+      `;
+      updateMachineLab();
+    }
+
+    function updateMachineLab() {
+      const b = Number(document.getElementById("rngMach").value);
+      document.getElementById("machVal").textContent = b;
+      const out = -6 * b + 3;
+      document.getElementById("machStep").textContent = `−6 × (${b}) + 3 = ${-6 * b} + 3 = ${out}`;
+    }
+
+    /* ==========================================================================
+       ۱۳. بخش آزمون تستی زمان‌دار (۳ سطح + بانک ۱۸ سؤالی + ضدتقلب)
+       ========================================================================== */
+    const MCQ_BANK = [
+      // سطح آسان
+      { level: "easy", q: "در عبارت جبری −5x ضریب عددی و متغیر به ترتیب کدام‌اند؟", opts: ["−5 و x", "5 و −x", "x و −5", "1 و −5x"], ans: 0, exp: "عددی که در متغیر ضرب شده −5 (ضریب عددی) و حرف x متغیر است." },
+      { level: "easy", q: "جمله nام الگوی عددی 2, 4, 6, 8, … کدام است؟", opts: ["2n", "n + 2", "2n − 1", "n · n"], ans: 0, exp: "هر جمله ۲ برابر شماره خود است، پس 2n می‌باشد." },
+      { level: "easy", q: "کدام دو جمله با هم متشابه هستند؟", opts: ["3xy و −7yx", "3x و 3y", "4ab و 4a", "5x و 5"], ans: 0, exp: "طبق خاصیت جابه‌جایی ضرب xy = yx است، پس قسمت حرفی آن‌ها یکسان است." },
+      { level: "easy", q: "مقدار عددی عبارت 3a − 1 به ازای a = 4 کدام است؟", opts: ["11", "13", "7", "12"], ans: 0, exp: "3(4) − 1 = 12 − 1 = 11." },
+      { level: "easy", q: "جواب معادله 6a + 2 = 20 کدام است؟", opts: ["3", "4", "18", "2"], ans: 0, exp: "6a = 18 ⇒ a = 3." },
+      { level: "easy", q: "جواب معادله −4x = 0 کدام است؟", opts: ["0", "4", "−4", "جواب ندارد"], ans: 0, exp: "x = 0 ÷ (−4) = 0." },
+      // سطح متوسط
+      { level: "medium", q: "جمله nام الگوی 3, 7, 11, 15, … کدام است؟", opts: ["4n − 1", "4n + 1", "3n + 4", "4n − 3"], ans: 0, exp: "فاصله ثابت ۴ است و برای n=1 داریم 4(1) − 1 = 3." },
+      { level: "medium", q: "ساده‌شده عبارت 4x + 2y − x کدام است؟", opts: ["3x + 2y", "5xy", "6xy", "3x − 2y"], ans: 0, exp: "جملات متشابه 4x − x = 3x و جمله 2y بدون تغییر می‌ماند." },
+      { level: "medium", q: "حاصل عبارت −(2a − 5b + 1) کدام است؟", opts: ["−2a + 5b − 1", "−2a − 5b + 1", "2a − 5b − 1", "−2a + 5b + 1"], ans: 0, exp: "قرینه کردن یک عبارت، علامت تمام جملات داخل پرانتز را تغییر می‌دهد." },
+      { level: "medium", q: "مقدار عددی عبارت −6b + 3 به ازای b = −3 کدام است؟", opts: ["21", "−15", "15", "−21"], ans: 0, exp: "−6(−3) + 3 = 18 + 3 = 21." },
+      { level: "medium", q: "جواب معادله 4x − 5 = 2x کدام است؟", opts: ["5/2", "−5/2", "2/5", "5"], ans: 0, exp: "4x − 2x = 5 ⇒ 2x = 5 ⇒ x = 5/2." },
+      { level: "medium", q: "عبارت «۶ واحد بیشتر از ۳ برابر عددی» به صورت جبری کدام است؟", opts: ["3x + 6", "6x + 3", "3(x + 6)", "3x − 6"], ans: 0, exp: "۳ برابر عدد می‌شود 3x و ۶ واحد بیشتر می‌شود 3x + 6." },
+      // سطح سخت
+      { level: "hard", q: "جمله nام الگوی 3, 6, 11, 18, … کدام است؟", opts: ["n · n + 2", "3n", "2n + 1", "n · n − 2"], ans: 0, exp: "هر جمله ۲ واحد بیشتر از مربع شماره جمله است." },
+      { level: "hard", q: "جواب معادله x · x = −16 کدام است؟", opts: ["معادله جواب ندارد", "4 و −4", "−4", "4"], ans: 0, exp: "حاصل‌ضرب هیچ عددی در خودش منفی نمی‌شود." },
+      { level: "hard", q: "جواب معادله 4(x − 3) = 2(10x − 1) + 2(2x) کدام است؟", opts: ["−1/2", "−2", "1/2", "2"], ans: 0, exp: "4x − 12 = 20x − 2 + 4x ⇒ −20x = 10 ⇒ x = −1/2." },
+      { level: "hard", q: "در فرمول مساحت دایره S = πr² کدام گزینه صحیح است؟", opts: ["π ضریب عددی است", "π متغیر است", "r ضریب عددی است", "عبارت دارای دو متغیر است"], ans: 0, exp: "عدد پی مقدار ثابت (تقریباً 3/14) دارد و ضریب عددی است." },
+      { level: "hard", q: "کدام یک از تساوی‌های زیر معادله نیست؟", opts: ["x + 2 = x + 2", "5x − 2 = 13", "4a = 20", "b · b = 9"], ans: 0, exp: "تساوی x + 2 = x + 2 به ازای هر عددی برقرار است، پس معادله نیست." },
+      { level: "hard", q: "مجموع سه عدد طبیعی متوالی برابر ۳۹ است. عدد بزرگ‌تر کدام است؟", opts: ["14", "13", "12", "15"], ans: 0, exp: "3x = 39 ⇒ عدد وسطی 13 و عدد بزرگ‌تر 14 است." }
+    ];
+
+    let mcqActiveList = [];
+    let mcqAnswers = {};
+    let mcqRemaining = 0;
+
+    function renderMcqExamSection(container) {
+      if (state.mcqDone) {
+        container.innerHTML = `
+          <div class="glass content-box" style="text-align: center;">
+            <h3 style="color: #6ee7b7;">آزمون تستی با موفقیت به پایان رسیده است</h3>
+            <p style="margin: 10px 0;">سطح انتخابی: <strong>${state.mcqLevel}</strong> | درصد پاسخ صحیح: <strong style="color: #7dd3fc;">${state.mcqPercent}٪</strong></p>
+            <p>امتیاز ثبت‌شده در کارنامه: <strong style="color: #6ee7b7;">${state.mcqScore} از ${XP_MAP.mcqExam} XP</strong></p>
+            <div class="callout gold" style="margin-top: 16px;">
+              بر اساس قوانین ضدتقلب سامانه، هر آزمون تنها یک بار قابل ثبت نهایی است.
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = `
+        <div class="glass content-box" id="mcqIntroBox">
+          <h3>انتخاب سطح آزمون تستی</h3>
+          <p style="color: var(--text-muted); font-size: 0.92rem; margin-bottom: 16px;">
+            سؤالات و گزینه‌ها به‌صورت تصادفی چیده می‌شوند. پس از ثبت نهایی، نمره و امتیاز به‌طور قطعی در کارنامه ثبت خواهد شد.
+          </p>
+          <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+            <button class="btn btn-success" onclick="startMcq('easy', 'آسان')">سطح آسان (۶ سؤال — ۵ دقیقه)</button>
+            <button class="btn btn-primary" onclick="startMcq('medium', 'متوسط')">سطح متوسط (۶ سؤال — ۶ دقیقه)</button>
+            <button class="btn btn-warning" onclick="startMcq('hard', 'سخت')">سطح سخت (۶ سؤال — ۷ دقیقه)</button>
+            <button class="btn btn-outline" onclick="startMcq('all', 'جامع')">آزمون جامع (۱۰ سؤال — ۱۰ دقیقه)</button>
+          </div>
+        </div>
+        <div id="mcqRunner" class="hidden"></div>
+      `;
+    }
+
+    function shuffleArr(arr) {
+      return [...arr].sort(() => Math.random() - 0.5);
+    }
+
+    function startMcq(level, label) {
+      playTone(580, 0.08);
+      const pool = level === "all" ? shuffleArr(MCQ_BANK).slice(0, 10) : shuffleArr(MCQ_BANK.filter((q) => q.level === level));
+      mcqActiveList = pool.map((item) => {
+        const indexed = item.opts.map((text, idx) => ({ text, isCorrect: idx === item.ans }));
+        return { ...item, shuffledOpts: shuffleArr(indexed) };
+      });
+      mcqAnswers = {};
+      mcqRemaining = level === "easy" ? 300 : (level === "medium" ? 360 : (level === "hard" ? 420 : 600));
+      state.mcqLevel = label;
+
+      document.getElementById("mcqIntroBox").classList.add("hidden");
+      const runner = document.getElementById("mcqRunner");
+      runner.classList.remove("hidden");
+
+      runner.innerHTML = `
+        <div class="glass content-box" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+          <strong>آزمون تستی — سطح ${label}</strong>
+          <span class="chip" style="border-color: var(--warning); color: #fcd34d;">زمان باقی‌مانده: <span id="mcqTimerText">${formatDuration(mcqRemaining)}</span></span>
+        </div>
+        <div id="mcqQuestionsWrap"></div>
+        <button class="btn btn-success" style="width: 100%; margin-top: 12px;" onclick="submitMcqExam()">ثبت نهایی آزمون تستی و دریافت امتیاز</button>
+      `;
+
+      const qWrap = document.getElementById("mcqQuestionsWrap");
+      mcqActiveList.forEach((q, qi) => {
+        const box = document.createElement("div");
+        box.className = "glass content-box";
+        box.innerHTML = `
+          <div style="font-weight: 800; margin-bottom: 12px;">${qi + 1}. ${q.q}</div>
+          ${q.shuffledOpts.map((opt, oi) => `
+            <button type="button" class="quiz-option" id="opt_${qi}_${oi}" onclick="selectMcqOpt(${qi}, ${oi})">
+              <span>${["الف)", "ب)", "ج)", "د)"][oi]}</span>
+              <span>${opt.text}</span>
+            </button>
+          `).join("")}
+        `;
+        qWrap.appendChild(box);
+      });
+
+      if (mcqTimerInterval) clearInterval(mcqTimerInterval);
+      mcqTimerInterval = setInterval(() => {
+        mcqRemaining--;
+        const tEl = document.getElementById("mcqTimerText");
+        if (tEl) tEl.textContent = formatDuration(Math.max(0, mcqRemaining));
+        if (mcqRemaining <= 0) {
+          clearInterval(mcqTimerInterval);
+          submitMcqExam();
+        }
+      }, 1000);
+    }
+
+    function selectMcqOpt(qi, oi) {
+      mcqAnswers[qi] = oi;
+      for (let i = 0; i < 4; i++) {
+        const btn = document.getElementById(`opt_${qi}_${i}`);
+        if (btn) btn.classList.toggle("selected", i === oi);
+      }
+      playTone(460, 0.04);
+    }
+
+    function submitMcqExam() {
+      if (mcqTimerInterval) clearInterval(mcqTimerInterval);
+      let correct = 0;
+      let reviewHtml = "";
+      mcqActiveList.forEach((q, qi) => {
+        const chosen = mcqAnswers[qi];
+        const isOk = chosen !== undefined && q.shuffledOpts[chosen].isCorrect;
+        if (isOk) correct++;
+        const rightOpt = q.shuffledOpts.find((o) => o.isCorrect);
+        reviewHtml += `
+          <div class="callout ${isOk ? "success" : "danger"}">
+            <strong>سؤال ${qi + 1}: ${isOk ? "صحیح ✓" : "نادرست ✗"}</strong>
+            <div style="font-size: 0.9rem;">پاسخ صحیح: <strong>${rightOpt.text}</strong> — ${q.exp}</div>
+          </div>
+        `;
+      });
+
+      const pct = Math.round((correct / mcqActiveList.length) * 100);
+      const earnedXP = Math.max(10, Math.round((pct / 100) * XP_MAP.mcqExam));
+      state.mcqDone = true;
+      state.mcqPercent = pct;
+      state.mcqScore = earnedXP;
+      claimXP("mcqExam", earnedXP, "آزمون تستی");
+      saveState();
+
+      document.getElementById("mcqRunner").innerHTML = `
+        <div class="glass content-box">
+          <h3>نتیجه آزمون تستی</h3>
+          <p>تعداد پاسخ صحیح: <strong>${correct} از ${mcqActiveList.length}</strong> (${pct}٪)</p>
+          <p>امتیاز کسب‌شده: <strong style="color: #6ee7b7;">+${earnedXP} XP</strong></p>
+          <div class="progress-bar-track" style="margin: 12px 0;"><div class="progress-bar-fill" style="width: ${pct}%;"></div></div>
+          <h4 style="margin-top: 16px;">پاسخنامه تشریحی:</h4>
+          ${reviewHtml}
+        </div>
+      `;
+    }
+
+    /* ==========================================================================
+       ۱۴. بخش آزمون تشریحی و نیمه‌تشریحی با موتور تصحیح هوشمند
+       ========================================================================== */
+    const DESC_QUESTIONS = [
+      {
+        id: "d1",
+        maxScore: 7,
+        prompt: "جمله nام الگوی عددی 2, 5, 8, 11, 14, … را بنویسید (پاسخ کوتاه جبری):",
+        expected: ["3n-1", "3*n-1", "-1+3n"],
+        hint: "فاصله ثابت ۳ است و برای n=1 باید ۲ شود؛ پس 3n − 1."
+      },
+      {
+        id: "d2",
+        maxScore: 7,
+        prompt: "عبارت جبری 5x − 2(x − 3) + 4 را ساده کنید:",
+        expected: ["3x+10", "10+3x"],
+        partial: ["3x", "+10", "5x-2x+6+4"],
+        hint: "5x − 2x + 6 + 4 = 3x + 10."
+      },
+      {
+        id: "d3",
+        maxScore: 6,
+        prompt: "مقدار عددی عبارت 3m − 5 را به ازای m = −2 محاسبه کنید:",
+        expected: ["-11"],
+        partial: ["-6-5", "-6"],
+        hint: "3(−2) − 5 = −6 − 5 = −11."
+      },
+      {
+        id: "d4",
+        maxScore: 7,
+        prompt: "معادله 5x − 2 = 13 را حل کرده و مقدار x را بنویسید:",
+        expected: ["x=3", "3"],
+        partial: ["5x=15", "15/5"],
+        hint: "5x = 13 + 2 ⇒ 5x = 15 ⇒ x = 3."
+      },
+      {
+        id: "d5",
+        maxScore: 6,
+        prompt: "جای خالی را کامل کنید: در عبارت 2πr، ضریب عددی برابر با ... و متغیر برابر با ... است (توضیح کوتاه):",
+        keywords: ["2π", "2p", "پی", "ضریب", "r"],
+        hint: "ضریب عددی 2π و متغیر r است."
+      },
+      {
+        id: "d6",
+        maxScore: 7,
+        prompt: "مسئله تشریحی: ۵ برابر عددی را با ۳ جمع کرده‌ایم و حاصل ۳۸ شده است. معادله را تشکیل داده و عدد را بیابید:",
+        expected: ["7", "x=7"],
+        partial: ["5x+3=38", "5x=35", "35/5"],
+        hint: "5x + 3 = 38 ⇒ 5x = 35 ⇒ x = 7."
+      }
+    ];
+
+    function normalizeDigits(str) {
+      return String(str || "")
+        .replace(/[۰-۹]/g, (d) => "۰۱۲۳۴۵۶۷۸۹".indexOf(d))
+        .replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d))
+        .replace(/−|–|—/g, "-")
+        .replace(/×|·/g, "*");
+    }
+
+    function normalizeMath(str) {
+      return normalizeDigits(str).toLowerCase().replace(/\s+/g, "").replace(/\*/g, "");
+    }
+
+    // موتور تصحیح هوشمند (پذیرش عبارات معادل، نمره‌دهی مرحله‌ای و بازخورد آموزشی)
+    function gradeDescriptiveAnswer(q, rawAns) {
+      const clean = normalizeMath(rawAns);
+      if (!clean) return { score: 0, status: "پاسخ خالی", feedback: `پاسخی وارد نشده است. راهنما: ${q.hint}` };
+
+      if (q.keywords) {
+        let hits = 0;
+        if (clean.includes("2π") || clean.includes("2پی") || clean.includes("پی")) hits++;
+        if (clean.includes("r")) hits++;
+        if (hits >= 2) return { score: q.maxScore, status: "کامل ✓", feedback: "تشخیص ضریب عددی و متغیر کاملاً صحیح است." };
+        if (hits === 1) return { score: Math.round(q.maxScore / 2), status: "نمره جزئی", feedback: `بخشی از پاسخ درست است. پاسخ کامل: ${q.hint}` };
+        return { score: 0, status: "نیاز به اصلاح", feedback: `پاسخ نیاز به بازبینی دارد. راهنما: ${q.hint}` };
+      }
+
+      const exactHit = (q.expected || []).some((exp) => clean === exp || clean.includes(exp));
+      if (exactHit) {
+        return { score: q.maxScore, status: "کامل ✓", feedback: "پاسخ نهایی و ساختار جبری کاملاً صحیح است." };
+      }
+
+      const partialHit = (q.partial || []).some((p) => clean.includes(normalizeMath(p)));
+      if (partialHit) {
+        const partScore = Math.ceil(q.maxScore * 0.55);
+        return { score: partScore, status: "نمره مرحله‌ای", feedback: `مراحل میانی صحیح تشخیص داده شد اما پاسخ نهایی کامل نیست. راهنما: ${q.hint}` };
+      }
+
+      return { score: 0, status: "نیاز به اصلاح", feedback: `پاسخ با جواب استاندارد هم‌خوانی ندارد. راهنما: ${q.hint}` };
+    }
+
+    function insertSymbol(inputId, sym) {
+      const el = document.getElementById(inputId);
+      if (!el) return;
+      const start = el.selectionStart || el.value.length;
+      const end = el.selectionEnd || el.value.length;
+      el.value = el.value.slice(0, start) + sym + el.value.slice(end);
+      el.focus();
+      el.setSelectionRange(start + sym.length, start + sym.length);
+    }
+
+    function renderDescriptiveExamSection(container) {
+      if (state.descDone) {
+        container.innerHTML = `
+          <div class="glass content-box" style="text-align: center;">
+            <h3 style="color: #6ee7b7;">آزمون تشریحی و نیمه‌تشریحی ثبت شده است</h3>
+            <p style="margin: 10px 0;">امتیاز کسب‌شده: <strong style="color: #7dd3fc;">${state.descScore} از ${XP_MAP.descriptiveExam} XP</strong></p>
+            <div class="callout gold">بر اساس قوانین ضدتقلب، آزمون تشریحی پس از ثبت نهایی قفل می‌شود.</div>
+          </div>
+        `;
+        return;
+      }
+
+      const symbols = ["x", "y", "a", "b", "n", "+", "-", "=", "/", "(", ")"];
+      container.innerHTML = `
+        <div class="glass content-box">
+          <h3>آزمون تشریحی و نیمه‌تشریحی با تصحیح هوشمند</h3>
+          <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 14px;">
+            پاسخ خود را می‌توانید با کیبورد کامل فارسی/انگلیسی وارد کنید و در صورت نیاز از دکمه‌های درج سریع نمادهای ریاضی زیر هر کادر استفاده نمایید.
+          </p>
+          ${DESC_QUESTIONS.map((q, idx) => `
+            <div style="margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--border-glass);">
+              <label class="form-label" for="inp_${q.id}">${idx + 1}. ${q.prompt} <span style="color: #7dd3fc; font-size: 0.82rem;">(${q.maxScore} امتیاز)</span></label>
+              <input type="text" id="inp_${q.id}" class="form-input" placeholder="پاسخ یا مراحل حل خود را اینجا بنویسید..." />
+              <div class="math-keypad">
+                ${symbols.map((s) => `<button type="button" class="mk-btn" onclick="insertSymbol('inp_${q.id}', '${s}')">${s}</button>`).join("")}
+              </div>
+            </div>
+          `).join("")}
+          <button class="btn btn-success" style="width: 100%;" onclick="submitDescriptiveExam()">تصحیح هوشمند و ثبت نهایی آزمون تشریحی</button>
+        </div>
+        <div id="descResultBox"></div>
+      `;
+    }
+
+    function submitDescriptiveExam() {
+      let totalEarned = 0;
+      let detailsLines = [];
+      let html = `<div class="glass content-box" style="margin-top: 16px;"><h3>نتیجه تصحیح هوشمند</h3>`;
+
+      DESC_QUESTIONS.forEach((q, idx) => {
+        const val = document.getElementById(`inp_${q.id}`).value;
+        const res = gradeDescriptiveAnswer(q, val);
+        totalEarned += res.score;
+        detailsLines.push(`س${idx + 1}: ${res.score}/${q.maxScore}`);
+        html += `
+          <div class="callout ${res.score === q.maxScore ? "success" : (res.score > 0 ? "gold" : "danger")}">
+            <strong>سؤال ${idx + 1} — ${res.status} (${res.score} از ${q.maxScore})</strong>
+            <div style="font-size: 0.88rem; margin-top: 4px;">${res.feedback}</div>
+          </div>
+        `;
+      });
+
+      const finalXP = Math.min(XP_MAP.descriptiveExam, totalEarned);
+      state.descDone = true;
+      state.descScore = finalXP;
+      state.descDetails = detailsLines.join(" | ");
+      claimXP("descriptiveExam", finalXP, "آزمون تشریحی هوشمند");
+      saveState();
+
+      html += `<p style="font-weight: 800; color: #6ee7b7; margin-top: 10px;">مجموع امتیاز ثبت‌شده: ${finalXP} از ${XP_MAP.descriptiveExam} XP</p></div>`;
+      document.getElementById("descResultBox").innerHTML = html;
+    }
+
+    /* ==========================================================================
+       ۱۵. بخش تکالیف، فایل‌ها، لینک جلسه و اطلاعیه‌ها
+       ========================================================================== */
+    function renderResourcesSection(container) {
+      container.innerHTML = `
+        <div class="glass content-box">
+          <h3>اطلاعیه‌های رسمی جلسه</h3>
+          <ul style="padding-right: 20px;">
+            ${CONFIG.announcements.map((a) => `<li style="margin-bottom: 6px;">${a}</li>`).join("")}
+          </ul>
+        </div>
+
+        <div class="glass content-box">
+          <h3>تکالیف تکمیلی فصل سوم</h3>
+          <ol style="padding-right: 20px;">
+            ${CONFIG.homeworkList.map((h) => `<li style="margin-bottom: 8px;">${h}</li>`).join("")}
+          </ol>
+        </div>
+
+        <div class="glass content-box">
+          <h3>فایل‌ها و لینک جلسه</h3>
+          ${CONFIG.sessionFiles.map((f) => `
+            <div class="callout" style="margin-bottom: 10px;">
+              <strong>${f.title}</strong> <span class="status-pill">${f.type}</span>
+              <div style="font-size: 0.88rem; color: #cbd5e1; margin-top: 4px;">${f.note}</div>
+            </div>
+          `).join("")}
+          <a href="${CONFIG.sessionLink}" target="_blank" rel="noopener noreferrer" class="btn btn-outline" style="margin-top: 8px; text-decoration: none;">
+            ورود به لینک جلسه آنلاین
+          </a>
+        </div>
+
+        ${renderClaimBox("resources", "تکالیف، فایل‌ها و اطلاعیه‌ها")}
+      `;
+    }
+
+    /* ==========================================================================
+       ۱۶. بخش ثبت گزارش نهایی و ارسال مستقیم به جدول Students در Supabase
+       ========================================================================== */
+    function getBadges() {
+      return [
+        { name: "حضور فعال", unlocked: state.xpEarned.login !== undefined },
+        { name: "پژوهشگر جبر", unlocked: state.xpEarned.lesson !== undefined && state.xpEarned.summary !== undefined },
+        { name: "آزمایشگر برتر", unlocked: state.xpEarned.lab !== undefined },
+        { name: "قهرمان آزمون", unlocked: state.mcqDone && state.descDone }
+      ];
+    }
+
+    function buildDetailsReportText() {
+      const badgesCount = getBadges().filter((b) => b.unlocked).length;
+      const nowStr = new Date().toLocaleString("fa-IR");
+      const firstLoginStr = state.firstLoginAt ? new Date(state.firstLoginAt).toLocaleString("fa-IR") : "نامشخص";
+      const xpBreakdown = Object.entries(state.xpEarned).map(([k, v]) => `${k}: ${v}`).join("، ");
+
+      return [
+        `زمان ورود: ${firstLoginStr}`,
+        `زمان خروج / ثبت گزارش: ${nowStr}`,
+        `مدت حضور: ${formatDuration(state.studySeconds)}`,
+        `تعداد دفعات ورود: ${state.loginCount}`,
+        `آموزش مشاهده‌شده: ${state.xpEarned.lesson ? "بله" : "خیر"}`,
+        `خلاصه مطالعه‌شده: ${state.xpEarned.summary ? "بله" : "خیر"}`,
+        `آزمایشگاه انجام‌شده: ${state.xpEarned.lab ? "بله" : "خیر"}`,
+        `آزمون تستی: ${state.mcqDone ? `${state.mcqPercent}% (سطح ${state.mcqLevel} - ${state.mcqScore} XP)` : "انجام نشده"}`,
+        `آزمون تشریحی: ${state.descDone ? `${state.descScore} XP (${state.descDetails})` : "انجام نشده"}`,
+        `امتیاز هر بخش: ${xpBreakdown || "ثبت نشده"}`,
+        `XP کل: ${getTotalXP()} از ${TOTAL_POSSIBLE_XP}`,
+        `درصد پیشرفت: ${getProgressPercent()}%`,
+        `تعداد Badge: ${badgesCount} | تعداد Achievement: ${Object.keys(state.xpEarned).length}`
+      ].join("\n");
+    }
+
+    function renderReportSection(container) {
+      const badges = getBadges();
+      const xp = getTotalXP();
+      const pct = getProgressPercent();
+
+      container.innerHTML = `
+        <div class="glass content-box">
+          <h3>کارنامه و خلاصه عملکرد جلسه</h3>
+          <div class="table-wrap">
+            <table>
+              <tr><th>نام دانش‌آموز</th><td>${state.studentName}</td><th>پایه و مدرسه</th><td>${CONFIG.grade} — ${CONFIG.schoolName}</td></tr>
+              <tr><th>مجموع XP</th><td><strong>${xp} از ${TOTAL_POSSIBLE_XP}</strong></td><th>درصد پیشرفت</th><td><strong>${pct}٪</strong></td></tr>
+              <tr><th>مدت حضور</th><td>${formatDuration(state.studySeconds)}</td><th>تعداد دفعات ورود</th><td>${state.loginCount}</td></tr>
+              <tr><th>آزمون تستی</th><td>${state.mcqDone ? `${state.mcqPercent}٪ (${state.mcqScore} XP)` : "انجام نشده"}</td><th>آزمون تشریحی</th><td>${state.descDone ? `${state.descScore} XP` : "انجام نشده"}</td></tr>
+            </table>
+          </div>
+
+          <h4 style="margin-top: 18px;">نشان‌ها و دستاوردهای شما</h4>
+          <div class="badge-grid">
+            ${badges.map((b) => `
+              <div class="badge-item ${b.unlocked ? "unlocked" : ""}">
+                <div style="font-size: 1.4rem;">${b.unlocked ? "🏅" : "🔒"}</div>
+                <div style="font-weight: 700; font-size: 0.9rem; margin-top: 4px;">${b.name}</div>
+              </div>
+            `).join("")}
+          </div>
+
+          <div style="margin-top: 24px; text-align: center;">
+            <button id="btnSubmitSupabase" class="btn btn-success" style="width: 100%; max-width: 420px; font-size: 1.05rem; padding: 15px;" ${state.reportSubmitted ? "disabled" : ""} onclick="submitReportToSupabase()">
+              ${state.reportSubmitted ? "گزارش نهایی با موفقیت ثبت و ارسال شده است ✓" : "ثبت و ارسال گزارش"}
+            </button>
+            <div id="supabaseStatusMsg" style="margin-top: 10px; font-size: 0.9rem; color: #94a3b8;"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    async function submitReportToSupabase() {
+      if (state.reportSubmitted) {
+        showToast("گزارش شما پیش‌تر ارسال شده است.", "warning");
+        return;
+      }
+
+      const btn = document.getElementById("btnSubmitSupabase");
+      const statusEl = document.getElementById("supabaseStatusMsg");
+      btn.disabled = true;
+      btn.textContent = "در حال ارسال گزارش به سامانه دبیر...";
+      statusEl.textContent = "";
+
+      const payload = {
+        Student_name: state.studentName,
+        School_name: `${CONFIG.grade} - ${CONFIG.schoolName}`,
+        Subject: CONFIG.subject,
+        Score: Number(getTotalXP()),
+        Total_score: Number(TOTAL_POSSIBLE_XP),
+        Details: buildDetailsReportText()
+      };
+
+      try {
+        const res = await fetch(`${CONFIG.supabaseUrl}/rest/v1/Students`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "apikey": CONFIG.supabaseKey,
+            "Authorization": `Bearer ${CONFIG.supabaseKey}`,
+            "Prefer": "return=minimal"
+          },
+          body: JSON.stringify(payload)
+        });
+
+        if (!res.ok) {
+          throw new Error(`خطای سرور (${res.status})`);
+        }
+
+        state.reportSubmitted = true;
+        state.reportSubmittedAt = new Date().toISOString();
+        saveState();
+        playTone(740, 0.14);
+        btn.textContent = "گزارش نهایی با موفقیت ثبت و ارسال شده است ✓";
+        statusEl.style.color = "#6ee7b7";
+        statusEl.textContent = "اطلاعات عملکرد شما با موفقیت در پایگاه داده ثبت گردید.";
+        showToast("گزارش نهایی با موفقیت ارسال شد.", "success");
+      } catch (err) {
+        btn.disabled = false;
+        btn.textContent = "ثبت و ارسال گزارش";
+        statusEl.style.color = "#fca5a5";
+        statusEl.textContent = "خطا در برقراری ارتباط با سرور. لطفاً اتصال اینترنت را بررسی کرده و مجدداً تلاش کنید.";
+        showToast("ارسال گزارش با خطا مواجه شد. مجدداً تلاش کنید.", "danger");
+      }
+    }
+
+    /* ==========================================================================
+       ۱۷. راه‌اندازی اولیه سامانه پس از بارگذاری صفحه
+       ========================================================================== */
+    window.onload = function () {
+      initBackgroundParticles();
+      checkLockAndRoute();
+    };
+  </script>
+</body>
+</html>
+```
