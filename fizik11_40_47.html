@@ -1,0 +1,1844 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>فیزیک یازدهم تجربی | دبیرستان رستمانی طبل</title>
+  <style>
+    :root {
+      --bg-1: #070b14;
+      --bg-2: #0f172a;
+      --card: rgba(15, 23, 42, 0.72);
+      --card-hover: rgba(30, 41, 59, 0.85);
+      --border: rgba(56, 189, 248, 0.22);
+      --neon-cyan: #38bdf8;
+      --neon-purple: #a855f7;
+      --neon-emerald: #10b981;
+      --neon-amber: #f59e0b;
+      --neon-rose: #f43f5e;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --radius: 18px;
+      --shadow: 0 12px 35px rgba(0, 0, 0, 0.45);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      min-height: 100%;
+      font-family: Tahoma, "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top right, #13203d, var(--bg-1) 60%);
+      color: var(--text);
+      line-height: 1.85;
+      overflow-x: hidden;
+    }
+
+    #bgCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .app-wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 18px 14px 60px;
+    }
+
+    .glass {
+      background: var(--card);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .hidden { display: none !important; }
+
+    /* LTR Math & Physics Isolation */
+    .math {
+      direction: ltr;
+      unicode-bidi: isolate;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-family: "Times New Roman", Cambria, Georgia, serif;
+      font-size: 1.08em;
+      color: #7dd3fc;
+      background: rgba(56, 189, 248, 0.1);
+      padding: 2px 8px;
+      border-radius: 8px;
+      margin: 0 3px;
+      vertical-align: middle;
+    }
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      line-height: 1.15;
+      margin: 0 3px;
+      font-size: 0.95em;
+    }
+    .frac .num { border-bottom: 1.5px solid #7dd3fc; padding: 0 4px 1px; }
+    .frac .den { padding: 1px 4px 0; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border-radius: 12px;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.25), rgba(168, 85, 247, 0.25));
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+    }
+    .btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.4);
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.45), rgba(168, 85, 247, 0.45));
+    }
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+    }
+    .btn-success {
+      background: linear-gradient(135deg, #059669, #10b981);
+      border-color: #34d399;
+    }
+    .btn-danger {
+      background: linear-gradient(135deg, #be123c, #f43f5e);
+      border-color: #fb7185;
+    }
+    .btn-amber {
+      background: linear-gradient(135deg, #b45309, #f59e0b);
+      border-color: #fbbf24;
+    }
+    .btn-ghost {
+      background: rgba(148, 163, 184, 0.12);
+      border-color: rgba(148, 163, 184, 0.3);
+    }
+    .btn-lg { padding: 15px 28px; font-size: 1.05rem; width: 100%; }
+
+    /* Lock Screen */
+    .lock-container {
+      max-width: 780px;
+      margin: 24px auto;
+      padding: 28px 22px;
+      text-align: center;
+    }
+    .lock-badge {
+      display: inline-block;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: var(--neon-cyan);
+      font-size: 0.88rem;
+      margin-bottom: 14px;
+    }
+    .lock-title {
+      font-size: 1.55rem;
+      margin-bottom: 8px;
+      color: #fff;
+    }
+    .lock-sub {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-bottom: 22px;
+    }
+    .countdown-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin: 22px 0;
+    }
+    .cd-box {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 14px;
+      padding: 14px 6px;
+    }
+    .cd-num {
+      font-size: 1.8rem;
+      font-weight: bold;
+      color: var(--neon-cyan);
+      direction: ltr;
+    }
+    .cd-lbl { font-size: 0.82rem; color: var(--muted); margin-top: 4px; }
+
+    .guide-box {
+      text-align: right;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 14px;
+      padding: 18px;
+      margin-top: 22px;
+    }
+    .guide-box h3 {
+      color: var(--neon-cyan);
+      font-size: 1.05rem;
+      margin-bottom: 10px;
+    }
+    .guide-list {
+      list-style: none;
+      display: grid;
+      gap: 8px;
+      font-size: 0.9rem;
+      color: #cbd5e1;
+    }
+    .guide-list li::before {
+      content: "▪ ";
+      color: var(--neon-cyan);
+      font-weight: bold;
+    }
+    .lock-footer {
+      margin-top: 26px;
+      font-size: 0.78rem;
+      color: #64748b;
+      user-select: none;
+      cursor: default;
+    }
+
+    /* Login Screen */
+    .login-card {
+      max-width: 520px;
+      margin: 40px auto;
+      padding: 28px 22px;
+    }
+    .form-group { margin-bottom: 16px; }
+    .form-group label {
+      display: block;
+      font-size: 0.9rem;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+    .form-control {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      background: rgba(15, 23, 42, 0.85);
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.96rem;
+      outline: none;
+    }
+    .form-control:focus { border-color: var(--neon-cyan); box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18); }
+    .form-control[readonly] { opacity: 0.75; background: rgba(30, 41, 59, 0.6); }
+
+    /* Top Bar */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      margin-bottom: 18px;
+    }
+    .user-meta h2 { font-size: 1.12rem; color: #fff; }
+    .user-meta p { font-size: 0.84rem; color: var(--muted); }
+    .stats-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .stat-pill {
+      padding: 6px 12px;
+      border-radius: 10px;
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      font-size: 0.85rem;
+      font-weight: bold;
+    }
+    .progress-wrap {
+      width: 100%;
+      height: 10px;
+      background: rgba(15, 23, 42, 0.9);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+      border: 1px solid rgba(56, 189, 248, 0.2);
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--neon-cyan), var(--neon-purple), var(--neon-emerald));
+      transition: width 0.4s ease;
+    }
+
+    /* Dashboard Grid */
+    .dash-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+    .dash-card {
+      padding: 20px 18px;
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .dash-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--neon-cyan);
+      background: var(--card-hover);
+    }
+    .dash-icon { font-size: 1.8rem; }
+    .dash-title { font-size: 1.05rem; font-weight: bold; color: #fff; }
+    .dash-status {
+      font-size: 0.8rem;
+      padding: 4px 10px;
+      border-radius: 8px;
+      align-self: flex-start;
+      background: rgba(148, 163, 184, 0.16);
+      color: #cbd5e1;
+    }
+    .dash-status.done {
+      background: rgba(16, 185, 129, 0.2);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+    }
+
+    /* Section View */
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+    }
+    .section-body { padding: 22px 18px; }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .tab-btn {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: rgba(15, 23, 42, 0.7);
+      color: #cbd5e1;
+      font-family: inherit;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: var(--neon-cyan);
+      color: #fff;
+      font-weight: bold;
+    }
+
+    .info-card {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .info-card h3 { color: var(--neon-cyan); font-size: 1.02rem; margin-bottom: 8px; }
+    .info-card h4 { color: var(--neon-amber); font-size: 0.95rem; margin: 10px 0 6px; }
+    .info-card ul { padding-right: 20px; }
+    .info-card li { margin-bottom: 6px; }
+
+    .styled-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0;
+      font-size: 0.9rem;
+    }
+    .styled-table th, .styled-table td {
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      padding: 9px 10px;
+      text-align: center;
+    }
+    .styled-table th { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; }
+
+    /* Flashcards */
+    .flash-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 12px;
+      margin: 14px 0;
+    }
+    .flashcard {
+      background: rgba(30, 41, 59, 0.75);
+      border: 1px solid rgba(168, 85, 247, 0.35);
+      border-radius: 14px;
+      padding: 16px;
+      min-height: 125px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .flashcard:hover { transform: scale(1.02); border-color: var(--neon-cyan); }
+    .flashcard .fc-ans { color: #34d399; margin-top: 8px; font-size: 0.9rem; }
+
+    /* Lab */
+    .lab-box {
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .lab-controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin: 12px 0;
+    }
+    .lab-canvas {
+      width: 100%;
+      max-width: 100%;
+      background: #09101f;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      display: block;
+      margin: 12px 0;
+    }
+
+    /* Quiz & Descriptive */
+    .q-card {
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .opt-btn {
+      display: block;
+      width: 100%;
+      text-align: right;
+      padding: 10px 14px;
+      margin-top: 8px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: rgba(30, 41, 59, 0.65);
+      color: #f1f5f9;
+      font-family: inherit;
+      font-size: 0.93rem;
+      cursor: pointer;
+    }
+    .opt-btn.selected {
+      border-color: var(--neon-cyan);
+      background: rgba(56, 189, 248, 0.22);
+    }
+
+    .sym-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 8px 0;
+    }
+    .sym-btn {
+      padding: 5px 11px;
+      border-radius: 8px;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: rgba(15, 23, 42, 0.9);
+      color: #7dd3fc;
+      font-family: "Times New Roman", serif;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    .sym-btn:hover { background: rgba(56, 189, 248, 0.25); }
+
+    .xp-claim-bar {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px dashed rgba(148, 163, 184, 0.3);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      z-index: 999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-box {
+      width: 100%;
+      max-width: 420px;
+      padding: 22px;
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid var(--neon-cyan);
+      color: #fff;
+      padding: 10px 20px;
+      border-radius: 12px;
+      z-index: 1000;
+      font-size: 0.9rem;
+      transition: transform 0.28s ease;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.5);
+    }
+    #toast.show { transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 600px) {
+      .countdown-grid { grid-template-columns: repeat(2, 1fr); }
+      .lock-title { font-size: 1.28rem; }
+      .topbar { padding: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="bgCanvas"></canvas>
+
+  <div class="app-wrap">
+    <!-- ==================== ۱. صفحه قفل زمانی ==================== -->
+    <section id="lockScreen" class="glass lock-container">
+      <div class="lock-badge" id="lockSchoolBadge"></div>
+      <h1 class="lock-title" id="lockSubjectTitle"></h1>
+      <p class="lock-sub" id="lockScheduleText"></p>
+
+      <div class="countdown-grid">
+        <div class="cd-box"><div class="cd-num" id="cdDays">00</div><div class="cd-lbl">روز</div></div>
+        <div class="cd-box"><div class="cd-num" id="cdHours">00</div><div class="cd-lbl">ساعت</div></div>
+        <div class="cd-box"><div class="cd-num" id="cdMins">00</div><div class="cd-lbl">دقیقه</div></div>
+        <div class="cd-box"><div class="cd-num" id="cdSecs">00</div><div class="cd-lbl">ثانیه</div></div>
+      </div>
+
+      <p style="font-size:0.9rem; color:#94a3b8;">
+        سامانه در زمان مقرر به صورت خودکار فعال می‌شود و پس از فعال‌سازی به صورت دائمی در دسترس خواهد بود.
+      </p>
+
+      <div class="guide-box">
+        <h3>راهنمای استفاده از سامانه، کسب امتیاز و ثبت گزارش نهایی</h3>
+        <ul class="guide-list">
+          <li>پس از باز شدن قفل زمانی، نام و نام خانوادگی خود را به صورت دقیق وارد کرده و وارد داشبورد شوید.</li>
+          <li>در هر بخش آموزشی، پس از مطالعه یا انجام فعالیت، دکمه <strong>«ثبت امتیاز این بخش»</strong> را بزنید تا امتیاز (XP) شما ثبت شود.</li>
+          <li>هر فعالیت فقط یک بار امتیاز دارد و بازخوانی صفحه (Refresh) باعث افزایش مجدد امتیاز نمی‌شود.</li>
+          <li>آزمون تستی و آزمون تشریحی پس از ثبت نهایی قفل می‌شوند؛ پیش از ثبت، پاسخ‌های خود را بررسی کنید.</li>
+          <li>در پایان، وارد بخش <strong>«ثبت و ارسال گزارش نهایی»</strong> شده و دکمه ثبت گزارش را بزنید تا عملکرد شما در سامانه ثبت شود.</li>
+        </ul>
+      </div>
+
+      <div class="lock-footer" id="secretTrigger">نسخه ۱.۰.۰ — سامانه جامع آموزشی فیزیک</div>
+    </section>
+
+    <!-- ==================== ۲. صفحه ورود ==================== -->
+    <section id="loginScreen" class="glass login-card hidden">
+      <h2 style="text-align:center; margin-bottom:6px; color:var(--neon-cyan);">ورود به سامانه آموزشی</h2>
+      <p style="text-align:center; font-size:0.88rem; color:var(--muted); margin-bottom:20px;">
+        لطفاً نام و نام خانوادگی خود را دقیق وارد نمایید.
+      </p>
+      <div class="form-group">
+        <label for="inpName">نام و نام خانوادگی (اجباری):</label>
+        <input id="inpName" type="text" class="form-control" placeholder="مثال: علی محمدی" autocomplete="name" />
+      </div>
+      <div class="form-group">
+        <label>مدرسه:</label>
+        <input id="inpSchool" type="text" class="form-control" readonly />
+      </div>
+      <div class="form-group">
+        <label>پایه تحصیلی:</label>
+        <input id="inpGrade" type="text" class="form-control" readonly />
+      </div>
+      <div class="form-group">
+        <label>درس:</label>
+        <input id="inpSubject" type="text" class="form-control" readonly />
+      </div>
+      <div class="form-group">
+        <label>دبیر:</label>
+        <input id="inpTeacher" type="text" class="form-control" readonly />
+      </div>
+      <button id="btnLogin" class="btn btn-lg">ورود به داشبورد آموزشی</button>
+    </section>
+
+    <!-- ==================== ۳. محیط اصلی (داشبورد + بخش‌ها) ==================== -->
+    <main id="mainApp" class="hidden">
+      <header class="glass topbar">
+        <div class="user-meta">
+          <h2 id="topStudentName"></h2>
+          <p id="topMetaInfo"></p>
+        </div>
+        <div class="stats-bar">
+          <div class="stat-pill" style="color:var(--neon-cyan);">امتیاز: <span id="topXP">0</span> / <span id="topMaxXP">190</span> XP</div>
+          <div class="stat-pill" style="color:var(--neon-emerald);">پیشرفت: <span id="topPct">0</span>%</div>
+          <div class="stat-pill" style="color:var(--neon-amber);">زمان حضور: <span id="topTime">00:00</span></div>
+          <button id="btnSound" class="btn btn-ghost" style="padding:6px 12px; font-size:0.82rem;">صدا: روشن</button>
+        </div>
+        <div class="progress-wrap"><div class="progress-fill" id="topProgressFill"></div></div>
+      </header>
+
+      <!-- داشبورد -->
+      <section id="dashboardView">
+        <div class="dash-grid" id="dashGrid"></div>
+      </section>
+
+      <!-- نمای داخلی هر بخش -->
+      <section id="sectionView" class="glass section-body hidden">
+        <div class="section-header">
+          <h2 id="secTitle" style="color:var(--neon-cyan); font-size:1.2rem;"></h2>
+          <button id="btnBackDash" class="btn btn-ghost">بازگشت به داشبورد</button>
+        </div>
+        <div id="secContent"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- مودال مخفی پنل دبیر -->
+  <div id="teacherModal" class="modal-backdrop hidden">
+    <div class="glass modal-box">
+      <h3 style="color:var(--neon-cyan); margin-bottom:12px;">پنل مدیریت دبیر</h3>
+      <div id="teacherAuthBox">
+        <div class="form-group">
+          <label for="teacherPass">رمز مدیریت:</label>
+          <input id="teacherPass" type="password" class="form-control" placeholder="رمز را وارد کنید" />
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button id="btnTeacherAuth" class="btn" style="flex:1;">تأیید</button>
+          <button id="btnCloseModal" class="btn btn-ghost">بستن</button>
+        </div>
+      </div>
+      <div id="teacherActionsBox" class="hidden" style="display:grid; gap:10px;">
+        <button id="btnUnlockNow" class="btn btn-success">باز کردن فوری قفل زمانی</button>
+        <button id="btnRelock" class="btn btn-amber">بازگردانی قفل زمانی به حالت اولیه</button>
+        <button id="btnResetAll" class="btn btn-danger">ریست کامل داده‌ها و آزمون‌های این دستگاه</button>
+        <button id="btnCloseModal2" class="btn btn-ghost">بستن پنل</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    /* =========================================================================
+       تنظیمات متغیرهای پروژه (مخصوص دبیر — بدون نیاز به تغییر سایر بخش‌های کد)
+    ========================================================================= */
+    const CONFIG = {
+      schoolName: "دبیرستان رستمانی طبل",
+      grade: "یازدهم تجربی",
+      lockTitle: "سامانه آموزشی فیزیک یازدهم تجربی", // بدون افشای شماره صفحات در صفحه قفل
+      subject: "فیزیک 11 ص 40الی 47",
+      teacherName: "برزگری",
+      // تاریخ و ساعت شروع: یکشنبه ۲۲ آذر ۱۴۰۵ ساعت ۱۰:۴۵ صبح (به وقت ایران +03:30)
+      startDateISO: "2026-12-13T10:45:00+03:30",
+      startDateLabel: "یکشنبه ۲۲ آذر ساعت ۱۰:۴۵ صبح",
+      endDateISO: null,
+      teacherCode: "9162",
+      supabaseUrl: "https://tpwdrzwfzdbmwqlblntu.supabase.co",
+      supabaseKey: "sb_publishable_ASPIzP1XV1iSweCV43Oy9Q_PCkz5htN",
+      storageKey: "phys11_tajrobi_p40_47_rostamani_v1",
+      maxXP: 190,
+      enabledSections: {
+        lesson: true,
+        summary: true,
+        descriptiveTips: true,
+        testTips: true,
+        lab: true,
+        mcqQuiz: true,
+        descQuiz: true,
+        homework: true,
+        report: true
+      },
+      sessionLink: "",
+      homeworkItems: [
+        "حل ۳ تمرین از محاسبه شدت جریان الکتریکی و تعداد الکترون‌های عبوری از مقطع سیم.",
+        "حل ۲ مسئله از رابطه عوامل مؤثر بر مقاومت الکتریکی (شامل یک مسئله کشیدن سیم با حجم ثابت).",
+        "حل ۲ تمرین از وابستگی مقاومت الکتریکی فلزات به دما و مقایسه رفتار فلزات با نیمه‌رساناها."
+      ],
+      announcements: [
+        "پس از اتمام مطالعه تمامی بخش‌ها و شرکت در آزمون‌ها، حتماً از بخش «ثبت و ارسال گزارش نهایی» عملکرد خود را ثبت نمایید.",
+        "در حل مسائل مقاومت، حتماً سطح مقطع را به متر مربع و زمان را به ثانیه تبدیل کنید."
+      ]
+    };
+
+    /* =========================================================================
+       داده‌های آموزشی دقیق فصل ۲ فیزیک یازدهم تجربی (جریان، اهم، عوامل مؤثر، دما)
+    ========================================================================= */
+    const LESSONS = [
+      {
+        title: "۱. جریان الکتریکی و جهت آن",
+        html: `
+          <div class="info-card">
+            <h3>تعریف جریان الکتریکی</h3>
+            <p>شارش بارهای الکتریکی در یک رسانا را <strong>جریان الکتریکی</strong> می‌نامند. اگر در بازه زمانی <span class="math">Δt</span>، مقدار بار خالص <span class="math">Δq</span> از سطح مقطع یک رسانا عبور کند، جریان الکتریکی متوسط برابر است با:</p>
+            <p><span class="math">I<sub>av</sub> = <span class="frac"><span class="num">Δq</span><span class="den">Δt</span></span></span></p>
+            <ul>
+              <li><strong>یکا در SI:</strong> آمپر (<span class="math">A</span>) که یکی از ۷ کمیت اصلی SI است (<span class="math">1 A = 1 C/s</span>).</li>
+              <li><strong>رابطه تعداد الکترون‌ها:</strong> <span class="math">|Δq| = n · e</span> که در آن <span class="math">e = 1.6 × 10<sup>-19</sup> C</span> بار بنیادی است.</li>
+              <li><strong>جهت قراردادی جریان:</strong> همواره در جهت حرکت بارهای مثبت (در مدار بیرونی از پایانه مثبت به پایانه منفی مولد) تعریف می‌شود؛ در سیم‌های فلزی که حامل بار الکترون‌های آزاد هستند، جهت قراردادی جریان <strong>خلاف جهت حرکت الکترون‌ها</strong> است.</li>
+              <li><strong>جریان مستقیم (DC) و متناوب (AC):</strong> در جریان مستقیم جهت شارش بار ثابت است (مانند باتری‌ها)، اما در جریان متناوب جهت جریان به طور متناوب تغییر می‌کند (مانند برق شهری).</li>
+              <li><strong>آمپرسنج:</strong> وسیله اندازه‌گیری جریان که به صورت <strong>متوالی</strong> در مدار قرار می‌گیرد.</li>
+            </ul>
+          </div>
+        `
+      },
+      {
+        title: "۲. مقاومت الکتریکی و قانون اهم",
+        html: `
+          <div class="info-card">
+            <h3>مقاومت الکتریکی</h3>
+            <p>برخورد الکترون‌های آزاد با یون‌های شبکه بلوری فلز در مسیر حرکت باعث ایجاد مخالفت در برابر عبور جریان می‌شود که به آن <strong>مقاومت الکتریکی (<span class="math">R</span>)</strong> می‌گویند:</p>
+            <p><span class="math">R = <span class="frac"><span class="num">V</span><span class="den">I</span></span></span> &nbsp; (یکا در SI: اهم <span class="math">Ω = V/A</span>)</p>
+            <h3>قانون اهم و رساناهای اهمی / غیراهمی</h3>
+            <ul>
+              <li><strong>قانون اهم:</strong> برای بسیاری از رساناهای فلزی در <strong>دمای ثابت</strong>، نسبت اختلاف پتانسیل (<span class="math">V</span>) به شدت جریان (<span class="math">I</span>) مقداری ثابت است؛ به چنین رسانایی <strong>اهمی</strong> می‌گویند.</li>
+              <li><strong>نمودار <span class="math">I - V</span> رسانای اهمی:</strong> خط راستی است که از مبدأ مختصات می‌گذرد و شیب آن برابر <span class="math"><span class="frac"><span class="num">1</span><span class="den">R</span></span></span> است (شیب نمودار <span class="math">V - I</span> برابر <span class="math">R</span> است).</li>
+              <li><strong>رساناهای غیراهمی:</strong> در آن‌ها نمودار <span class="math">I - V</span> خط راست نیست و مقاومت با تغییر جریان یا دما تغییر می‌کند؛ مانند <strong>دیودها</strong> و <strong>لامپ رشته‌ای</strong> (به دلیل گرم شدن رشته تنگستن).</li>
+            </ul>
+          </div>
+        `
+      },
+      {
+        title: "۳. عوامل مؤثر بر مقاومت سیم",
+        html: `
+          <div class="info-card">
+            <h3>رابطه مقاومت الکتریکی یک سیم همگن</h3>
+            <p>مقاومت الکتریکی یک سیم با سطح مقطع یکنواخت به طول (<span class="math">L</span>)، مساحت سطح مقطع (<span class="math">A</span>) و جنس و دمای رسانا (<span class="math">ρ</span>) بستگی دارد:</p>
+            <p><span class="math">R = ρ <span class="frac"><span class="num">L</span><span class="den">A</span></span></span></p>
+            <ul>
+              <li><strong>مقاومت ویژه (<span class="math">ρ</span>):</strong> یکای آن در SI برابر <span class="math">Ω · m</span> است. هرچه <span class="math">ρ</span> کمتر باشد، ماده رسانای بهتری است (نقره و مس کمترین مقاومت ویژه را میان فلزات رایج دارند).</li>
+              <li><strong>تبدیل یکای مهم سطح مقطع:</strong> <span class="math">1 mm<sup>2</sup> = 10<sup>-6</sup> m<sup>2</sup></span> و <span class="math">1 cm<sup>2</sup> = 10<sup>-4</sup> m<sup>2</sup></span>.</li>
+            </ul>
+            <h4>حالت بسیار مهم: کشیدن سیم بدون تغییر حجم</h4>
+            <p>اگر سیمی را در دمای ثابت بکشیم تا طول آن <span class="math">n</span> برابر شود، چون حجم سیم (<span class="math">V = A · L</span>) ثابت می‌ماند، سطح مقطع <span class="math"><span class="frac"><span class="num">1</span><span class="den">n</span></span></span> برابر می‌شود؛ بنابراین مقاومت <span class="math">n<sup>2</sup></span> برابر خواهد شد:</p>
+            <p><span class="math"><span class="frac"><span class="num">R<sub>2</sub></span><span class="den">R<sub>1</sub></span></span> = (<span class="frac"><span class="num">L<sub>2</sub></span><span class="den">L<sub>1</sub></span></span>)<sup>2</sup> = (<span class="frac"><span class="num">A<sub>1</sub></span><span class="den">A<sub>2</sub></span></span>)<sup>2</sup> = (<span class="frac"><span class="num">r<sub>1</sub></span><span class="den">r<sub>2</sub></span></span>)<sup>4</sup> = (<span class="frac"><span class="num">D<sub>1</sub></span><span class="den">D<sub>2</sub></span></span>)<sup>4</sup></span></p>
+          </div>
+        `
+      },
+      {
+        title: "۴. وابستگی مقاومت به دما و ابررسانایی",
+        html: `
+          <div class="info-card">
+            <h3>تغییر مقاومت ویژه و مقاومت با دما</h3>
+            <p>در بازه دمایی معمول، مقاومت ویژه و مقاومت یک رسانا به صورت خطی با دما تغییر می‌کنند:</p>
+            <p><span class="math">ρ = ρ<sub>0</sub> (1 + α ΔT)</span> &nbsp; و &nbsp; <span class="math">R = R<sub>0</sub> (1 + α ΔT)</span></p>
+            <p>یا به شکل تغییرات: <span class="math">ΔR = R<sub>0</sub> · α · ΔT</span> &nbsp; که در آن <span class="math">ΔT = T - T<sub>0</sub></span> (بر حسب <span class="math">°C</span> یا <span class="math">K</span> یکسان است) و <span class="math">α</span> ضریب دمایی مقاومت ویژه با یکای <span class="math">K<sup>-1</sup></span> یا <span class="math">°C<sup>-1</sup></span> است.</p>
+            <ul>
+              <li><strong>فلزات (رساناها):</strong> <span class="math">α &gt; 0</span> است؛ یعنی با افزایش دما، دامنه نوسان یون‌ها بیشتر شده، برخورد الکترون‌ها افزایش می‌یابد و مقاومت <strong>زیاد</strong> می‌شود.</li>
+              <li><strong>نیمه‌رساناها (سیلیسیم، ژرمانیم، کربن):</strong> <span class="math">α &lt; 0</span> است؛ یعنی با افزایش دما، تعداد حامل‌های بار آزاد افزایش یافته و مقاومت <strong>کم</strong> می‌شود.</li>
+            </ul>
+            <h3>پدیده ابررسانایی</h3>
+            <p>مقاومت الکتریکی برخی مواد در دمایی پایین‌تر از یک دمای خاص به نام <strong>دمای بحرانی (<span class="math">T<sub>c</sub></span>)</strong> به طور ناگهانی به <strong>صفر</strong> می‌رسد. به این مواد <strong>ابررسانا</strong> می‌گویند. از کاربردهای آن می‌توان به ساخت آهن‌رباهای بسیار قوی در دستگاه‌های <strong>MRI</strong> و <strong>قطارهای شناور مغناطیسی</strong> اشاره کرد.</p>
+          </div>
+        `
+      },
+      {
+        title: "۵. مقاومت متغیر (رئوستا) و مثال‌های حل‌شده",
+        html: `
+          <div class="info-card">
+            <h3>مقاومت متغیر (رئوستا)</h3>
+            <p>رئوستا وسیله‌ای است که با تغییر دادن طول مؤثر سیمی که در مدار قرار می‌گیرد، مقدار مقاومت و در نتیجه شدت جریان مدار را به دلخواه تنظیم می‌کند (بر اساس رابطه <span class="math">R = ρ L / A</span>).</p>
+            <h4>مثال حل‌شده ۱ (جریان و تعداد الکترون):</h4>
+            <p>اگر جریان <span class="math">3.2 A</span> به مدت <span class="math">5 s</span> از سیمی عبور کند، چند الکترون از مقطع آن گذشته است؟</p>
+            <p>پاسخ: <span class="math">Δq = I · Δt = 3.2 × 5 = 16 C</span> و سپس <span class="math">n = <span class="frac"><span class="num">16</span><span class="den">1.6 × 10<sup>-19</sup></span></span> = 10<sup>20</sup></span> الکترون.</p>
+            <h4>مثال حل‌شده ۲ (اثر دما):</h4>
+            <p>مقاومت سیمی در دمای <span class="math">20°C</span> برابر <span class="math">10 Ω</span> است. اگر <span class="math">α = 4 × 10<sup>-3</sup> K<sup>-1</sup></span> باشد، مقاومت آن در <span class="math">70°C</span> چقدر است؟</p>
+            <p>پاسخ: <span class="math">ΔT = 70 - 20 = 50</span> → <span class="math">R = 10(1 + 4 × 10<sup>-3</sup> × 50) = 10(1.2) = 12 Ω</span>.</p>
+          </div>
+        `
+      }
+    ];
+
+    const FLASHCARDS = [
+      { q: "رابطه شدت جریان متوسط و یکای آن چیست؟", a: "I = Δq / Δt — یکا: آمپر (A = C/s)" },
+      { q: "جهت قراردادی جریان در سیم فلزی چگونه است؟", a: "خلاف جهت حرکت الکترون‌های آزاد (از مثبت به منفی در مدار بیرونی)" },
+      { q: "شیب نمودار I-V و نمودار V-I چه کمیتی است؟", a: "شیب I-V برابر 1/R و شیب V-I برابر R است." },
+      { q: "رابطه عوامل مؤثر بر مقاومت سیم چیست؟", a: "R = ρ (L / A) — یکای ρ برابر Ω·m است." },
+      { q: "اگر سیمی را بکشیم تا طولش ۳ برابر شود (حجم ثابت)، مقاومت چند برابر می‌شود؟", a: "۹ برابر (R ∝ L²)" },
+      { q: "اگر قطر سیم بدون تغییر حجم نصف شود، مقاومت چند برابر می‌شود؟", a: "۱۶ برابر (R ∝ 1/D⁴)" },
+      { q: "علامت ضریب دمایی α در فلزات و نیمه‌رساناها چگونه است؟", a: "در فلزات مثبت (با دما R زیاد می‌شود)؛ در نیمه‌رساناها منفی (با دما R کم می‌شود)." },
+      { q: "دمای بحرانی در ابررساناها چیست؟", a: "دمایی که در آن و پایین‌تر از آن، مقاومت الکتریکی ماده ناگهان به صفر می‌رسد." }
+    ];
+
+    const MCQ_BANK = {
+      easy: [
+        {
+          q: "از مقطع سیمی در مدت ۲۰ ثانیه، بار الکتریکی ۴۰ کولن عبور می‌کند. شدت جریان متوسط چند آمپر است؟",
+          opts: ["0.5 A", "2 A", "20 A", "800 A"],
+          ans: 1,
+          exp: "از رابطه I = Δq / Δt داریم: 40 ÷ 20 = 2 A."
+        },
+        {
+          q: "جهت قراردادی جریان الکتریکی در یک سیم فلزی چگونه تعریف می‌شود؟",
+          opts: ["هم‌جهت با حرکت الکترون‌ها", "در خلاف جهت حرکت الکترون‌ها", "از پایانه منفی به مثبت در مدار بیرونی", "بستگی به دمای سیم دارد"],
+          ans: 1,
+          exp: "جهت قراردادی جریان همواره در جهت حرکت بار مثبت و در فلزات خلاف جهت حرکت الکترون‌هاست."
+        },
+        {
+          q: "دو سر رسانای اهمی به مقاومت ۵ اهم را به اختلاف پتانسیل ۲۰ ولت وصل می‌کنیم. شدت جریان عبوری چند آمپر است؟",
+          opts: ["0.25 A", "4 A", "15 A", "100 A"],
+          ans: 1,
+          exp: "طبق قانون اهم: I = V / R = 20 / 5 = 4 A."
+        },
+        {
+          q: "با افزایش دمای یک سیم فلزی (مانند مس)، مقاومت الکتریکی آن چه تغییری می‌کند؟",
+          opts: ["کاهش می‌یابد", "ثابت می‌ماند", "افزایش می‌یابد", "ابتدا صفر و سپس زیاد می‌شود"],
+          ans: 2,
+          exp: "ضریب دمایی مقاومت ویژه (α) در فلزات مثبت است، بنابراین با افزایش دما مقاومت افزایش می‌یابد."
+        }
+      ],
+      medium: [
+        {
+          q: "اگر در مدت ۱۰ ثانیه تعداد 5 × 10¹⁹ الکترون از مقطع سیمی عبور کند، جریان متوسط چند آمپر است؟ (e = 1.6 × 10⁻¹⁹ C)",
+          opts: ["0.4 A", "0.8 A", "1.6 A", "8 A"],
+          ans: 1,
+          exp: "Δq = n·e = 5×10¹⁹ × 1.6×10⁻¹⁹ = 8 C → I = 8 / 10 = 0.8 A."
+        },
+        {
+          q: "سیم رسانایی به طول ۲ متر و سطح مقطع 2 mm² دارای مقاومت ویژه 4 × 10⁻⁸ Ω·m است. مقاومت این سیم چند اهم است؟",
+          opts: ["0.02 Ω", "0.04 Ω", "0.4 Ω", "4 Ω"],
+          ans: 1,
+          exp: "A = 2×10⁻⁶ m² → R = (4×10⁻⁸ × 2) / (2×10⁻⁶) = 4×10⁻² = 0.04 Ω."
+        },
+        {
+          q: "در نمودار I-V برای دو رسانای اهمی A و B در دمای ثابت، شیب خط A دو برابر شیب خط B است. نسبت مقاومت R_A به R_B کدام است؟",
+          opts: ["0.5", "2", "4", "0.25"],
+          ans: 0,
+          exp: "شیب نمودار I-V برابر 1/R است؛ پس هرچه شیب بیشتر باشد مقاومت کمتر است: R_A / R_B = 1/2 = 0.5."
+        },
+        {
+          q: "مقاومت سیمی در دمای 20°C برابر 10 Ω است. اگر ضریب دمایی آن α = 4 × 10⁻³ K⁻¹ باشد، مقاومت آن در دمای 70°C چند اهم می‌شود؟",
+          opts: ["10.2 Ω", "11 Ω", "12 Ω", "14 Ω"],
+          ans: 2,
+          exp: "ΔT = 50 → R = 10(1 + 4×10⁻³ × 50) = 10 × 1.2 = 12 Ω."
+        }
+      ],
+      hard: [
+        {
+          q: "سیم فلزی همگنی به مقاومت ۵ اهم را در دمای ثابت آن‌قدر می‌کشیم تا طول آن بدون تغییر حجم ۳ برابر شود. مقاومت جدید چند اهم است؟",
+          opts: ["15 Ω", "30 Ω", "45 Ω", "90 Ω"],
+          ans: 2,
+          exp: "با ثابت ماندن حجم، مقاومت متناسب با مجذور طول است: R₂ = 3² × 5 = 45 Ω."
+        },
+        {
+          q: "سیم استوانه‌ای همگنی به مقاومت ۲ اهم را در دمای ثابت آن‌قدر می‌کشیم تا قطر آن بدون تغییر حجم نصف شود. مقاومت جدید چند اهم می‌شود؟",
+          opts: ["8 Ω", "16 Ω", "32 Ω", "64 Ω"],
+          ans: 2,
+          exp: "در حجم ثابت، R ∝ 1/D⁴ است. با نصف شدن قطر، مقاومت 2⁴ = 16 برابر می‌شود: 2 × 16 = 32 Ω."
+        },
+        {
+          q: "دمای یک سیم فلزی با ضریب دمایی α = 5 × 10⁻³ K⁻¹ را چند درجه سلسیوس افزایش دهیم تا مقاومت آن ۲۵ درصد افزایش یابد؟",
+          opts: ["25°C", "50°C", "100°C", "125°C"],
+          ans: 1,
+          exp: "ΔR/R₀ = α·ΔT → 0.25 = 5×10⁻³ × ΔT → ΔT = 50°C."
+        },
+        {
+          q: "جریان عبوری از یک رسانای اهمی برابر 2 A است. اگر اختلاف پتانسیل دو سر آن را 6 V افزایش دهیم، جریان به 3.5 A می‌رسد. مقاومت رسانا چند اهم است؟",
+          opts: ["2 Ω", "3 Ω", "4 Ω", "6 Ω"],
+          ans: 2,
+          exp: "در رسانای اهمی R = ΔV / ΔI = 6 / (3.5 - 2) = 6 / 1.5 = 4 Ω."
+        }
+      ]
+    };
+
+    const DESC_QUESTIONS = [
+      {
+        id: "dq1",
+        q: "۱) از مقطع یک سیم رسانا در مدت ۲ دقیقه، بار الکتریکی ۳۶۰ کولن عبور می‌کند. شدت جریان الکتریکی متوسط را با نوشتن فرمول و تبدیل یکا محاسبه کنید.",
+        maxScore: 5,
+        keywords: [
+          { words: ["120", "۱۲۰"], pts: 1.5, label: "تبدیل ۲ دقیقه به ۱۲۰ ثانیه" },
+          { words: ["q/t", "Δq", "q / t", "بار", "زمان"], pts: 1.5, label: "نوشتن رابطه جریان I = Δq / Δt" },
+          { words: ["3", "۳"], pts: 2, label: "پاسخ نهایی صحیح 3 A" }
+        ],
+        modelAns: "Δt = 2 × 60 = 120 s → I = Δq / Δt = 360 / 120 = 3 A"
+      },
+      {
+        id: "dq2",
+        q: "۲) سیم مسی همگنی به مقاومت ۴ اهم را در دمای ثابت آن‌قدر می‌کشیم تا طول آن بدون تغییر حجم ۲ برابر شود. مقاومت جدید سیم را با توضیح مراحل به دست آورید.",
+        maxScore: 5,
+        keywords: [
+          { words: ["نصف", "1/2", "۰.۵", "0.5", "حجم ثابت"], pts: 2, label: "اشاره به نصف شدن سطح مقطع به دلیل ثبات حجم" },
+          { words: ["4 برابر", "۴ برابر", "n²", "l²"], pts: 1, label: "استفاده از رابطه R₂/R₁ = (L₂/L₁)²" },
+          { words: ["16", "۱۶"], pts: 2, label: "محاسبه صحیح مقاومت جدید 16 Ω" }
+        ],
+        modelAns: "چون حجم سیم ثابت است، با ۲ برابر شدن طول، سطح مقطع نصف می‌شود؛ بنابراین مقاومت ۴ برابر شده و برابر 4 × 4 = 16 Ω می‌شود."
+      },
+      {
+        id: "dq3",
+        q: "۳) تفاوت رسانای اهمی و غیراهمی را توضیح دهید و برای رسانای غیراهمی یک مثال بنویسید.",
+        maxScore: 5,
+        keywords: [
+          { words: ["خط راست", "ثابت", "مبدأ", "مبدا", "مستقیم"], pts: 2.5, label: "ویژگی رسانای اهمی (ثابت بودن R و خط راست بودن I-V)" },
+          { words: ["دیود", "لامپ", "تغییر", "خط راست نیست"], pts: 2.5, label: "توضیح و مثال صحیح رسانای غیراهمی (دیود یا لامپ رشته‌ای)" }
+        ],
+        modelAns: "در رسانای اهمی در دمای ثابت، مقاومت ثابت است و نمودار I-V خط راستی از مبدأ است؛ اما در رسانای غیراهمی (مانند دیود یا لامپ رشته‌ای) مقاومت ثابت نبوده و نمودار I-V خط راست نیست."
+      },
+      {
+        id: "dq4",
+        q: "۴) مقاومت یک سیم فلزی در دمای 0°C برابر ۲۰ اهم و ضریب دمایی آن α = 4 × 10⁻³ K⁻¹ است. مقاومت این سیم در دمای 100°C چقدر می‌شود؟",
+        maxScore: 5,
+        keywords: [
+          { words: ["r0", "α", "Δt", "1+α", "1 + α"], pts: 1.5, label: "نوشتن رابطه R = R₀(1 + αΔT)" },
+          { words: ["0.4", "۰.۴", "1.4", "۱.۴", "8", "۸"], pts: 1.5, label: "محاسبه درست تغییرات مقاومت (ΔR = 8 Ω)" },
+          { words: ["28", "۲۸"], pts: 2, label: "پاسخ نهایی صحیح 28 Ω" }
+        ],
+        modelAns: "R = R₀(1 + αΔT) = 20(1 + 4×10⁻³ × 100) = 20(1.4) = 28 Ω"
+      }
+    ];
+
+    /* =========================================================================
+       وضعیت سامانه و مدیریت LocalStorage (ضدتقلب)
+    ========================================================================= */
+    let state = {
+      unlockedOverride: false,
+      studentName: "",
+      loginCount: 0,
+      firstEntryTime: null,
+      totalSeconds: 0,
+      xp: 0,
+      claimed: {},
+      mcqDone: false,
+      mcqScore: 0,
+      mcqTotal: 0,
+      mcqLevel: "",
+      descDone: false,
+      descScore: 0,
+      descTotal: 20,
+      descDetails: "",
+      reportSubmitted: false,
+      reportTime: null,
+      soundOn: true
+    };
+
+    const XP_MAP = {
+      login: 5,
+      lesson: 20,
+      summary: 10,
+      descriptiveTips: 15,
+      testTips: 15,
+      lab: 30,
+      mcqQuiz: 50,
+      descQuiz: 35,
+      homework: 10
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(CONFIG.storageKey);
+        if (raw) state = { ...state, ...JSON.parse(raw) };
+      } catch (e) {}
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(CONFIG.storageKey, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function playTone(freq = 580, dur = 0.12) {
+      if (!state.soundOn) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = freq;
+        gain.gain.value = 0.08;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + dur);
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 3200);
+    }
+
+    function claimXP(key, customMsg) {
+      if (state.claimed[key]) {
+        showToast("امتیاز این بخش قبلاً ثبت شده است.");
+        return false;
+      }
+      const pts = XP_MAP[key] || 0;
+      state.claimed[key] = pts;
+      state.xp = Object.values(state.claimed).reduce((a, b) => a + b, 0);
+      saveState();
+      updateTopBar();
+      playTone(740, 0.14);
+      showToast(customMsg || `امتیاز این بخش (+${pts} XP) با موفقیت ثبت شد.`);
+      return true;
+    }
+
+    function getProgressPct() {
+      return Math.min(100, Math.round((state.xp / CONFIG.maxXP) * 100));
+    }
+
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function updateTopBar() {
+      document.getElementById("topXP").textContent = state.xp;
+      document.getElementById("topMaxXP").textContent = CONFIG.maxXP;
+      const pct = getProgressPct();
+      document.getElementById("topPct").textContent = pct;
+      document.getElementById("topProgressFill").style.width = pct + "%";
+      document.getElementById("topTime").textContent = formatTime(state.totalSeconds);
+    }
+
+    /* =========================================================================
+       انیمیشن پس‌زمینه ذرات (60FPS Canvas)
+    ========================================================================= */
+    (function initParticles() {
+      const c = document.getElementById("bgCanvas");
+      const ctx = c.getContext("2d");
+      let w, h, pts = [];
+      function resize() {
+        w = c.width = window.innerWidth;
+        h = c.height = window.innerHeight;
+      }
+      window.addEventListener("resize", resize);
+      resize();
+      for (let i = 0; i < 48; i++) {
+        pts.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          vx: (Math.random() - 0.5) * 0.45,
+          vy: (Math.random() - 0.5) * 0.45,
+          r: Math.random() * 2 + 1
+        });
+      }
+      function loop() {
+        ctx.clearRect(0, 0, w, h);
+        for (let i = 0; i < pts.length; i++) {
+          const p = pts[i];
+          p.x += p.vx; p.y += p.vy;
+          if (p.x < 0 || p.x > w) p.vx *= -1;
+          if (p.y < 0 || p.y > h) p.vy *= -1;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(56, 189, 248, 0.45)";
+          ctx.fill();
+          for (let j = i + 1; j < pts.length; j++) {
+            const q = pts[j];
+            const d = Math.hypot(p.x - q.x, p.y - q.y);
+            if (d < 120) {
+              ctx.beginPath();
+              ctx.moveTo(p.x, p.y);
+              ctx.lineTo(q.x, q.y);
+              ctx.strokeStyle = `rgba(56, 189, 248, ${0.12 * (1 - d / 120)})`;
+              ctx.stroke();
+            }
+          }
+        }
+        requestAnimationFrame(loop);
+      }
+      loop();
+    })();
+
+    /* =========================================================================
+       قفل زمانی و پنل مخفی دبیر
+    ========================================================================= */
+    const startTs = new Date(CONFIG.startDateISO).getTime();
+
+    function isUnlocked() {
+      return state.unlockedOverride || Date.now() >= startTs;
+    }
+
+    function checkLockStatus() {
+      if (isUnlocked()) {
+        document.getElementById("lockScreen").classList.add("hidden");
+        if (state.studentName) {
+          enterMainApp();
+        } else {
+          document.getElementById("loginScreen").classList.remove("hidden");
+        }
+        return true;
+      }
+      const diff = Math.max(0, startTs - Date.now());
+      const d = Math.floor(diff / 86400000);
+      const h = Math.floor((diff % 86400000) / 3600000);
+      const m = Math.floor((diff % 3600000) / 60000);
+      const s = Math.floor((diff % 60000) / 1000);
+      document.getElementById("cdDays").textContent = String(d).padStart(2, "0");
+      document.getElementById("cdHours").textContent = String(h).padStart(2, "0");
+      document.getElementById("cdMins").textContent = String(m).padStart(2, "0");
+      document.getElementById("cdSecs").textContent = String(s).padStart(2, "0");
+      return false;
+    }
+
+    let tapCount = 0, tapTimer = null;
+    document.getElementById("secretTrigger").addEventListener("click", () => {
+      tapCount++;
+      clearTimeout(tapTimer);
+      tapTimer = setTimeout(() => tapCount = 0, 1400);
+      if (tapCount >= 5) {
+        tapCount = 0;
+        openTeacherModal();
+      }
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.ctrlKey && e.shiftKey && (e.key === "K" || e.key === "k")) {
+        e.preventDefault();
+        openTeacherModal();
+      }
+    });
+
+    function openTeacherModal() {
+      document.getElementById("teacherPass").value = "";
+      document.getElementById("teacherAuthBox").classList.remove("hidden");
+      document.getElementById("teacherActionsBox").classList.add("hidden");
+      document.getElementById("teacherModal").classList.remove("hidden");
+    }
+    function closeTeacherModal() {
+      document.getElementById("teacherModal").classList.add("hidden");
+    }
+    document.getElementById("btnCloseModal").onclick = closeTeacherModal;
+    document.getElementById("btnCloseModal2").onclick = closeTeacherModal;
+
+    document.getElementById("btnTeacherAuth").onclick = () => {
+      if (document.getElementById("teacherPass").value.trim() === CONFIG.teacherCode) {
+        document.getElementById("teacherAuthBox").classList.add("hidden");
+        document.getElementById("teacherActionsBox").classList.remove("hidden");
+      } else {
+        showToast("رمز وارد شده نادرست است.");
+      }
+    };
+    document.getElementById("btnUnlockNow").onclick = () => {
+      state.unlockedOverride = true;
+      saveState();
+      closeTeacherModal();
+      checkLockStatus();
+      showToast("قفل زمانی توسط دبیر باز شد.");
+    };
+    document.getElementById("btnRelock").onclick = () => {
+      state.unlockedOverride = false;
+      saveState();
+      location.reload();
+    };
+    document.getElementById("btnResetAll").onclick = () => {
+      localStorage.removeItem(CONFIG.storageKey);
+      location.reload();
+    };
+
+    /* =========================================================================
+       ورود و راه‌اندازی داشبورد
+    ========================================================================= */
+    let presenceTimer = null;
+
+    document.getElementById("btnLogin").onclick = () => {
+      const name = document.getElementById("inpName").value.trim();
+      if (name.length < 3) {
+        showToast("لطفاً نام و نام خانوادگی را کامل وارد نمایید.");
+        return;
+      }
+      state.studentName = name;
+      state.loginCount = (state.loginCount || 0) + 1;
+      if (!state.firstEntryTime) state.firstEntryTime = new Date().toLocaleString("fa-IR");
+      saveState();
+      claimXP("login", "ورود موفق (+5 XP)");
+      enterMainApp();
+    };
+
+    function enterMainApp() {
+      document.getElementById("loginScreen").classList.add("hidden");
+      document.getElementById("lockScreen").classList.add("hidden");
+      document.getElementById("mainApp").classList.remove("hidden");
+      document.getElementById("topStudentName").textContent = state.studentName;
+      document.getElementById("topMetaInfo").textContent = `${CONFIG.schoolName} | پایه ${CONFIG.grade} | ${CONFIG.subject} | دبیر: ${CONFIG.teacherName}`;
+      updateTopBar();
+      renderDashboard();
+      if (!presenceTimer) {
+        presenceTimer = setInterval(() => {
+          state.totalSeconds++;
+          if (state.totalSeconds % 5 === 0) saveState();
+          document.getElementById("topTime").textContent = formatTime(state.totalSeconds);
+        }, 1000);
+      }
+    }
+
+    document.getElementById("btnSound").onclick = () => {
+      state.soundOn = !state.soundOn;
+      saveState();
+      document.getElementById("btnSound").textContent = state.soundOn ? "صدا: روشن" : "صدا: خاموش";
+    };
+
+    const DASH_ITEMS = [
+      { id: "lesson", icon: "📘", title: "آموزش جامع مبحث جلسه", xp: 20 },
+      { id: "summary", icon: "⚡", title: "خلاصه هوشمند و فلش‌کارت", xp: 10 },
+      { id: "descriptiveTips", icon: "✍️", title: "نکات امتحانات تشریحی", xp: 15 },
+      { id: "testTips", icon: "🎯", title: "نکات تستی و تله‌های طراح", xp: 15 },
+      { id: "lab", icon: "🧪", title: "آزمایشگاه مجازی جریان و مقاومت", xp: 30 },
+      { id: "mcqQuiz", icon: "📝", title: "آزمون تستی زمان‌دار", xp: 50 },
+      { id: "descQuiz", icon: "🧠", title: "آزمون تشریحی هوشمند", xp: 35 },
+      { id: "homework", icon: "📌", title: "تکالیف و اطلاعیه‌ها", xp: 10 },
+      { id: "report", icon: "📤", title: "ثبت و ارسال گزارش نهایی", xp: 0 }
+    ];
+
+    function renderDashboard() {
+      const grid = document.getElementById("dashGrid");
+      grid.innerHTML = "";
+      DASH_ITEMS.forEach(item => {
+        if (!CONFIG.enabledSections[item.id]) return;
+        const done = item.id === "report" ? state.reportSubmitted : Boolean(state.claimed[item.id]);
+        const card = document.createElement("div");
+        card.className = "glass dash-card";
+        card.innerHTML = `
+          <div>
+            <div class="dash-icon">${item.icon}</div>
+            <div class="dash-title" style="margin-top:8px;">${item.title}</div>
+          </div>
+          <div class="dash-status ${done ? "done" : ""}">
+            ${item.id === "report"
+              ? (done ? "گزارش ثبت شد" : "آماده ارسال")
+              : (done ? `تکمیل شده (+${item.xp} XP)` : `امتیاز: ${item.xp} XP`)}
+          </div>
+        `;
+        card.onclick = () => openSection(item.id, item.title);
+        grid.appendChild(card);
+      });
+    }
+
+    document.getElementById("btnBackDash").onclick = () => {
+      document.getElementById("sectionView").classList.add("hidden");
+      document.getElementById("dashboardView").classList.remove("hidden");
+      renderDashboard();
+    };
+
+    function openSection(id, title) {
+      document.getElementById("dashboardView").classList.add("hidden");
+      document.getElementById("sectionView").classList.remove("hidden");
+      document.getElementById("secTitle").textContent = title;
+      const box = document.getElementById("secContent");
+      box.innerHTML = "";
+
+      if (id === "lesson") renderLessons(box);
+      else if (id === "summary") renderSummary(box);
+      else if (id === "descriptiveTips") renderDescTips(box);
+      else if (id === "testTips") renderTestTips(box);
+      else if (id === "lab") renderLab(box);
+      else if (id === "mcqQuiz") renderMcqQuiz(box);
+      else if (id === "descQuiz") renderDescQuiz(box);
+      else if (id === "homework") renderHomework(box);
+      else if (id === "report") renderReport(box);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function appendClaimBar(container, key, label) {
+      const bar = document.createElement("div");
+      bar.className = "xp-claim-bar";
+      const claimed = Boolean(state.claimed[key]);
+      bar.innerHTML = `
+        <span style="font-size:0.9rem; color:var(--muted);">امتیاز این بخش: <strong>${XP_MAP[key]} XP</strong></span>
+        <button class="btn ${claimed ? "btn-success" : ""}" ${claimed ? "disabled" : ""} id="claimBtn_${key}">
+          ${claimed ? "امتیاز ثبت شده است" : (label || "ثبت امتیاز این بخش")}
+        </button>
+      `;
+      container.appendChild(bar);
+      if (!claimed) {
+        bar.querySelector(`#claimBtn_${key}`).onclick = (e) => {
+          if (claimXP(key)) {
+            e.target.disabled = true;
+            e.target.classList.add("btn-success");
+            e.target.textContent = "امتیاز ثبت شده است";
+          }
+        };
+      }
+    }
+
+    /* =========================================================================
+       بخش ۱: آموزش جامع
+    ========================================================================= */
+    function renderLessons(box) {
+      const tabs = document.createElement("div");
+      tabs.className = "tabs";
+      const content = document.createElement("div");
+
+      function show(idx) {
+        tabs.querySelectorAll(".tab-btn").forEach((b, i) => b.classList.toggle("active", i === idx));
+        content.innerHTML = LESSONS[idx].html;
+      }
+
+      LESSONS.forEach((l, i) => {
+        const b = document.createElement("button");
+        b.className = "tab-btn";
+        b.textContent = l.title;
+        b.onclick = () => show(i);
+        tabs.appendChild(b);
+      });
+
+      box.appendChild(tabs);
+      box.appendChild(content);
+      show(0);
+      appendClaimBar(box, "lesson", "مطالعه کامل شد — ثبت امتیاز آموزش");
+    }
+
+    /* =========================================================================
+       بخش ۲: خلاصه هوشمند و فلش‌کارت
+    ========================================================================= */
+    function renderSummary(box) {
+      box.innerHTML = `
+        <div class="info-card">
+          <h3>نقشه مرور سریع جریان الکتریکی و مقاومت</h3>
+          <ul>
+            <li><strong>جریان الکتریکی:</strong> <span class="math">I = Δq / Δt</span> و <span class="math">|Δq| = n · e</span> (یکا: آمپر <span class="math">A</span>)</li>
+            <li><strong>قانون اهم:</strong> <span class="math">R = V / I</span> (در دمای ثابت برای رساناهای اهمی ثابت است)</li>
+            <li><strong>عوامل مؤثر بر مقاومت:</strong> <span class="math">R = ρ (L / A)</span> | در کشیدن سیم (حجم ثابت): <span class="math">R ∝ L<sup>2</sup> ∝ 1/A<sup>2</sup> ∝ 1/r<sup>4</sup></span></li>
+            <li><strong>وابستگی به دما:</strong> <span class="math">R = R<sub>0</sub>(1 + α ΔT)</span> و <span class="math">ρ = ρ<sub>0</sub>(1 + α ΔT)</span></li>
+            <li><strong>ابررسانایی:</strong> در دمای <span class="math">T ≤ T<sub>c</sub></span> مقاومت الکتریکی به صفر می‌رسد.</li>
+          </ul>
+        </div>
+        <h3 style="color:var(--neon-cyan); margin:14px 0 8px;">فلش‌کارت‌های مرور (برای دیدن پاسخ کلیک کنید)</h3>
+        <div class="flash-grid" id="fcGrid"></div>
+      `;
+      const g = box.querySelector("#fcGrid");
+      FLASHCARDS.forEach(fc => {
+        const d = document.createElement("div");
+        d.className = "flashcard";
+        d.innerHTML = `<div><strong>${fc.q}</strong></div><div class="fc-ans hidden">${fc.a}</div>`;
+        d.onclick = () => d.querySelector(".fc-ans").classList.toggle("hidden");
+        g.appendChild(d);
+      });
+      appendClaimBar(box, "summary", "ثبت امتیاز خلاصه هوشمند");
+    }
+
+    /* =========================================================================
+       بخش ۳: نکات تشریحی
+    ========================================================================= */
+    function renderDescTips(box) {
+      box.innerHTML = `
+        <div class="info-card">
+          <h3>اصول کسب نمره کامل در امتحان تشریحی</h3>
+          <ul>
+            <li><strong>گام ۱ (تبدیل یکاها):</strong> زمان داده شده بر حسب دقیقه یا ساعت را حتماً به ثانیه (<span class="math">s</span>) و سطح مقطع بر حسب <span class="math">mm<sup>2</sup></span> را با ضرب در <span class="math">10<sup>-6</sup></span> به <span class="math">m<sup>2</sup></span> تبدیل کنید.</li>
+            <li><strong>گام ۲ (نوشتن فرمول پایه):</strong> پیش از جایگذاری اعداد، رابطه اصلی (<span class="math">I = Δq/Δt</span> یا <span class="math">R = ρL/A</span> یا <span class="math">R = R₀(1+αΔT)</span>) را بنویسید.</li>
+            <li><strong>گام ۳ (استدلال در کشیدن سیم):</strong> هنگام حل تشریحی مسائل کشیدن سیم، حتماً بنویسید که «حجم سیم ثابت می‌ماند (<span class="math">A₁L₁ = A₂L₂</span>)» تا نمره کامل استدلال را دریافت کنید.</li>
+          </ul>
+        </div>
+      `;
+      appendClaimBar(box, "descriptiveTips", "ثبت امتیاز نکات تشریحی");
+    }
+
+    /* =========================================================================
+       بخش ۴: نکات تستی و تله‌های طراح
+    ========================================================================= */
+    function renderTestTips(box) {
+      box.innerHTML = `
+        <div class="info-card">
+          <h3>تله‌های رایج طراحان سؤال</h3>
+          <ul>
+            <li><strong>تله ۱ (محورهای نمودار اهم):</strong> به محورهای افقی و عمودی دقت کنید! اگر محور قائم <span class="math">I</span> و افقی <span class="math">V</span> باشد، شیب خط برابر <span class="math">1/R</span> است (هر خطی که به محور <span class="math">V</span> نزدیک‌تر است مقاومت بیشتری دارد).</li>
+            <li><strong>تله ۲ (تفاوت کشیدن سیم با بریدن سیم):</strong> اگر سیم را <strong>ببریم</strong> (طول نصف شود)، سطح مقطع تغییر نمی‌کند و مقاومت فقط نصف می‌شود؛ اما اگر <strong>بکشیم</strong> تا طول دو برابر شود، سطح مقطع هم نصف می‌شود و مقاومت ۴ برابر می‌گردد.</li>
+            <li><strong>تله ۳ (تفاوت <span class="math">ΔT</span> در سلسیوس و کلوین):</strong> در رابطه <span class="math">R = R₀(1 + αΔT)</span> نیاز نیست دما را به کلوین تبدیل کنید، زیرا تفاضل دو دما در سلسیوس و کلوین برابر است.</li>
+            <li><strong>تله ۴ (نیمه‌رساناها):</strong> برای سیلیسیم، ژرمانیم و کربن ضریب <span class="math">α</span> منفی است؛ پس با افزایش دما مقاومت آن‌ها <strong>کاهش</strong> می‌یابد.</li>
+          </ul>
+        </div>
+      `;
+      appendClaimBar(box, "testTips", "ثبت امتیاز نکات تستی");
+    }
+
+    /* =========================================================================
+       بخش ۵: آزمایشگاه مجازی جریان و مقاومت (۳ شبیه‌ساز)
+    ========================================================================= */
+    function renderLab(box) {
+      box.innerHTML = `
+        <div class="lab-box">
+          <h3 style="color:var(--neon-cyan);">آزمایشگاه ۱: شبیه‌ساز قانون اهم و نمودار زنده <span class="math">I - V</span></h3>
+          <div class="lab-controls">
+            <div>
+              <label>اختلاف پتانسیل <span class="math">V</span> (ولت): <strong id="ohmVLbl">12</strong> V</label>
+              <input id="ohmV" type="range" min="0" max="24" step="1" value="12" style="width:100%;" />
+            </div>
+            <div>
+              <label>مقاومت <span class="math">R</span> (اهم): <strong id="ohmRLbl">4</strong> Ω</label>
+              <input id="ohmR" type="range" min="1" max="20" step="1" value="4" style="width:100%;" />
+            </div>
+          </div>
+          <canvas id="ohmCanvas" class="lab-canvas" width="600" height="200"></canvas>
+          <div id="ohmOut" style="padding:12px; border-radius:10px; background:rgba(56,189,248,0.12);"></div>
+        </div>
+
+        <div class="lab-box">
+          <h3 style="color:var(--neon-cyan);">آزمایشگاه ۲: عوامل مؤثر بر مقاومت سیم (<span class="math">R = ρ L / A</span>)</h3>
+          <div class="lab-controls">
+            <div>
+              <label>جنس سیم:</label>
+              <select id="wireMat" class="form-control">
+                <option value="1.7e-8">مس (ρ = 1.7×10⁻⁸ Ω·m)</option>
+                <option value="2.8e-8">آلومینیوم (ρ = 2.8×10⁻⁸ Ω·m)</option>
+                <option value="5.6e-8">تنگستن (ρ = 5.6×10⁻⁸ Ω·m)</option>
+                <option value="1.1e-6">نیکروم (ρ = 1.1×10⁻⁶ Ω·m)</option>
+              </select>
+            </div>
+            <div>
+              <label>طول سیم <span class="math">L</span> (متر):</label>
+              <input id="wireL" type="number" min="0.5" step="0.5" value="10" class="form-control" />
+            </div>
+            <div>
+              <label>سطح مقطع <span class="math">A</span> (mm²):</label>
+              <input id="wireA" type="number" min="0.1" step="0.1" value="1" class="form-control" />
+            </div>
+          </div>
+          <div id="wireOut" style="padding:12px; border-radius:10px; background:rgba(168,85,247,0.14); margin-top:8px;"></div>
+        </div>
+
+        <div class="lab-box">
+          <h3 style="color:var(--neon-cyan);">آزمایشگاه ۳: وابستگی مقاومت به دما (<span class="math">R = R<sub>0</sub>(1 + αΔT)</span>)</h3>
+          <div class="lab-controls">
+            <div>
+              <label>مقاومت اولیه <span class="math">R<sub>0</sub></span> (اهم):</label>
+              <input id="tR0" type="number" value="20" class="form-control" />
+            </div>
+            <div>
+              <label>تغییر دما <span class="math">ΔT</span> (°C): <strong id="tDTLbl">50</strong> °C</label>
+              <input id="tDT" type="range" min="-50" max="200" step="5" value="50" style="width:100%;" />
+            </div>
+            <div>
+              <label>نوع ماده (<span class="math">α</span>):</label>
+              <select id="tAlpha" class="form-control">
+                <option value="0.004">مس (α = +4×10⁻³ K⁻¹)</option>
+                <option value="0.0045">تنگستن (α = +4.5×10⁻³ K⁻¹)</option>
+                <option value="-0.0005">کربن/نیمه‌رسانا (α = -0.5×10⁻³ K⁻¹)</option>
+              </select>
+            </div>
+          </div>
+          <div id="tempOut" style="padding:12px; border-radius:10px; background:rgba(16,185,129,0.14); margin-top:8px;"></div>
+        </div>
+      `;
+
+      // آزمایشگاه ۱: نمودار I-V
+      const c = box.querySelector("#ohmCanvas");
+      const ctx = c.getContext("2d");
+      function drawOhm() {
+        const V = parseFloat(box.querySelector("#ohmV").value);
+        const R = parseFloat(box.querySelector("#ohmR").value);
+        box.querySelector("#ohmVLbl").textContent = V;
+        box.querySelector("#ohmRLbl").textContent = R;
+        const I = V / R;
+        const elecPerSec = (I / 1.6e-19).toExponential(2);
+        box.querySelector("#ohmOut").innerHTML = `
+          جریان عبوری: <span class="math">I = ${I.toFixed(2)} A</span> |
+          شیب خط (<span class="math">1/R</span>): <span class="math">${(1 / R).toFixed(2)} Ω<sup>-1</sup></span> |
+          تعداد الکترون عبوری در هر ثانیه: <span class="math">${elecPerSec}</span>
+        `;
+
+        ctx.clearRect(0, 0, c.width, c.height);
+        ctx.strokeStyle = "rgba(148,163,184,0.45)";
+        ctx.beginPath();
+        ctx.moveTo(50, 175); ctx.lineTo(570, 175);
+        ctx.moveTo(50, 15); ctx.lineTo(50, 175);
+        ctx.stroke();
+
+        // خط مشخصه I-V
+        const maxV = 24;
+        const maxI = 24;
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(50, 175);
+        const endI = maxV / R;
+        const endY = Math.max(15, 175 - (endI / maxI) * 150);
+        const endX = 50 + (Math.min(maxV, maxI * R) / maxV) * 500;
+        ctx.lineTo(endX, endY);
+        ctx.stroke();
+
+        // نقطه فعلی
+        const curX = 50 + (V / maxV) * 500;
+        const curY = Math.max(15, 175 - (I / maxI) * 150);
+        ctx.fillStyle = "#10b981";
+        ctx.beginPath();
+        ctx.arc(curX, curY, 6, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "12px Tahoma";
+        ctx.fillText("I (A)", 15, 22);
+        ctx.fillText("V (V)", 540, 192);
+      }
+      ["#ohmV", "#ohmR"].forEach(s => box.querySelector(s).oninput = drawOhm);
+      drawOhm();
+
+      // آزمایشگاه ۲: مقاومت سیم
+      function calcWire() {
+        const rho = parseFloat(box.querySelector("#wireMat").value);
+        const L = parseFloat(box.querySelector("#wireL").value) || 0;
+        const A_mm2 = parseFloat(box.querySelector("#wireA").value) || 0.1;
+        const A_m2 = A_mm2 * 1e-6;
+        const R = (rho * L) / A_m2;
+        box.querySelector("#wireOut").innerHTML = `
+          مقاومت الکتریکی سیم: <span class="math">R = ${R.toFixed(4)} Ω</span> (با تبدیل <span class="math">A = ${A_mm2} × 10<sup>-6</sup> m<sup>2</sup></span>)
+        `;
+      }
+      ["#wireMat", "#wireL", "#wireA"].forEach(s => box.querySelector(s).oninput = calcWire);
+      calcWire();
+
+      // آزمایشگاه ۳: دما
+      function calcTemp() {
+        const R0 = parseFloat(box.querySelector("#tR0").value) || 0;
+        const dT = parseFloat(box.querySelector("#tDT").value);
+        const alpha = parseFloat(box.querySelector("#tAlpha").value);
+        box.querySelector("#tDTLbl").textContent = dT;
+        const R = R0 * (1 + alpha * dT);
+        const dR = R - R0;
+        box.querySelector("#tempOut").innerHTML = `
+          مقاومت نهایی: <span class="math">R = ${R.toFixed(2)} Ω</span> |
+          تغییر مقاومت: <span class="math">ΔR = ${dR >= 0 ? "+" : ""}${dR.toFixed(2)} Ω</span>
+        `;
+      }
+      ["#tR0", "#tDT", "#tAlpha"].forEach(s => box.querySelector(s).oninput = calcTemp);
+      calcTemp();
+
+      appendClaimBar(box, "lab", "اتمام آزمایشگاه — ثبت امتیاز (30 XP)");
+    }
+
+    /* =========================================================================
+       بخش ۶: آزمون تستی ۳ سطحی (ضدتقلب — یک‌باره)
+    ========================================================================= */
+    function renderMcqQuiz(box) {
+      if (state.mcqDone) {
+        box.innerHTML = `
+          <div class="info-card" style="text-align:center;">
+            <h3>آزمون تستی شما قبلاً ثبت شده است</h3>
+            <p>سطح انتخابی: <strong>${state.mcqLevel}</strong></p>
+            <p>نتیجه: <strong>${state.mcqScore} از ${state.mcqTotal}</strong> (${Math.round((state.mcqScore / state.mcqTotal) * 100)}%)</p>
+          </div>
+        `;
+        appendClaimBar(box, "mcqQuiz", "امتیاز آزمون تستی ثبت شده است");
+        return;
+      }
+
+      box.innerHTML = `
+        <div class="info-card">
+          <h3>انتخاب سطح آزمون تستی</h3>
+          <p style="color:var(--muted); font-size:0.9rem; margin-bottom:12px;">توجه: پس از ثبت نهایی، امکان شرکت مجدد در آزمون وجود ندارد.</p>
+          <div style="display:flex; flex-wrap:wrap; gap:10px;">
+            <button class="btn btn-success" id="lvlEasy">سطح آسان</button>
+            <button class="btn btn-amber" id="lvlMed">سطح متوسط</button>
+            <button class="btn btn-danger" id="lvlHard">سطح سخت</button>
+          </div>
+        </div>
+        <div id="quizArea"></div>
+      `;
+
+      box.querySelector("#lvlEasy").onclick = () => startMcq("easy", "آسان");
+      box.querySelector("#lvlMed").onclick = () => startMcq("medium", "متوسط");
+      box.querySelector("#lvlHard").onclick = () => startMcq("hard", "سخت");
+
+      function startMcq(lvlKey, lvlLabel) {
+        const qs = [...MCQ_BANK[lvlKey]].sort(() => Math.random() - 0.5);
+        const answers = new Array(qs.length).fill(-1);
+        let timeLeft = 240;
+        const area = box.querySelector("#quizArea");
+        area.innerHTML = `<div style="margin-bottom:12px; color:var(--neon-amber); font-weight:bold;">زمان باقی‌مانده: <span id="qTimer">04:00</span></div>`;
+
+        qs.forEach((item, idx) => {
+          const card = document.createElement("div");
+          card.className = "q-card";
+          card.innerHTML = `<div><strong>سؤال ${idx + 1}:</strong> ${item.q}</div>`;
+          item.opts.forEach((op, oi) => {
+            const b = document.createElement("button");
+            b.className = "opt-btn";
+            b.textContent = `${oi + 1}) ${op}`;
+            b.onclick = () => {
+              answers[idx] = oi;
+              card.querySelectorAll(".opt-btn").forEach((x, xi) => x.classList.toggle("selected", xi === oi));
+            };
+            card.appendChild(b);
+          });
+          area.appendChild(card);
+        });
+
+        const subBtn = document.createElement("button");
+        subBtn.className = "btn btn-lg btn-success";
+        subBtn.textContent = "ثبت نهایی آزمون تستی و دریافت امتیاز";
+        area.appendChild(subBtn);
+
+        const iv = setInterval(() => {
+          timeLeft--;
+          const el = area.querySelector("#qTimer");
+          if (el) el.textContent = formatTime(Math.max(0, timeLeft));
+          if (timeLeft <= 0) {
+            clearInterval(iv);
+            finishMcq();
+          }
+        }, 1000);
+
+        function finishMcq() {
+          clearInterval(iv);
+          let correct = 0;
+          qs.forEach((item, idx) => {
+            if (answers[idx] === item.ans) correct++;
+          });
+          state.mcqDone = true;
+          state.mcqScore = correct;
+          state.mcqTotal = qs.length;
+          state.mcqLevel = lvlLabel;
+          saveState();
+          claimXP("mcqQuiz", `آزمون تستی ثبت شد (${correct} از ${qs.length}) — +50 XP`);
+
+          let reviewHtml = `<div class="info-card"><h3>نتیجه نهایی: ${correct} از ${qs.length} (${Math.round((correct / qs.length) * 100)}%)</h3></div>`;
+          qs.forEach((item, idx) => {
+            const ok = answers[idx] === item.ans;
+            reviewHtml += `
+              <div class="q-card" style="border-color:${ok ? "#10b981" : "#f43f5e"};">
+                <div><strong>سؤال ${idx + 1}:</strong> ${item.q}</div>
+                <div style="margin-top:6px; color:${ok ? "#34d399" : "#fb7185"};">
+                  پاسخ شما: ${answers[idx] >= 0 ? item.opts[answers[idx]] : "بدون پاسخ"} | پاسخ صحیح: ${item.opts[item.ans]}
+                </div>
+                <div style="margin-top:4px; font-size:0.86rem; color:#cbd5e1;">تحلیل: ${item.exp}</div>
+              </div>
+            `;
+          });
+          box.innerHTML = reviewHtml;
+          appendClaimBar(box, "mcqQuiz", "امتیاز آزمون تستی ثبت شده است");
+        }
+
+        subBtn.onclick = finishMcq;
+      }
+    }
+
+    /* =========================================================================
+       بخش ۷: آزمون تشریحی با موتور تصحیح هوشمند و کیبورد کامل
+    ========================================================================= */
+    function renderDescQuiz(box) {
+      if (state.descDone) {
+        box.innerHTML = `
+          <div class="info-card" style="text-align:center;">
+            <h3>آزمون تشریحی شما ثبت و تصحیح شده است</h3>
+            <p>نمره کسب‌شده: <strong>${state.descScore} از ${state.descTotal}</strong></p>
+            <p style="font-size:0.88rem; color:var(--muted); margin-top:8px;">${state.descDetails}</p>
+          </div>
+        `;
+        appendClaimBar(box, "descQuiz", "امتیاز آزمون تشریحی ثبت شده است");
+        return;
+      }
+
+      const syms = ["Ω", "ρ", "α", "Δ", "×", "÷", "=", "²", "/"];
+
+      const wrap = document.createElement("div");
+      DESC_QUESTIONS.forEach((dq) => {
+        const card = document.createElement("div");
+        card.className = "q-card";
+        card.innerHTML = `
+          <div style="margin-bottom:8px;"><strong>${dq.q}</strong> <span style="color:var(--neon-amber);">(${dq.maxScore} نمره)</span></div>
+          <div class="sym-bar"></div>
+          <textarea id="${dq.id}" rows="3" class="form-control" placeholder="پاسخ کامل خود را با حروف، اعداد و فرمول بنویسید..."></textarea>
+        `;
+        const ta = card.querySelector("textarea");
+        const sbar = card.querySelector(".sym-bar");
+        syms.forEach(s => {
+          const sb = document.createElement("button");
+          sb.type = "button";
+          sb.className = "sym-btn";
+          sb.textContent = s;
+          sb.onclick = () => {
+            ta.focus();
+            const start = ta.selectionStart || ta.value.length;
+            ta.value = ta.value.slice(0, start) + s + ta.value.slice(start);
+          };
+          sbar.appendChild(sb);
+        });
+        wrap.appendChild(card);
+      });
+
+      const btn = document.createElement("button");
+      btn.className = "btn btn-lg btn-success";
+      btn.textContent = "تصحیح هوشمند و ثبت نهایی آزمون تشریحی";
+      btn.onclick = () => {
+        let total = 0;
+        let feedbackHtml = "";
+        let detailsArr = [];
+
+        DESC_QUESTIONS.forEach((dq, i) => {
+          const ans = (box.querySelector(`#${dq.id}`).value || "").toLowerCase().replace(/\s+/g, " ").trim();
+          let qScore = 0;
+          let matched = [];
+          dq.keywords.forEach(kw => {
+            const hit = kw.words.some(w => ans.includes(w.toLowerCase()));
+            if (hit) {
+              qScore += kw.pts;
+              matched.push(kw.label);
+            }
+          });
+          qScore = Math.min(dq.maxScore, Math.round(qScore * 4) / 4);
+          total += qScore;
+          detailsArr.push(`س${i + 1}:${qScore}/${dq.maxScore}`);
+          feedbackHtml += `
+            <div class="q-card">
+              <div><strong>سؤال ${i + 1}:</strong> نمره شما <strong>${qScore} از ${dq.maxScore}</strong></div>
+              <div style="font-size:0.86rem; color:#34d399; margin-top:4px;">موارد صحیح تشخیص‌داده‌شده: ${matched.length ? matched.join("، ") : "موردی یافت نشد"}</div>
+              <div style="font-size:0.86rem; color:#cbd5e1; margin-top:4px;">پاسخ نمونه: ${dq.modelAns}</div>
+            </div>
+          `;
+        });
+
+        state.descDone = true;
+        state.descScore = Math.round(total * 4) / 4;
+        state.descDetails = detailsArr.join(" | ");
+        saveState();
+        claimXP("descQuiz", `آزمون تشریحی تصحیح شد (${state.descScore} از 20) — +35 XP`);
+        box.innerHTML = `<div class="info-card"><h3>نمره کل آزمون تشریحی: ${state.descScore} از 20</h3></div>` + feedbackHtml;
+        appendClaimBar(box, "descQuiz", "امتیاز آزمون تشریحی ثبت شده است");
+      };
+
+      box.appendChild(wrap);
+      box.appendChild(btn);
+    }
+
+    /* =========================================================================
+       بخش ۸: تکالیف و اطلاعیه‌ها
+    ========================================================================= */
+    function renderHomework(box) {
+      box.innerHTML = `
+        <div class="info-card">
+          <h3>تکالیف جلسه</h3>
+          <ul>${CONFIG.homeworkItems.map(h => `<li>${h}</li>`).join("")}</ul>
+        </div>
+        <div class="info-card">
+          <h3>اطلاعیه‌ها</h3>
+          <ul>${CONFIG.announcements.map(a => `<li>${a}</li>`).join("")}</ul>
+        </div>
+      `;
+      appendClaimBar(box, "homework", "مشاهده تکالیف — ثبت امتیاز (10 XP)");
+    }
+
+    /* =========================================================================
+       بخش ۹: ثبت و ارسال گزارش نهایی به Supabase
+    ========================================================================= */
+    function renderReport(box) {
+      const doneList = Object.keys(state.claimed).join("، ") || "هیچ بخشی";
+      const pct = getProgressPct();
+
+      box.innerHTML = `
+        <div class="info-card">
+          <h3>خلاصه عملکرد دانش‌آموز</h3>
+          <table class="styled-table">
+            <tbody>
+              <tr><th>نام دانش‌آموز</th><td>${state.studentName}</td></tr>
+              <tr><th>مدرسه و پایه</th><td>${CONFIG.schoolName} — پایه ${CONFIG.grade}</td></tr>
+              <tr><th>درس</th><td>${CONFIG.subject}</td></tr>
+              <tr><th>مجموع امتیاز (XP)</th><td>${state.xp} از ${CONFIG.maxXP}</td></tr>
+              <tr><th>درصد پیشرفت</th><td>${pct}%</td></tr>
+              <tr><th>مدت حضور</th><td>${formatTime(state.totalSeconds)}</td></tr>
+              <tr><th>آزمون تستی</th><td>${state.mcqDone ? `${state.mcqScore} از ${state.mcqTotal} (${state.mcqLevel})` : "انجام نشده"}</td></tr>
+              <tr><th>آزمون تشریحی</th><td>${state.descDone ? `${state.descScore} از ${state.descTotal}` : "انجام نشده"}</td></tr>
+              <tr><th>بخش‌های ثبت‌شده</th><td>${doneList}</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <button id="btnSendReport" class="btn btn-lg btn-success" ${state.reportSubmitted ? "disabled" : ""}>
+          ${state.reportSubmitted ? `گزارش با موفقیت ثبت شده است (${state.reportTime})` : "ثبت و ارسال گزارش"}
+        </button>
+      `;
+
+      const sendBtn = box.querySelector("#btnSendReport");
+      if (!state.reportSubmitted) {
+        sendBtn.onclick = async () => {
+          sendBtn.disabled = true;
+          sendBtn.textContent = "در حال ارسال به سامانه...";
+          const nowStr = new Date().toLocaleString("fa-IR");
+          const detailsText = [
+            `ورود: ${state.firstEntryTime || nowStr}`,
+            `ثبت گزارش: ${nowStr}`,
+            `مدت حضور: ${formatTime(state.totalSeconds)}`,
+            `دفعات ورود: ${state.loginCount}`,
+            `بخش‌ها: ${doneList}`,
+            `تستی: ${state.mcqDone ? `${state.mcqScore}/${state.mcqTotal} (${state.mcqLevel})` : "انجام نشده"}`,
+            `تشریحی: ${state.descDone ? `${state.descScore}/${state.descTotal} [${state.descDetails}]` : "انجام نشده"}`,
+            `XP کل: ${state.xp}/${CONFIG.maxXP}`,
+            `پیشرفت: ${pct}%`
+          ].join(" | ");
+
+          const payload = {
+            Student_name: state.studentName,
+            School_name: `${CONFIG.schoolName} - پایه ${CONFIG.grade}`,
+            Subject: CONFIG.subject,
+            Score: Number(state.xp),
+            Total_score: Number(CONFIG.maxXP),
+            Details: detailsText
+          };
+
+          try {
+            const res = await fetch(`${CONFIG.supabaseUrl}/rest/v1/Students`, {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "apikey": CONFIG.supabaseKey,
+                "Authorization": `Bearer ${CONFIG.supabaseKey}`,
+                "Prefer": "return=minimal"
+              },
+              body: JSON.stringify(payload)
+            });
+
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+            state.reportSubmitted = true;
+            state.reportTime = nowStr;
+            saveState();
+            sendBtn.textContent = `گزارش با موفقیت ثبت شده است (${nowStr})`;
+            playTone(880, 0.2);
+            showToast("گزارش عملکرد شما با موفقیت در سامانه ثبت شد.");
+          } catch (err) {
+            sendBtn.disabled = false;
+            sendBtn.textContent = "تلاش مجدد — ثبت و ارسال گزارش";
+            showToast("خطا در اتصال به اینترنت یا سرور. لطفاً دوباره تلاش کنید.");
+          }
+        };
+      }
+    }
+
+    /* =========================================================================
+       مقداردهی اولیه
+    ========================================================================= */
+    loadState();
+    document.getElementById("lockSchoolBadge").textContent = `${CONFIG.schoolName} — پایه ${CONFIG.grade}`;
+    document.getElementById("lockSubjectTitle").textContent = CONFIG.lockTitle;
+    document.getElementById("lockScheduleText").textContent = `زمان فعال‌سازی: ${CONFIG.startDateLabel}`;
+    document.getElementById("inpSchool").value = CONFIG.schoolName;
+    document.getElementById("inpGrade").value = CONFIG.grade;
+    document.getElementById("inpSubject").value = CONFIG.subject;
+    document.getElementById("inpTeacher").value = CONFIG.teacherName;
+    document.getElementById("btnSound").textContent = state.soundOn ? "صدا: روشن" : "صدا: خاموش";
+
+    if (!checkLockStatus()) {
+      const lockInterval = setInterval(() => {
+        if (checkLockStatus()) clearInterval(lockInterval);
+      }, 1000);
+    }
+  </script>
+</body>
+</html>
