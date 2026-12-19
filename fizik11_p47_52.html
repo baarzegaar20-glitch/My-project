@@ -1,0 +1,2040 @@
+```html
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<title>سامانه آموزشی فیزیک یازدهم | دبیرستان رستمانی طبل</title>
+<style>
+  :root {
+    --bg-dark: #050812;
+    --bg-card: rgba(15, 23, 42, 0.78);
+    --bg-soft: rgba(15, 23, 42, 0.56);
+    --border-glass: rgba(148, 163, 184, 0.18);
+    --cyan: #22d3ee;
+    --indigo: #6366f1;
+    --emerald: #10b981;
+    --amber: #f59e0b;
+    --rose: #f43f5e;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --radius-lg: 20px;
+    --radius-md: 14px;
+    --radius-sm: 10px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    width: 100%;
+    min-height: 100vh;
+    background: var(--bg-dark);
+    color: var(--text);
+    font-family: 'Vazirmatn', 'IRANSans', 'Segoe UI', Tahoma, Arial, sans-serif;
+    line-height: 1.78;
+    overflow-x: hidden;
+    scroll-behavior: smooth;
+  }
+
+  #bg-particles {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .app-root { position: relative; z-index: 2; min-height: 100vh; width: 100%; }
+
+  .glass {
+    background: var(--bg-card);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--border-glass);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.38), 0 0 24px rgba(34, 211, 238, 0.1);
+  }
+
+  .glass-soft {
+    background: var(--bg-soft);
+    border: 1px solid rgba(148, 163, 184, 0.15);
+    border-radius: var(--radius-md);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 20px;
+    border-radius: var(--radius-md);
+    border: 1px solid transparent;
+    font-family: inherit;
+    font-size: 0.94rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.2s, filter 0.2s, box-shadow 0.2s, border-color 0.2s;
+    color: #fff;
+    user-select: none;
+    min-height: 46px;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; filter: grayscale(0.4); }
+  .btn-primary {
+    background: linear-gradient(135deg, #0ea5e9, #6366f1);
+    box-shadow: 0 6px 20px rgba(14, 165, 233, 0.32);
+  }
+  .btn-primary:hover:not(:disabled) { filter: brightness(1.08); box-shadow: 0 8px 26px rgba(99, 102, 241, 0.42); }
+  .btn-emerald {
+    background: linear-gradient(135deg, #059669, #10b981);
+    box-shadow: 0 6px 20px rgba(16, 185, 129, 0.3);
+  }
+  .btn-emerald:hover:not(:disabled) { filter: brightness(1.08); }
+  .btn-amber {
+    background: linear-gradient(135deg, #d97706, #f59e0b);
+    color: #0f172a;
+  }
+  .btn-danger { background: linear-gradient(135deg, #e11d48, #be123c); }
+  .btn-outline {
+    background: rgba(30, 41, 59, 0.72);
+    border-color: rgba(148, 163, 184, 0.3);
+    color: var(--text);
+  }
+  .btn-outline:hover:not(:disabled) { border-color: var(--cyan); color: var(--cyan); }
+  .btn-sm { padding: 8px 14px; font-size: 0.84rem; min-height: 38px; }
+
+  input[type="text"], textarea, select {
+    width: 100%;
+    background: rgba(7, 12, 26, 0.88);
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 0.95rem;
+    padding: 12px 14px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  input[type="text"]:focus, textarea:focus, select:focus {
+    border-color: var(--cyan);
+    box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.16);
+  }
+  textarea { min-height: 112px; resize: vertical; line-height: 1.8; }
+
+  /* فرمول‌های استاندارد ریاضی و فیزیک */
+  .math-box {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    direction: ltr;
+    unicode-bidi: isolate;
+    font-family: 'Cambria Math', 'Times New Roman', Georgia, serif;
+    font-size: 1.16rem;
+    font-weight: 600;
+    color: #e0f2fe;
+    background: rgba(14, 165, 233, 0.1);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    padding: 8px 16px;
+    border-radius: 12px;
+    margin: 8px 4px;
+  }
+  .math-inline {
+    display: inline-flex;
+    align-items: center;
+    direction: ltr;
+    unicode-bidi: isolate;
+    font-family: 'Cambria Math', 'Times New Roman', Georgia, serif;
+    font-weight: 600;
+    color: #7dd3fc;
+    padding: 0 3px;
+  }
+  .frac {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    vertical-align: middle;
+    margin: 0 3px;
+    line-height: 1.15;
+  }
+  .frac .num { border-bottom: 1.5px solid currentColor; padding: 0 5px 2px; font-size: 0.92em; }
+  .frac .den { padding: 2px 5px 0; font-size: 0.92em; }
+  .math-box sub, .math-inline sub { font-size: 0.72em; vertical-align: sub; }
+  .math-box sup, .math-inline sup { font-size: 0.72em; vertical-align: super; }
+
+  /* صفحه قفل */
+  #lock-screen {
+    min-height: 100vh;
+    overflow-y: auto;
+    padding: 24px 16px 48px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .lock-wrap { width: 100%; max-width: 740px; margin: auto; display: flex; flex-direction: column; gap: 18px; }
+  .lock-icon-btn {
+    width: 84px; height: 84px; margin: 0 auto 12px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(34, 211, 238, 0.22), rgba(15, 23, 42, 0.92));
+    border: 2px solid rgba(34, 211, 238, 0.45);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; box-shadow: 0 0 28px rgba(34, 211, 238, 0.22);
+    transition: transform 0.15s;
+  }
+  .lock-icon-btn:active { transform: scale(0.92); }
+  .cd-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; direction: ltr; margin: 16px 0; }
+  .cd-cell {
+    background: rgba(7, 12, 26, 0.8);
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    border-radius: 14px;
+    padding: 14px 6px;
+    text-align: center;
+  }
+  .cd-val { font-size: 1.85rem; font-weight: 800; color: var(--cyan); font-variant-numeric: tabular-nums; }
+  .cd-lbl { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+
+  /* صفحه ورود */
+  #login-screen {
+    min-height: 100vh;
+    padding: 24px 16px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+  .login-card { width: 100%; max-width: 490px; padding: 28px 24px; }
+
+  /* داشبورد */
+  #dashboard-screen { display: none; min-height: 100vh; padding-bottom: 48px; }
+  .topbar {
+    position: sticky; top: 0; z-index: 30;
+    background: rgba(5, 8, 18, 0.88);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border-glass);
+    padding: 12px 16px;
+  }
+  .topbar-inner {
+    max-width: 1260px; margin: 0 auto;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 12px; border-radius: 999px;
+    font-size: 0.82rem; font-weight: 600;
+    background: rgba(30, 41, 59, 0.78);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+  }
+  .container { max-width: 1260px; margin: 0 auto; padding: 20px 16px; }
+
+  .modules-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 16px;
+    margin-top: 18px;
+  }
+  .module-card {
+    padding: 20px;
+    cursor: pointer;
+    display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+    transition: transform 0.22s, border-color 0.22s, box-shadow 0.22s;
+  }
+  .module-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(34, 211, 238, 0.52);
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.48), 0 0 22px rgba(34, 211, 238, 0.16);
+  }
+  .mod-icon {
+    width: 48px; height: 48px; border-radius: 14px;
+    display: flex; align-items: center; justify-content: center; font-size: 1.45rem;
+    background: rgba(34, 211, 238, 0.12);
+    border: 1px solid rgba(34, 211, 238, 0.25);
+  }
+  .tag-done {
+    font-size: 0.76rem; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+    background: rgba(16, 185, 129, 0.16); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35);
+  }
+  .tag-xp {
+    font-size: 0.76rem; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+    background: rgba(148, 163, 184, 0.14); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.26);
+  }
+
+  #module-view { display: none; animation: fadeIn 0.28s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+  .tab-btn {
+    padding: 9px 15px; border-radius: 12px;
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    background: rgba(15, 23, 42, 0.72);
+    color: var(--muted); font-family: inherit; font-size: 0.86rem; font-weight: 600;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .tab-btn.active {
+    background: linear-gradient(135deg, rgba(14, 165, 233, 0.28), rgba(99, 102, 241, 0.28));
+    color: #fff; border-color: var(--cyan);
+  }
+
+  .callout {
+    padding: 14px 16px; border-radius: 12px; margin: 12px 0;
+    border-right: 4px solid var(--cyan); background: rgba(14, 165, 233, 0.08);
+  }
+  .callout-ok { border-right-color: var(--emerald); background: rgba(16, 185, 129, 0.08); }
+  .callout-warn { border-right-color: var(--amber); background: rgba(245, 158, 11, 0.08); }
+  .callout-err { border-right-color: var(--rose); background: rgba(244, 63, 94, 0.08); }
+
+  .table-wrap { overflow-x: auto; margin: 12px 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.89rem; min-width: 520px; }
+  th, td { padding: 11px 12px; border: 1px solid rgba(148, 163, 184, 0.2); text-align: right; }
+  th { background: rgba(34, 211, 238, 0.14); color: #e0f2fe; }
+  tr:nth-child(even) td { background: rgba(15, 23, 42, 0.45); }
+
+  /* فلش کارت سه‌بعدی */
+  .flip-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(235px, 1fr)); gap: 14px; }
+  .flip-card { perspective: 1000px; height: 190px; cursor: pointer; }
+  .flip-inner { position: relative; width: 100%; height: 100%; transition: transform 0.6s; transform-style: preserve-3d; }
+  .flip-card.flipped .flip-inner { transform: rotateY(180deg); }
+  .flip-front, .flip-back {
+    position: absolute; inset: 0; backface-visibility: hidden; border-radius: 16px; padding: 16px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+    border: 1px solid rgba(56, 189, 248, 0.28);
+  }
+  .flip-front { background: linear-gradient(145deg, rgba(15, 23, 42, 0.94), rgba(30, 41, 59, 0.86)); }
+  .flip-back { background: linear-gradient(145deg, rgba(14, 116, 144, 0.38), rgba(30, 27, 75, 0.92)); transform: rotateY(180deg); }
+
+  /* آزمایشگاه */
+  .lab-box {
+    width: 100%; border-radius: 16px; overflow: hidden;
+    border: 1px solid rgba(56, 189, 248, 0.3); background: #070d1a;
+  }
+  canvas.lab-canvas { display: block; width: 100%; height: 320px; }
+  .sliders { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-top: 14px; }
+  .slider-card {
+    background: rgba(15, 23, 42, 0.72); border: 1px solid rgba(148, 163, 184, 0.18);
+    border-radius: 12px; padding: 12px;
+  }
+  input[type="range"] { width: 100%; accent-color: var(--cyan); margin-top: 8px; }
+
+  /* آزمون */
+  .quiz-opt {
+    display: flex; align-items: center; gap: 10px; padding: 12px 14px;
+    border-radius: 12px; border: 1px solid rgba(148, 163, 184, 0.22);
+    background: rgba(15, 23, 42, 0.65); cursor: pointer; margin-bottom: 9px; transition: all 0.2s;
+  }
+  .quiz-opt:hover { border-color: var(--cyan); }
+  .quiz-opt.selected { border-color: var(--cyan); background: rgba(34, 211, 238, 0.16); }
+
+  .progress-bar { width: 100%; height: 10px; background: rgba(30, 41, 59, 0.9); border-radius: 999px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--cyan), var(--indigo)); border-radius: 999px; transition: width 0.5s ease; }
+
+  /* مودال و پیام */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(2, 6, 23, 0.8); backdrop-filter: blur(8px);
+    z-index: 100; display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box { width: 100%; max-width: 440px; padding: 24px; }
+
+  #toast-wrap {
+    position: fixed; bottom: 20px; left: 20px; z-index: 120;
+    display: flex; flex-direction: column; gap: 8px; max-width: 340px;
+  }
+  .toast {
+    background: rgba(15, 23, 42, 0.96); border: 1px solid var(--cyan); color: #fff;
+    padding: 12px 16px; border-radius: 12px; font-size: 0.86rem;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45); animation: fadeIn 0.22s ease;
+  }
+
+  @media (max-width: 640px) {
+    .cd-val { font-size: 1.4rem; }
+    .topbar-inner { justify-content: center; }
+    canvas.lab-canvas { height: 270px; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="bg-particles"></canvas>
+
+<div class="app-root">
+
+  <!-- ==================== ۱. صفحه قفل زمانی ==================== -->
+  <section id="lock-screen">
+    <div class="lock-wrap">
+      <div class="glass" style="padding:28px 22px; text-align:center;">
+        <div id="secret-lock-icon" class="lock-icon-btn" aria-label="قفل سامانه">
+          <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+        </div>
+        <h1 style="font-size:1.4rem; font-weight:800;">سامانه رسمی آموزش و ارزشیابی</h1>
+        <p id="lock-school-grade" style="color:var(--cyan); font-weight:600; margin-top:6px; font-size:0.96rem;"></p>
+        <p id="lock-subject" style="color:#e2e8f0; font-size:0.92rem; margin-top:4px;"></p>
+        <p id="lock-teacher" style="color:var(--muted); font-size:0.88rem; margin-top:4px;"></p>
+
+        <div class="callout" style="text-align:right; margin-top:16px;">
+          <strong>وضعیت دسترسی:</strong> دسترسی به سامانه تا زمان مقرر غیرفعال است. پس از پایان شمارش معکوس، دکمه ورود فعال شده و سامانه به‌صورت دائمی باز خواهد ماند.
+        </div>
+
+        <div class="cd-grid">
+          <div class="cd-cell"><div class="cd-val" id="cd-d">00</div><div class="cd-lbl">روز</div></div>
+          <div class="cd-cell"><div class="cd-val" id="cd-h">00</div><div class="cd-lbl">ساعت</div></div>
+          <div class="cd-cell"><div class="cd-val" id="cd-m">00</div><div class="cd-lbl">دقیقه</div></div>
+          <div class="cd-cell"><div class="cd-val" id="cd-s">00</div><div class="cd-lbl">ثانیه</div></div>
+        </div>
+        <div id="lock-time-label" style="font-size:0.85rem; color:var(--muted); margin-bottom:14px;"></div>
+
+        <button class="btn btn-primary" id="btn-enter-after-unlock" style="display:none; width:100%;">ورود به صفحه ثبت مشخصات</button>
+      </div>
+
+      <!-- راهنمای رسمی کار با سامانه -->
+      <div class="glass" style="padding:24px 22px;">
+        <h2 style="font-size:1.1rem; color:var(--cyan); margin-bottom:12px;">راهنمای رسمی کار با سامانه</h2>
+        <ol style="padding-right:20px; display:flex; flex-direction:column; gap:10px; font-size:0.9rem; color:#e2e8f0;">
+          <li><strong>ورود و ثبت حضور:</strong> پس از فعال شدن سامانه، نام و نام خانوادگی خود را به‌صورت کامل وارد نمایید. زمان ورود و مدت حضور شما به‌صورت خودکار ثبت می‌شود.</li>
+          <li><strong>مطالعه و کسب امتیاز (XP):</strong> هر بخش آموزشی، آزمایشگاه و آزمون دارای امتیاز مشخص است. هر فعالیت صرفاً یک‌بار امتیازدهی می‌شود و تازه‌سازی صفحه (Refresh) باعث افزایش امتیاز نخواهد شد.</li>
+          <li><strong>قوانین آزمون‌ها:</strong> آزمون‌های تستی، نیمه‌تشریحی و تشریحی پس از ثبت نهایی قفل می‌شوند و تکرار آن‌ها صرفاً با تأیید دبیر امکان‌پذیر است. در آزمون‌های متنی، پاسخ خود را به‌صورت کامل و خوانا وارد نمایید.</li>
+          <li><strong>ثبت و ارسال گزارش نهایی:</strong> پس از تکمیل بخش‌های فعال، وارد صفحه «ثبت گزارش» شده و دکمه «ثبت و ارسال گزارش» را انتخاب کنید تا سوابق حضور، امتیازات و ریز نمرات شما در سامانه ثبت گردد. ارسال گزارش نهایی فقط یک‌بار امکان‌پذیر است.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== ۲. صفحه ورود ==================== -->
+  <section id="login-screen">
+    <div class="glass login-card">
+      <div style="text-align:center; margin-bottom:20px;">
+        <div style="font-size:2rem; margin-bottom:6px;">⚡</div>
+        <h1 style="font-size:1.32rem; font-weight:800;">ثبت مشخصات و ورود به سامانه</h1>
+        <p id="login-teacher-line" style="color:var(--muted); font-size:0.88rem; margin-top:4px;"></p>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:14px;">
+        <div>
+          <label style="display:block; font-size:0.86rem; margin-bottom:6px;">نام و نام خانوادگی (اجباری):</label>
+          <input type="text" id="login-name" placeholder="مثال: رضا کریمی" autocomplete="name">
+        </div>
+        <div>
+          <label style="display:block; font-size:0.82rem; margin-bottom:4px; color:var(--muted);">پایه:</label>
+          <input type="text" id="login-grade" readonly style="opacity:0.78; cursor:not-allowed;">
+        </div>
+        <div>
+          <label style="display:block; font-size:0.82rem; margin-bottom:4px; color:var(--muted);">مدرسه:</label>
+          <input type="text" id="login-school" readonly style="opacity:0.78; cursor:not-allowed;">
+        </div>
+        <div>
+          <label style="display:block; font-size:0.82rem; margin-bottom:4px; color:var(--muted);">درس:</label>
+          <input type="text" id="login-subject" readonly style="opacity:0.78; cursor:not-allowed;">
+        </div>
+        <div id="login-err" style="color:var(--rose); font-size:0.84rem; display:none;"></div>
+        <button class="btn btn-primary" id="btn-login" style="width:100%; margin-top:4px;">ورود به داشبورد</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== ۳. داشبورد اصلی ==================== -->
+  <section id="dashboard-screen">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <span style="font-size:1.35rem;">⚡</span>
+          <div>
+            <div style="font-weight:800; font-size:0.95rem;" id="hdr-subject">فیزیک یازدهم</div>
+            <div style="font-size:0.78rem; color:var(--muted);" id="hdr-student"></div>
+          </div>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+          <span class="pill" style="color:#38bdf8;">⚡ <span id="hdr-xp">0</span> XP</span>
+          <span class="pill" style="color:#a78bfa;">سطح <span id="hdr-lvl">1</span></span>
+          <span class="pill" style="color:#34d399;">پیشرفت: <span id="hdr-prog">0</span>%</span>
+          <span class="pill" style="color:#fbbf24;">⏱ <span id="hdr-time">00:00</span></span>
+          <button class="btn btn-outline btn-sm" id="btn-sound" title="تنظیم صدا">🔊</button>
+          <button class="btn btn-outline btn-sm" id="btn-home" style="display:none;">بازگشت به داشبورد</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <div id="dash-home">
+        <div class="glass" style="padding:20px 22px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px;">
+          <div>
+            <h2 style="font-size:1.18rem; font-weight:800;">داشبورد آموزشی و ارزشیابی</h2>
+            <p id="dash-meta-line" style="font-size:0.86rem; color:var(--muted); margin-top:4px;"></p>
+          </div>
+          <div style="min-width:220px; flex:1; max-width:340px;">
+            <div style="display:flex; justify-content:space-between; font-size:0.82rem; margin-bottom:6px;">
+              <span>میزان پیشرفت کلی</span>
+              <span id="dash-prog-lbl" style="color:var(--cyan); font-weight:700;">0%</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" id="dash-prog-fill" style="width:0%"></div></div>
+          </div>
+        </div>
+
+        <div class="modules-grid" id="modules-grid"></div>
+
+        <footer style="margin-top:36px; text-align:center; font-size:0.8rem; color:var(--muted); padding:14px;">
+          <span id="footer-school"></span> | <span id="secret-footer-ver" style="cursor:default; user-select:none;">نسخه سامانه ۱.۰</span>
+        </footer>
+      </div>
+
+      <div id="module-view"></div>
+    </main>
+  </section>
+
+</div>
+
+<!-- ==================== مودال مخفی پنل مدیریت دبیر ==================== -->
+<div class="modal-backdrop" id="teacher-modal">
+  <div class="glass modal-box">
+    <h3 style="font-size:1.1rem; color:var(--cyan); margin-bottom:12px;">پنل مدیریت دبیر</h3>
+    <div id="pin-step">
+      <p style="font-size:0.86rem; color:var(--muted); margin-bottom:10px;">رمز مدیریتی را وارد نمایید:</p>
+      <input type="text" id="pin-input" placeholder="رمز دبیر" autocomplete="off">
+      <div id="pin-err" style="color:var(--rose); font-size:0.82rem; margin-top:6px; display:none;">رمز واردشده صحیح نیست.</div>
+      <div style="display:flex; gap:10px; margin-top:14px;">
+        <button class="btn btn-primary" style="flex:1" id="btn-pin-ok">تأیید</button>
+        <button class="btn btn-outline" id="btn-pin-cancel">انصراف</button>
+      </div>
+    </div>
+    <div id="admin-step" style="display:none; flex-direction:column; gap:10px;">
+      <button class="btn btn-emerald" id="adm-bypass">۱. باز کردن فوری قفل زمانی (Bypass)</button>
+      <button class="btn btn-outline" id="adm-relock">۲. بازگرداندن قفل زمانی</button>
+      <button class="btn btn-outline" id="adm-unlock-exams">۳. باز کردن قفل آزمون‌ها برای تکرار</button>
+      <button class="btn btn-outline" id="adm-unlock-report">۴. باز کردن قفل ارسال مجدد گزارش</button>
+      <button class="btn btn-danger" id="adm-reset-all">۵. ریست کامل داده‌های محلی</button>
+      <button class="btn btn-outline" id="adm-close" style="margin-top:4px;">بستن</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast-wrap"></div>
+
+<script>
+/* ==========================================================================
+   ۱. تنظیمات متمرکز سامانه (APP_CONFIG)
+   دبیر صرفاً با تغییر مقادیر این بخش می‌تواند نسخه جدید برای هر کلاس بسازد.
+   ========================================================================== */
+const APP_CONFIG = {
+  schoolName: "دبیرستان رستمانی طبل",
+  grade: "پایه یازدهم (تجربی و ریاضی)",
+  subject: "فیزیک یازدهم — جریان الکتریکی و مدارهای جریان مستقیم",
+  teacherName: "برزگری",
+  startDateTime: "2026-12-20T10:45:00+03:30",
+  startDisplayFa: "یکشنبه ۲۹ آذر ۱۴۰۵ — ساعت ۱۰:۴۵",
+  endDateTime: null,
+  teacherPin: "9162",
+  storageKey: "phys11_rostamani_dc_circuits_v1",
+  supabaseUrl: "https://tpwdrzwfzdbmwqlblntu.supabase.co",
+  supabaseKey: "sb_publishable_ASPIzP1XV1iSweCV43Oy9Q_PCkz5htN",
+  supabaseTable: "Students",
+  sessionLink: "",
+  sessionFiles: [
+    { title: "جزوه جمع‌بندی مدارهای تک‌حلقه و توان الکتریکی", desc: "شامل روابط کلیدی، تحلیل نمودار V-I و مثال‌های استاندارد" },
+    { title: "کاربرگ تمرین‌های ترکیب مقاومت‌ها", desc: "مسائل منتخب متوالی، موازی و دستگاه‌های اندازه‌گیری" }
+  ],
+  homeworkItems: [
+    { title: "تحلیل نمودار V-I در آزمایشگاه مجازی", desc: "در شبیه‌ساز اول، مقادیر ε و r را تغییر دهید و شرط رسیدن به بیشینه توان خروجی (R = r) را ثبت نمایید." },
+    { title: "تکمیل هر سه آزمون و ارسال گزارش نهایی", desc: "پس از مطالعه آموزش جامع، آزمون‌های تستی، نیمه‌تشریحی و تشریحی را تکمیل کرده و گزارش نهایی را ارسال کنید." }
+  ],
+  announcements: [
+    { date: "۱۴۰۵/۰۹/۲۹", title: "ثبت رسمی حضور و فعالیت", body: "حضور و نمره فعالیت کلاسی صرفاً پس از تکمیل بخش‌ها و انتخاب دکمه «ثبت و ارسال گزارش» در صفحه ثبت گزارش منظور خواهد شد." },
+    { date: "۱۴۰۵/۰۹/۲۹", title: "دقت در واحدها و فرمول‌ها", body: "در پاسخ به سؤالات تشریحی، نوشتن رابطه فیزیکی، جایگذاری عددی و یکای نهایی در نمره‌دهی هوشمند مؤثر است." }
+  ],
+  enabledModules: {
+    lesson: true,
+    summary: true,
+    descriptiveTips: true,
+    testTips: true,
+    traps: true,
+    lab: true,
+    mcqExam: true,
+    descriptiveExam: true,
+    semiExam: true,
+    homework: true,
+    progress: true,
+    report: true
+  },
+  xpValues: {
+    login: 5,
+    lesson: 20,
+    summary: 10,
+    descriptiveTips: 10,
+    testTips: 10,
+    traps: 10,
+    lab: 30,
+    mcqExam: 50,
+    descriptiveExam: 40,
+    semiExam: 30,
+    homework: 10
+  }
+};
+
+const TOTAL_MAX_XP = Object.values(APP_CONFIG.xpValues).reduce((a, b) => a + b, 0);
+
+/* ==========================================================================
+   ۲. وضعیت برنامه، LocalStorage، ضدتقلب و صدا
+   ========================================================================== */
+function defaultState() {
+  return {
+    bypassLock: false,
+    studentName: "",
+    firstLoginAt: "",
+    lastActiveAt: "",
+    loginCount: 0,
+    studySeconds: 0,
+    examSeconds: 0,
+    soundOn: true,
+    xp: 0,
+    awarded: {},
+    viewedList: [],
+    labChallengeDone: false,
+    mcqLocked: false,
+    mcqResult: null,
+    descLocked: false,
+    descResult: null,
+    semiLocked: false,
+    semiResult: null,
+    dailyDone: false,
+    reportSent: false,
+    reportSentAt: ""
+  };
+}
+
+let state = (() => {
+  try {
+    const raw = localStorage.getItem(APP_CONFIG.storageKey);
+    return raw ? Object.assign(defaultState(), JSON.parse(raw)) : defaultState();
+  } catch (e) {
+    return defaultState();
+  }
+})();
+
+function saveState() {
+  try {
+    state.lastActiveAt = new Date().toISOString();
+    localStorage.setItem(APP_CONFIG.storageKey, JSON.stringify(state));
+  } catch (e) {}
+  updateHeader();
+}
+
+let audioCtx = null;
+function playSfx(freq = 540, dur = 0.08, type = "sine") {
+  if (!state.soundOn) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    gain.gain.setValueAtTime(0.038, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + dur);
+  } catch (e) {}
+}
+
+function toast(msg, color = "#22d3ee") {
+  const w = document.getElementById("toast-wrap");
+  const el = document.createElement("div");
+  el.className = "toast";
+  el.style.borderColor = color;
+  el.textContent = msg;
+  w.appendChild(el);
+  playSfx(640, 0.08);
+  setTimeout(() => { el.style.opacity = "0"; setTimeout(() => el.remove(), 260); }, 3400);
+}
+
+function awardXP(key, label) {
+  if (state.awarded[key]) return false;
+  const val = APP_CONFIG.xpValues[key] || 0;
+  state.awarded[key] = true;
+  state.xp += val;
+  if (label && !state.viewedList.includes(label)) state.viewedList.push(label);
+  saveState();
+  toast(`+${val} XP برای «${label}» ثبت شد.`, "#10b981");
+  return true;
+}
+
+function getProgress() { return Math.min(100, Math.round((state.xp / TOTAL_MAX_XP) * 100)); }
+function getLevel() { return Math.floor(state.xp / 45) + 1; }
+function fmtDur(sec) {
+  const m = Math.floor(sec / 60), s = sec % 60;
+  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+}
+function fmtFaTime(iso) {
+  if (!iso) return "ثبت نشده";
+  try { return new Date(iso).toLocaleString("fa-IR", { timeZone: "Asia/Tehran" }); }
+  catch (e) { return iso; }
+}
+
+function computeBadges() {
+  const badges = [];
+  if (state.awarded.lesson) badges.push("مطالعه جامع");
+  if (state.awarded.summary) badges.push("مرور هوشمند");
+  if (state.awarded.lab) badges.push("پژوهشگر آزمایشگاه");
+  if (state.awarded.mcqExam) badges.push("تکمیل آزمون تستی");
+  if (state.awarded.descriptiveExam) badges.push("تحلیلگر تشریحی");
+  if (state.awarded.semiExam) badges.push("تکمیل نیمه‌تشریحی");
+
+  const achievements = [];
+  if (state.xp >= 50) achievements.push("کسب ۵۰ امتیاز اولیه");
+  if (state.xp >= 120) achievements.push("تسلط میانی مبحث");
+  if (getProgress() >= 85) achievements.push("تکمیل پیشرفته جلسه");
+  if (state.mcqResult && state.mcqResult.percent >= 80) achievements.push("عملکرد ممتاز تستی");
+  return { badges, achievements };
+}
+
+/* ==========================================================================
+   ۳. پس‌زمینه ذرات 60FPS روی Canvas
+   ========================================================================== */
+(function initParticles() {
+  const c = document.getElementById("bg-particles");
+  const ctx = c.getContext("2d");
+  let w = 0, h = 0, pts = [];
+  function resize() {
+    w = c.width = window.innerWidth;
+    h = c.height = window.innerHeight;
+    const n = Math.min(52, Math.floor((w * h) / 25000));
+    pts = Array.from({ length: n }, () => ({
+      x: Math.random() * w, y: Math.random() * h,
+      vx: (Math.random() - 0.5) * 0.42, vy: (Math.random() - 0.5) * 0.42,
+      r: Math.random() * 1.9 + 1
+    }));
+  }
+  window.addEventListener("resize", resize);
+  resize();
+  function frame() {
+    ctx.clearRect(0, 0, w, h);
+    for (let i = 0; i < pts.length; i++) {
+      const p = pts[i];
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < 0 || p.x > w) p.vx *= -1;
+      if (p.y < 0 || p.y > h) p.vy *= -1;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(34, 211, 238, 0.4)"; ctx.fill();
+      for (let j = i + 1; j < pts.length; j++) {
+        const q = pts[j], dx = p.x - q.x, dy = p.y - q.y, d2 = dx * dx + dy * dy;
+        if (d2 < 14500) {
+          ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y);
+          ctx.strokeStyle = `rgba(99, 102, 241, ${0.14 * (1 - d2 / 14500)})`;
+          ctx.stroke();
+        }
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+
+/* ==========================================================================
+   ۴. قفل زمانی و پنل مخفی دبیر (رمز 9162)
+   ========================================================================== */
+function unlockTimestamp() { return new Date(APP_CONFIG.startDateTime).getTime(); }
+function isUnlocked() { return state.bypassLock || Date.now() >= unlockTimestamp(); }
+
+let lockInterval = null;
+function initLockScreen() {
+  document.getElementById("lock-school-grade").textContent = `${APP_CONFIG.schoolName} — ${APP_CONFIG.grade}`;
+  document.getElementById("lock-subject").textContent = APP_CONFIG.subject;
+  document.getElementById("lock-teacher").textContent = `دبیر: ${APP_CONFIG.teacherName}`;
+  document.getElementById("lock-time-label").textContent = `زمان فعال‌سازی: ${APP_CONFIG.startDisplayFa} (به وقت تهران)`;
+
+  const enterBtn = document.getElementById("btn-enter-after-unlock");
+  enterBtn.addEventListener("click", () => {
+    document.getElementById("lock-screen").style.display = "none";
+    if (state.studentName) openDashboard(); else openLogin();
+  });
+
+  function tick() {
+    if (isUnlocked()) {
+      clearInterval(lockInterval);
+      document.getElementById("cd-d").textContent = "00";
+      document.getElementById("cd-h").textContent = "00";
+      document.getElementById("cd-m").textContent = "00";
+      document.getElementById("cd-s").textContent = "00";
+      enterBtn.style.display = "inline-flex";
+      if (state.studentName) {
+        document.getElementById("lock-screen").style.display = "none";
+        openDashboard();
+      }
+      return;
+    }
+    const diff = Math.max(0, unlockTimestamp() - Date.now());
+    document.getElementById("cd-d").textContent = String(Math.floor(diff / 86400000)).padStart(2, "0");
+    document.getElementById("cd-h").textContent = String(Math.floor((diff % 86400000) / 3600000)).padStart(2, "0");
+    document.getElementById("cd-m").textContent = String(Math.floor((diff % 3600000) / 60000)).padStart(2, "0");
+    document.getElementById("cd-s").textContent = String(Math.floor((diff % 60000) / 1000)).padStart(2, "0");
+  }
+  tick();
+  lockInterval = setInterval(tick, 1000);
+}
+
+function bindSecretTrigger(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  let taps = [];
+  el.addEventListener("click", () => {
+    const now = Date.now();
+    taps = taps.filter(t => now - t < 3000);
+    taps.push(now);
+    if (taps.length >= 5) {
+      taps = [];
+      document.getElementById("pin-input").value = "";
+      document.getElementById("pin-err").style.display = "none";
+      document.getElementById("pin-step").style.display = "block";
+      document.getElementById("admin-step").style.display = "none";
+      document.getElementById("teacher-modal").classList.add("open");
+    }
+  });
+}
+
+function closeTeacherModal() { document.getElementById("teacher-modal").classList.remove("open"); }
+document.getElementById("btn-pin-cancel").addEventListener("click", closeTeacherModal);
+document.getElementById("adm-close").addEventListener("click", closeTeacherModal);
+document.getElementById("btn-pin-ok").addEventListener("click", () => {
+  const v = normDigits(document.getElementById("pin-input").value.trim());
+  if (v === APP_CONFIG.teacherPin) {
+    document.getElementById("pin-step").style.display = "none";
+    document.getElementById("admin-step").style.display = "flex";
+    playSfx(780, 0.1);
+  } else {
+    document.getElementById("pin-err").style.display = "block";
+    playSfx(220, 0.14, "sawtooth");
+  }
+});
+document.getElementById("adm-bypass").addEventListener("click", () => {
+  state.bypassLock = true; saveState(); closeTeacherModal();
+  document.getElementById("lock-screen").style.display = "none";
+  if (state.studentName) openDashboard(); else openLogin();
+  toast("قفل زمانی توسط دبیر باز شد.", "#10b981");
+});
+document.getElementById("adm-relock").addEventListener("click", () => {
+  state.bypassLock = false; saveState(); closeTeacherModal(); location.reload();
+});
+document.getElementById("adm-unlock-exams").addEventListener("click", () => {
+  state.mcqLocked = false; state.descLocked = false; state.semiLocked = false;
+  saveState(); closeTeacherModal();
+  toast("قفل آزمون‌ها برای شرکت مجدد باز شد.", "#f59e0b");
+});
+document.getElementById("adm-unlock-report").addEventListener("click", () => {
+  state.reportSent = false; saveState(); closeTeacherModal();
+  toast("امکان ارسال مجدد گزارش فعال شد.", "#f59e0b");
+});
+document.getElementById("adm-reset-all").addEventListener("click", () => {
+  localStorage.removeItem(APP_CONFIG.storageKey); closeTeacherModal(); location.reload();
+});
+
+/* ==========================================================================
+   ۵. صفحه ورود و داشبورد
+   ========================================================================== */
+function openLogin() {
+  document.getElementById("lock-screen").style.display = "none";
+  document.getElementById("dashboard-screen").style.display = "none";
+  document.getElementById("login-screen").style.display = "flex";
+  document.getElementById("login-teacher-line").textContent = `دبیر: ${APP_CONFIG.teacherName}`;
+  document.getElementById("login-grade").value = APP_CONFIG.grade;
+  document.getElementById("login-school").value = APP_CONFIG.schoolName;
+  document.getElementById("login-subject").value = APP_CONFIG.subject;
+}
+
+document.getElementById("btn-login").addEventListener("click", () => {
+  const name = document.getElementById("login-name").value.trim();
+  const err = document.getElementById("login-err");
+  if (name.length < 3) {
+    err.textContent = "وارد کردن نام و نام خانوادگی (حداقل ۳ حرف) الزامی است.";
+    err.style.display = "block";
+    return;
+  }
+  err.style.display = "none";
+  state.studentName = name;
+  if (!state.firstLoginAt) state.firstLoginAt = new Date().toISOString();
+  state.loginCount += 1;
+  saveState();
+  awardXP("login", "ورود به سامانه");
+  openDashboard();
+});
+
+let attendTimer = null;
+function openDashboard() {
+  document.getElementById("lock-screen").style.display = "none";
+  document.getElementById("login-screen").style.display = "none";
+  document.getElementById("dashboard-screen").style.display = "block";
+  document.getElementById("hdr-subject").textContent = APP_CONFIG.subject;
+  document.getElementById("hdr-student").textContent = `${state.studentName} | ${APP_CONFIG.schoolName}`;
+  document.getElementById("dash-meta-line").textContent = `${APP_CONFIG.grade} | دبیر: ${APP_CONFIG.teacherName}`;
+  document.getElementById("footer-school").textContent = `${APP_CONFIG.schoolName} — ${APP_CONFIG.subject}`;
+  renderModulesGrid();
+  updateHeader();
+  if (!attendTimer) {
+    attendTimer = setInterval(() => {
+      state.studySeconds += 1;
+      document.getElementById("hdr-time").textContent = fmtDur(state.studySeconds);
+      if (state.studySeconds % 15 === 0) saveState();
+    }, 1000);
+  }
+}
+
+function updateHeader() {
+  const el = document.getElementById("hdr-xp");
+  if (!el) return;
+  const p = getProgress();
+  el.textContent = state.xp;
+  document.getElementById("hdr-lvl").textContent = getLevel();
+  document.getElementById("hdr-prog").textContent = p;
+  document.getElementById("hdr-time").textContent = fmtDur(state.studySeconds);
+  const pl = document.getElementById("dash-prog-lbl");
+  if (pl) { pl.textContent = `${p}%`; document.getElementById("dash-prog-fill").style.width = `${p}%`; }
+}
+
+document.getElementById("btn-sound").addEventListener("click", () => {
+  state.soundOn = !state.soundOn;
+  document.getElementById("btn-sound").textContent = state.soundOn ? "🔊" : "🔇";
+  saveState();
+});
+
+document.getElementById("btn-home").addEventListener("click", () => {
+  stopLabLoop();
+  document.getElementById("module-view").style.display = "none";
+  document.getElementById("dash-home").style.display = "block";
+  document.getElementById("btn-home").style.display = "none";
+  renderModulesGrid();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+
+const MODULES = [
+  { key: "lesson", icon: "📘", title: "آموزش جامع", xpKey: "lesson" },
+  { key: "summary", icon: "🧠", title: "خلاصه هوشمند", xpKey: "summary" },
+  { key: "descriptiveTips", icon: "✍️", title: "نکات تشریحی", xpKey: "descriptiveTips" },
+  { key: "testTips", icon: "⚡", title: "نکات تستی", xpKey: "testTips" },
+  { key: "traps", icon: "⚠️", title: "تله‌های طراح سؤال", xpKey: "traps" },
+  { key: "lab", icon: "🔬", title: "آزمایشگاه مجازی", xpKey: "lab" },
+  { key: "mcqExam", icon: "📝", title: "آزمون تستی سه‌سطحی", xpKey: "mcqExam" },
+  { key: "descriptiveExam", icon: "📑", title: "آزمون تشریحی هوشمند", xpKey: "descriptiveExam" },
+  { key: "semiExam", icon: "🧩", title: "آزمون نیمه‌تشریحی", xpKey: "semiExam" },
+  { key: "homework", icon: "📂", title: "تکالیف، فایل‌ها و اطلاعیه‌ها", xpKey: "homework" },
+  { key: "progress", icon: "📈", title: "گزارش پیشرفت و دستاوردها", xpKey: null },
+  { key: "report", icon: "📊", title: "ثبت گزارش", xpKey: null }
+];
+
+function renderModulesGrid() {
+  const g = document.getElementById("modules-grid");
+  g.innerHTML = "";
+  MODULES.forEach(m => {
+    if (!APP_CONFIG.enabledModules[m.key]) return;
+    const done = m.xpKey ? !!state.awarded[m.xpKey] : (m.key === "report" ? state.reportSent : false);
+    const badgeHtml = done
+      ? `<span class="tag-done">تکمیل شده ✓</span>`
+      : (m.xpKey ? `<span class="tag-xp">+${APP_CONFIG.xpValues[m.xpKey]} XP</span>` : `<span class="tag-xp">مشاهده</span>`);
+    const card = document.createElement("div");
+    card.className = "glass module-card";
+    card.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+        <div class="mod-icon">${m.icon}</div>
+        ${badgeHtml}
+      </div>
+      <h3 style="font-size:1.03rem; font-weight:700;">${m.title}</h3>
+      <div style="font-size:0.82rem; color:var(--cyan); font-weight:600;">ورود به بخش ←</div>
+    `;
+    card.addEventListener("click", () => { playSfx(520, 0.06); openModule(m.key); });
+    g.appendChild(card);
+  });
+}
+
+function openModule(key) {
+  document.getElementById("dash-home").style.display = "none";
+  const v = document.getElementById("module-view");
+  v.style.display = "block";
+  document.getElementById("btn-home").style.display = "inline-flex";
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  const map = {
+    lesson: renderLesson,
+    summary: renderSummary,
+    descriptiveTips: renderDescriptiveTips,
+    testTips: renderTestTips,
+    traps: renderTraps,
+    lab: renderLab,
+    mcqExam: renderMcqExam,
+    descriptiveExam: renderDescriptiveExam,
+    semiExam: renderSemiExam,
+    homework: renderHomework,
+    progress: renderProgress,
+    report: renderReport
+  };
+  if (map[key]) map[key](v);
+}
+
+/* ==========================================================================
+   ۶. ماژول ۱: آموزش جامع (۳ محور کامل جریان مستقیم)
+   ========================================================================== */
+function renderLesson(container) {
+  container.innerHTML = `
+    <div class="glass" style="padding:22px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+        <h2 style="font-size:1.28rem; color:var(--cyan);">آموزش جامع مدارهای جریان مستقیم</h2>
+        <button class="btn btn-emerald btn-sm" id="btn-done-lesson" ${state.awarded.lesson ? "disabled" : ""}>
+          ${state.awarded.lesson ? "مطالعه ثبت شد ✓" : `ثبت اتمام مطالعه (+${APP_CONFIG.xpValues.lesson} XP)`}
+        </button>
+      </div>
+      <div class="tabs" id="l-tabs">
+        <button class="tab-btn active" data-t="t1">۱. نیروی محرکه و مدار تک‌حلقه</button>
+        <button class="tab-btn" data-t="t2">۲. توان و انرژی در مدار</button>
+        <button class="tab-btn" data-t="t3">۳. ترکیب مقاومت‌ها و اندازه‌گیری</button>
+      </div>
+      <div id="l-content"></div>
+    </div>
+  `;
+
+  const tabs = {
+    t1: `
+      <h3 style="color:#e0f2fe; margin-bottom:8px;">نیروی محرکه الکتریکی (ε) و مدارهای تک‌حلقه</h3>
+      <p>مولد (باتری) با انجام کار غیرالکتروستاتیکی، بارهای مثبت را درون خود از پایانه منفی به پایانه مثبت منتقل می‌کند و اختلاف پتانسیل دو سر مدار را حفظ می‌نماید. <strong>نیروی محرکه الکتریکی (<span class="math-inline">&epsilon;</span>)</strong> برابر کار انجام‌شده توسط مولد بر واحد بار است و یکای آن ولت (<span class="math-inline">V</span>) است.</p>
+      <div style="text-align:center;">
+        <div class="math-box">&epsilon; = <span class="frac"><span class="num">W</span><span class="den">q</span></span></div>
+        <div class="math-box">V = &epsilon; &minus; I &middot; r</div>
+        <div class="math-box">I = <span class="frac"><span class="num">&epsilon;</span><span class="den">R + r</span></span></div>
+      </div>
+      <div class="callout">
+        <strong>سه حالت کلیدی مولد واقعی با مقاومت درونی <span class="math-inline">r</span>:</strong>
+        <ul style="padding-right:18px; margin-top:6px;">
+          <li><strong>مدار باز (<span class="math-inline">I = 0</span>):</strong> افت پتانسیل درونی صفر است؛ پس <span class="math-inline">V = &epsilon;</span>.</li>
+          <li><strong>مدار بسته عادی (<span class="math-inline">I &gt; 0</span>):</strong> بخشی از ولتاژ در مقاومت درونی افت می‌کند؛ پس <span class="math-inline">V &lt; &epsilon;</span>.</li>
+          <li><strong>اتصال کوتاه (<span class="math-inline">R = 0</span>):</strong> دو سر مولد مستقیماً به هم وصل می‌شوند؛ پس <span class="math-inline">V = 0</span> و بیشینه جریان <span class="math-inline">I<sub>sc</sub> = &epsilon; / r</span> برقرار می‌شود.</li>
+        </ul>
+      </div>
+      <div class="glass-soft" style="padding:14px; margin:12px 0;">
+        <strong style="color:var(--cyan);">تحلیل نمودار اختلاف پتانسیل دو سر مولد بر حسب جریان (<span class="math-inline">V &minus; I</span>):</strong>
+        <p style="font-size:0.9rem; margin-top:4px;">این نمودار یک خط راست با شیب منفی است: عرض از مبدأ (محل قطع محور <span class="math-inline">V</span>) برابر <span class="math-inline">&epsilon;</span>، طول از مبدأ (محل قطع محور <span class="math-inline">I</span>) برابر جریان اتصال کوتاه <span class="math-inline">&epsilon;/r</span> و شیب خط برابر <span class="math-inline">&minus;r</span> است.</p>
+      </div>
+      <div class="callout-ok callout">
+        <strong>مثال حل‌شده:</strong> مولدی با نیروی محرکه <span class="math-inline">&epsilon; = 12 V</span> و مقاومت درونی <span class="math-inline">r = 1 &Omega;</span> به مقاومت خارجی <span class="math-inline">R = 5 &Omega;</span> بسته شده است. جریان مدار و اختلاف پتانسیل دو سر مولد را بیابید.<br>
+        <strong>حل:</strong> <span class="math-inline">I = 12 / (5 + 1) = 2 A</span> و <span class="math-inline">V = 12 &minus; (2 &times; 1) = 10 V</span>.
+      </div>
+      <div class="glass-soft" style="padding:14px; margin-top:12px;">
+        <strong>تمرین فوری:</strong> اگر <span class="math-inline">&epsilon; = 18 V</span>، <span class="math-inline">r = 2 &Omega;</span> و <span class="math-inline">R = 4 &Omega;</span> باشد، اختلاف پتانسیل دو سر مولد چند ولت است؟
+        <div style="display:flex; gap:8px; margin-top:8px;">
+          <input type="text" id="ex1-in" placeholder="پاسخ را بنویسید (مثال: 12 ولت)">
+          <button class="btn btn-primary btn-sm" onclick="checkQuickEx('ex1-in','12','ex1-out','جریان I = 18/(4+2) = 3 A و V = 18 - 3×2 = 12 V')">بررسی</button>
+        </div>
+        <div id="ex1-out" style="font-size:0.86rem; margin-top:6px;"></div>
+      </div>
+    `,
+    t2: `
+      <h3 style="color:#e0f2fe; margin-bottom:8px;">توان و انرژی در مدارهای الکتریکی</h3>
+      <p><strong>توان الکتریکی (<span class="math-inline">P</span>)</strong> آهنگ تبدیل انرژی الکتریکی در واحد زمان است و یکای آن وات (<span class="math-inline">W = J/s</span>) است. در یک مقاومت الکتریکی، انرژی الکتریکی به انرژی درونی (گرمایی) تبدیل می‌شود.</p>
+      <div style="text-align:center;">
+        <div class="math-box">P = <span class="frac"><span class="num">U</span><span class="den">t</span></span> = V &middot; I = R &middot; I<sup>2</sup> = <span class="frac"><span class="num">V<sup>2</sup></span><span class="den">R</span></span></div>
+        <div class="math-box">1 kWh = 3.6 &times; 10<sup>6</sup> J</div>
+      </div>
+      <div class="callout">
+        <strong>توان و بازده در مولد واقعی:</strong>
+        <div style="text-align:center; margin-top:6px;">
+          <div class="math-box">P<sub>کل</sub> = &epsilon;I &nbsp;|&nbsp; P<sub>r</sub> = rI<sup>2</sup> &nbsp;|&nbsp; P<sub>خروجی</sub> = VI = &epsilon;I &minus; rI<sup>2</sup> = RI<sup>2</sup></div>
+          <div class="math-box">&eta; = <span class="frac"><span class="num">P<sub>خروجی</sub></span><span class="den">P<sub>کل</sub></span></span> = <span class="frac"><span class="num">V</span><span class="den">&epsilon;</span></span> = <span class="frac"><span class="num">R</span><span class="den">R + r</span></span></div>
+        </div>
+      </div>
+      <div class="callout-warn callout">
+        <strong>نکته طلایی بیشینه توان خروجی:</strong> برای یک مولد با <span class="math-inline">&epsilon;</span> و <span class="math-inline">r</span> ثابت، بیشینه توان خروجی زمانی به مدار خارجی تحویل داده می‌شود که <span class="math-inline">R = r</span> باشد. در این حالت <span class="math-inline">P<sub>max</sub> = &epsilon;<sup>2</sup> / (4r)</span> و بازده مولد دقیقاً <strong>۵۰٪</strong> است.
+      </div>
+      <div class="callout-ok callout">
+        <strong>مثال حل‌شده هزینه برق:</strong> یک اتوی برقی <span class="math-inline">2000 W</span> به مدت <span class="math-inline">3</span> ساعت روشن است. اگر بهای هر کیلووات‌ساعت <span class="math-inline">500</span> تومان باشد، هزینه برق مصرفی چقدر است؟<br>
+        <strong>حل:</strong> <span class="math-inline">P = 2 kW</span> ← <span class="math-inline">U = 2 &times; 3 = 6 kWh</span> ← هزینه برابر <span class="math-inline">6 &times; 500 = 3000</span> تومان.
+      </div>
+    `,
+    t3: `
+      <h3 style="color:#e0f2fe; margin-bottom:8px;">ترکیب مقاومت‌ها و دستگاه‌های اندازه‌گیری</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>ویژگی</th><th>بستن متوالی (سری)</th><th>بستن موازی</th></tr></thead>
+          <tbody>
+            <tr><td>جریان الکتریکی</td><td>در همه مقاومت‌ها یکسان: <span class="math-inline">I = I<sub>1</sub> = I<sub>2</sub></span></td><td>تقسیم به نسبت عکس مقاومت: <span class="math-inline">I = I<sub>1</sub> + I<sub>2</sub></span></td></tr>
+            <tr><td>اختلاف پتانسیل</td><td>تقسیم متناسب با مقاومت: <span class="math-inline">V = V<sub>1</sub> + V<sub>2</sub></span></td><td>در دو سر همه برابر: <span class="math-inline">V = V<sub>1</sub> = V<sub>2</sub></span></td></tr>
+            <tr><td>مقاومت معادل</td><td><span class="math-inline">R<sub>T</sub> = R<sub>1</sub> + R<sub>2</sub> + ...</span> (بزرگ‌تر از بزرگ‌ترین مقاومت)</td><td><span class="math-inline">1/R<sub>T</sub> = 1/R<sub>1</sub> + 1/R<sub>2</sub> + ...</span> (کوچک‌تر از کوچک‌ترین مقاومت)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="text-align:center;">
+        <div class="math-box">دو مقاومت موازی: R<sub>T</sub> = <span class="frac"><span class="num">R<sub>1</sub> &middot; R<sub>2</sub></span><span class="den">R<sub>1</sub> + R<sub>2</sub></span></span> &nbsp;|&nbsp; n مقاومت یکسان موازی: R<sub>T</sub> = <span class="frac"><span class="num">R</span><span class="den">n</span></span></div>
+      </div>
+      <div class="callout">
+        <strong>دستگاه‌های اندازه‌گیری:</strong><br>
+        • <strong>آمپرسنج:</strong> به‌صورت <strong>متوالی</strong> در مسیر جریان قرار می‌گیرد؛ مقاومت درونی آن بسیار ناچیز (در حالت ایده‌آل صفر) است.<br>
+        • <strong>ولت‌سنج:</strong> به‌صورت <strong>موازی</strong> با دو سر قطعه بسته می‌شود؛ مقاومت درونی آن بسیار زیاد (در حالت ایده‌آل بی‌نهایت) است.
+      </div>
+      <div class="callout-ok callout">
+        <strong>مثال حل‌شده:</strong> دو مقاومت <span class="math-inline">6 &Omega;</span> و <span class="math-inline">3 &Omega;</span> به‌طور موازی به باتری ایده‌آل <span class="math-inline">12 V</span> متصل‌اند. جریان کل مدار چقدر است؟<br>
+        <strong>حل:</strong> <span class="math-inline">R<sub>T</sub> = (6 &times; 3) / (6 + 3) = 2 &Omega;</span> ← <span class="math-inline">I = 12 / 2 = 6 A</span>.
+      </div>
+    `
+  };
+
+  const body = document.getElementById("l-content");
+  body.innerHTML = tabs.t1;
+  document.querySelectorAll("#l-tabs .tab-btn").forEach(b => {
+    b.addEventListener("click", () => {
+      document.querySelectorAll("#l-tabs .tab-btn").forEach(x => x.classList.remove("active"));
+      b.classList.add("active");
+      body.innerHTML = tabs[b.dataset.t];
+      playSfx(500, 0.05);
+    });
+  });
+
+  document.getElementById("btn-done-lesson").addEventListener("click", () => {
+    awardXP("lesson", "آموزش جامع");
+    const btn = document.getElementById("btn-done-lesson");
+    btn.disabled = true; btn.textContent = "مطالعه ثبت شد ✓";
+  });
+}
+
+window.checkQuickEx = function (inId, expected, outId, explain) {
+  const val = normPersian(document.getElementById(inId).value);
+  const out = document.getElementById(outId);
+  if (val.includes(expected)) {
+    out.innerHTML = `<span style="color:#34d399;">پاسخ صحیح است. ${explain}</span>`;
+    playSfx(720, 0.08);
+  } else {
+    out.innerHTML = `<span style="color:#fbbf24;">پاسخ نیاز به بررسی دارد. راهنمایی: ${explain}</span>`;
+    playSfx(260, 0.1, "sawtooth");
+  }
+};
+
+/* ==========================================================================
+   ۷. ماژول ۲: خلاصه هوشمند (Mind Map + ۱۰ فلش‌کارت + جداول)
+   ========================================================================== */
+function renderSummary(container) {
+  awardXP("summary", "خلاصه هوشمند");
+  const cards = [
+    { q: "رابطه اختلاف پتانسیل دو سر مولد واقعی چیست؟", a: "V = ε − Ir (در مدار بسته V از ε کوچک‌تر است)." },
+    { q: "شیب نمودار V-I مولد برابر چیست؟", a: "برابر −r (قرینه مقاومت درونی مولد)." },
+    { q: "جریان اتصال کوتاه چگونه محاسبه می‌شود؟", a: "I_sc = ε / r (در حالت R = 0 و V = 0)." },
+    { q: "هر کیلووات‌ساعت برابر چند ژول است؟", a: "3.6 × 10⁶ ژول (۳٫۶ مگاژول)." },
+    { q: "شرط دریافت بیشینه توان خروجی از مولد چیست؟", a: "برابر بودن مقاومت خارجی با مقاومت درونی (R = r) با بازده ۵۰٪." },
+    { q: "رابطه بازده مولد بر حسب مقاومت‌ها چیست؟", a: "η = R / (R + r) = V / ε." },
+    { q: "در اتصال متوالی مقاومت‌ها کدام کمیت یکسان است؟", a: "جریان الکتریکی (I) در همه مقاومت‌ها برابر است." },
+    { q: "در اتصال موازی مقاومت‌ها کدام کمیت یکسان است؟", a: "اختلاف پتانسیل (V) دو سر همه مقاومت‌ها برابر است." },
+    { q: "مقاومت درونی آمپرسنج ایده‌آل و نحوه اتصال آن؟", a: "مقاومت درونی صفر و اتصال به‌صورت متوالی در مدار." },
+    { q: "مقاومت درونی ولت‌سنج ایده‌آل و نحوه اتصال آن؟", a: "مقاومت درونی بی‌نهایت و اتصال به‌صورت موازی با قطعه." }
+  ];
+
+  container.innerHTML = `
+    <div class="glass" style="padding:22px;">
+      <h2 style="font-size:1.28rem; color:var(--cyan); margin-bottom:14px;">خلاصه هوشمند و مرور سریع</h2>
+      <div class="glass-soft" style="padding:12px; text-align:center; margin-bottom:18px;">
+        <svg viewBox="0 0 660 220" style="width:100%; max-width:640px; height:auto;">
+          <line x1="330" y1="110" x2="120" y2="45" stroke="#22d3ee" stroke-width="2"/>
+          <line x1="330" y1="110" x2="540" y2="45" stroke="#818cf8" stroke-width="2"/>
+          <line x1="330" y1="110" x2="120" y2="175" stroke="#10b981" stroke-width="2"/>
+          <line x1="330" y1="110" x2="540" y2="175" stroke="#f59e0b" stroke-width="2"/>
+          <rect x="245" y="84" width="170" height="52" rx="14" fill="#0f172a" stroke="#22d3ee" stroke-width="2"/>
+          <text x="330" y="115" text-anchor="middle" fill="#f8fafc" font-size="14" font-weight="bold">مدار جریان مستقیم</text>
+          <rect x="18" y="20" width="200" height="48" rx="10" fill="#1e293b" stroke="#22d3ee"/>
+          <text x="118" y="49" text-anchor="middle" fill="#e0f2fe" font-size="12">مولد واقعی: V = ε − Ir</text>
+          <rect x="442" y="20" width="200" height="48" rx="10" fill="#1e293b" stroke="#818cf8"/>
+          <text x="542" y="49" text-anchor="middle" fill="#e0e7ff" font-size="12">توان: P = VI = RI² = V²/R</text>
+          <rect x="18" y="150" width="200" height="48" rx="10" fill="#1e293b" stroke="#10b981"/>
+          <text x="118" y="179" text-anchor="middle" fill="#d1fae5" font-size="12">بازده: η = R / (R + r)</text>
+          <rect x="442" y="150" width="200" height="48" rx="10" fill="#1e293b" stroke="#f59e0b"/>
+          <text x="542" y="179" text-anchor="middle" fill="#fef3c7" font-size="12">ترکیب متوالی و موازی</text>
+        </svg>
+      </div>
+      <h3 style="font-size:1.02rem; margin:14px 0 10px;">۱۰ فلش‌کارت سه‌بعدی مرور (لمس برای مشاهده پاسخ)</h3>
+      <div class="flip-grid">
+        ${cards.map(c => `
+          <div class="flip-card" onclick="this.classList.toggle('flipped'); playSfx(580,0.05);">
+            <div class="flip-inner">
+              <div class="flip-front"><strong style="font-size:0.9rem;">${c.q}</strong><span style="font-size:0.74rem; color:var(--cyan); margin-top:10px;">مشاهده پاسخ</span></div>
+              <div class="flip-back"><span style="font-size:0.88rem;">${c.a}</span></div>
+            </div>
+          </div>
+        `).join("")}
+      </div>
+    </div>
+  `;
+}
+
+/* ==========================================================================
+   ۸. ماژول‌های ۳، ۴، ۵: نکات تشریحی، نکات تستی، تله‌های طراح سؤال
+   ========================================================================== */
+function renderDescriptiveTips(container) {
+  awardXP("descriptiveTips", "نکات تشریحی");
+  container.innerHTML = `
+    <div class="glass" style="padding:22px;">
+      <h2 style="font-size:1.25rem; color:var(--cyan); margin-bottom:12px;">نکات تشریحی و اصول کسب نمره کامل</h2>
+      <div class="callout-ok callout">
+        <strong>الگوی استاندارد پاسخ‌گویی در امتحان نهایی:</strong><br>
+        ۱) نوشتن فرمول اصلی با نمادهای استاندارد (۰.۲۵ تا ۰.۵ نمره)<br>
+        ۲) تبدیل یکاها پیش از جایگذاری (مثال: تبدیل دقیقه به ثانیه یا وات به کیلووات)<br>
+        ۳) جایگذاری عددی و نوشتن یکای نهایی (ولت، آمپر، وات، ژول یا درصد).
+      </div>
+      <div style="display:grid; gap:12px; margin-top:14px;">
+        <div class="glass-soft" style="padding:14px;">
+          <strong>نمونه ۱ (۱ نمره):</strong> چرا هنگام روشن کردن استارت خودرو، نور چراغ‌های جلو لحظه‌ای کم می‌شود؟<br>
+          <span style="font-size:0.88rem; color:#cbd5e1;"><strong>پاسخ استاندارد:</strong> استارت جریان بسیار زیادی از باتری می‌کشد؛ در نتیجه افت پتانسیل در مقاومت درونی باتری (<span class="math-inline">Ir</span>) افزایش یافته و اختلاف پتانسیل دو سر باتری (<span class="math-inline">V = &epsilon; &minus; Ir</span>) کاهش می‌یابد.</span>
+        </div>
+        <div class="glass-soft" style="padding:14px;">
+          <strong>نمونه ۲ (۱.۵ نمره):</strong> مولدی با <span class="math-inline">&epsilon; = 20 V</span> و <span class="math-inline">r = 2 &Omega;</span> به مقاومت <span class="math-inline">R = 8 &Omega;</span> بسته شده است. بازده مولد و توان تلف‌شده را بیابید.<br>
+          <span style="font-size:0.88rem; color:#cbd5e1;"><strong>پاسخ استاندارد:</strong> <span class="math-inline">I = 20/(8+2) = 2 A</span> (۰.۵ نمره) | <span class="math-inline">P<sub>r</sub> = rI<sup>2</sup> = 2 &times; 4 = 8 W</span> (۰.۵ نمره) | <span class="math-inline">&eta; = 8/(8+2) = 80%</span> (۰.۵ نمره).</span>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderTestTips(container) {
+  awardXP("testTips", "نکات تستی");
+  container.innerHTML = `
+    <div class="glass" style="padding:22px;">
+      <h2 style="font-size:1.25rem; color:var(--cyan); margin-bottom:12px;">تکنیک‌های سرعت و حل تست</h2>
+      <div style="display:grid; gap:12px;">
+        <div class="glass-soft" style="padding:14px;">
+          <strong style="color:#38bdf8;">۱. انتخاب هوشمندانه فرمول توان:</strong>
+          <p style="font-size:0.9rem; margin-top:4px;">در بستن <strong>متوالی</strong> (جریان یکسان) از <span class="math-inline">P = RI<sup>2</sup></span> استفاده کنید (مقاومت بزرگ‌تر، توان بیشتر). در بستن <strong>موازی</strong> (ولتاژ یکسان) از <span class="math-inline">P = V<sup>2</sup>/R</span> استفاده کنید (مقاومت کوچک‌تر، توان بیشتر).</p>
+        </div>
+        <div class="glass-soft" style="padding:14px;">
+          <strong style="color:#a78bfa;">۲. استخراج سریع از نمودار V-I:</strong>
+          <p style="font-size:0.9rem; margin-top:4px;">بدون نوشتن دستگاه معادله، با تقسیم عدد محور عمودی (<span class="math-inline">&epsilon;</span>) بر عدد محور افقی (<span class="math-inline">I<sub>sc</sub></span>)، فوراً مقاومت درونی <span class="math-inline">r</span> به دست می‌آید.</p>
+        </div>
+        <div class="glass-soft" style="padding:14px;">
+          <strong style="color:#34d399;">۳. نسبت‌گیری سریع در بازده:</strong>
+          <p style="font-size:0.9rem; margin-top:4px;">اگر بازده مولد <span class="math-inline">80%</span> باشد یعنی <span class="math-inline">R/(R+r) = 4/5</span>؛ پس بلافاصله نتیجه می‌گیریم <span class="math-inline">R = 4r</span> است.</p>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderTraps(container) {
+  awardXP("traps", "تله‌های طراح سؤال");
+  const traps = [
+    { t: "تله ۱: یکسان گرفتن V با ε", d: "در مدار بسته، ولت‌سنج متصل به دو سر باتری مقدار V = ε − Ir را نشان می‌دهد نه ε را.", f: "فقط در مدار باز (I = 0) یا باتری ایده‌آل (r = 0) داریم V = ε." },
+    { t: "تله ۲: استفاده اشتباه از P = RI² در ولتاژ ثابت", d: "وقتی مقاومت به منبع ولتاژ ثابت وصل است و R را دو برابر می‌کنیم، جریان هم تغییر می‌کند؛ پس توان نصف می‌شود نه دو برابر.", f: "در ولتاژ ثابت همیشه از P = V²/R استفاده کنید." },
+    { t: "تله ۳: تبدیل واحد کیلووات‌ساعت و زمان", d: "فراموش کردن تبدیل وات به کیلووات یا دقیقه به ساعت هنگام محاسبه هزینه برق.", f: "برای kWh، توان را بر ۱۰۰۰ تقسیم کنید و زمان را بر حسب ساعت قرار دهید." },
+    { t: "تله ۴: فراموش کردن مقاومت درونی در جریان کل", d: "محاسبه جریان مدار با رابطه I = ε/R به جای I = ε/(R + r).", f: "همواره ابتدا بررسی کنید آیا مقاومت درونی r غیرصفر داده شده است یا خیر." },
+    { t: "تله ۵: جایگذاری اشتباه آمپرسنج و ولت‌سنج", d: "بستن ولت‌سنج ایده‌آل به‌صورت متوالی در مدار، جریان مدار را تقریباً صفر می‌کند.", f: "آمپرسنج متوالی (مقاومت ناچیز) و ولت‌سنج موازی (مقاومت بسیار زیاد) بسته می‌شود." }
+  ];
+  container.innerHTML = `
+    <div class="glass" style="padding:22px;">
+      <h2 style="font-size:1.25rem; color:var(--amber); margin-bottom:14px;">تله‌های پرتکرار طراحان سؤال</h2>
+      <div style="display:grid; gap:12px;">
+        ${traps.map(x => `
+          <div class="callout-warn callout">
+            <strong>${x.t}</strong>
+            <p style="font-size:0.89rem; margin:6px 0;">${x.d}</p>
+            <div style="font-size:0.85rem; color:#34d399;"><strong>روش جلوگیری:</strong> ${x.f}</div>
+          </div>
+        `).join("")}
+      </div>
+    </div>
+  `;
+}
+
+/* ==========================================================================
+   ۹. ماژول ۶: آزمایشگاه مجازی دوگانه 60FPS روی Canvas
+   ========================================================================== */
+let labLoopId = null;
+function stopLabLoop() { if (labLoopId) { cancelAnimationFrame(labLoopId); labLoopId = null; } }
+
+function renderLab(container) {
+  stopLabLoop();
+  container.innerHTML = `
+    <div class="glass" style="padding:22px;">
+      <h2 style="font-size:1.25rem; color:var(--cyan); margin-bottom:12px;">آزمایشگاه مجازی مدارهای جریان مستقیم (60FPS)</h2>
+      <div class="tabs" id="lab-tabs">
+        <button class="tab-btn active" data-l="sim1">شبیه‌ساز ۱: مدار تک‌حلقه، V-I و P-R</button>
+        <button class="tab-btn" data-l="sim2">شبیه‌ساز ۲: ترکیب متوالی و موازی</button>
+      </div>
+      <div id="lab-mount"></div>
+    </div>
+  `;
+
+  function mountSim1() {
+    stopLabLoop();
+    const m = document.getElementById("lab-mount");
+    m.innerHTML = `
+      <div class="lab-box"><canvas id="c-sim1" class="lab-canvas"></canvas></div>
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:12px;">
+        <button class="btn btn-primary btn-sm" id="sw-toggle">کلید مدار: بسته</button>
+        <button class="btn btn-danger btn-sm" id="btn-short">شبیه‌سازی اتصال کوتاه (R = 0)</button>
+        <button class="btn btn-emerald btn-sm" id="btn-max-p">تنظیم شرط بیشینه توان (R = r)</button>
+      </div>
+      <div class="sliders">
+        <div class="slider-card"><label>نیروی محرکه (<span class="math-inline">&epsilon;</span>): <strong id="v-eps">12</strong> V</label><input type="range" id="s-eps" min="2" max="24" step="1" value="12"></div>
+        <div class="slider-card"><label>مقاومت درونی (<span class="math-inline">r</span>): <strong id="v-r">2.0</strong> Ω</label><input type="range" id="s-r" min="0.5" max="5" step="0.5" value="2"></div>
+        <div class="slider-card"><label>مقاومت خارجی (<span class="math-inline">R</span>): <strong id="v-R">4.0</strong> Ω</label><input type="range" id="s-R" min="0" max="20" step="0.5" value="4"></div>
+      </div>
+      <div id="sim1-readout" class="callout" style="margin-top:14px; font-size:0.9rem;"></div>
+      <div class="callout-ok callout" style="margin-top:10px;">
+        <strong>چالش آزمایشگاه (+${APP_CONFIG.xpValues.lab} XP):</strong> مقدار مقاومت خارجی <span class="math-inline">R</span> را دقیقاً برابر مقاومت درونی <span class="math-inline">r</span> تنظیم کنید تا بازده ۵۰٪ و بیشینه توان خروجی حاصل شود، سپس دکمه ثبت را بزنید.
+        <div style="margin-top:8px;"><button class="btn btn-emerald btn-sm" id="btn-lab-verify" ${state.awarded.lab ? "disabled" : ""}>${state.awarded.lab ? "چالش آزمایشگاه تکمیل شد ✓" : "بررسی و ثبت آزمایشگاه"}</button></div>
+      </div>
+    `;
+
+    let swClosed = true;
+    const swBtn = document.getElementById("sw-toggle");
+    swBtn.addEventListener("click", () => {
+      swClosed = !swClosed;
+      swBtn.textContent = swClosed ? "کلید مدار: بسته" : "کلید مدار: باز (I = 0)";
+    });
+    document.getElementById("btn-short").addEventListener("click", () => {
+      swClosed = true; swBtn.textContent = "کلید مدار: بسته";
+      document.getElementById("s-R").value = 0;
+    });
+    document.getElementById("btn-max-p").addEventListener("click", () => {
+      swClosed = true; swBtn.textContent = "کلید مدار: بسته";
+      document.getElementById("s-R").value = document.getElementById("s-r").value;
+    });
+    document.getElementById("btn-lab-verify").addEventListener("click", () => {
+      const r = parseFloat(document.getElementById("s-r").value);
+      const R = parseFloat(document.getElementById("s-R").value);
+      if (swClosed && Math.abs(R - r) < 0.01) {
+        state.labChallengeDone = true;
+        awardXP("lab", "آزمایشگاه مجازی");
+        const b = document.getElementById("btn-lab-verify");
+        b.disabled = true; b.textContent = "چالش آزمایشگاه تکمیل شد ✓";
+      } else {
+        toast("برای تکمیل چالش، کلید مدار بسته باشد و R را برابر r تنظیم کنید.", "#f59e0b");
+      }
+    });
+
+    const canvas = document.getElementById("c-sim1");
+    const ctx = canvas.getContext("2d");
+    canvas.width = canvas.clientWidth; canvas.height = canvas.clientHeight;
+    let phase = 0;
+
+    function draw() {
+      const eps = parseFloat(document.getElementById("s-eps").value);
+      const r = parseFloat(document.getElementById("s-r").value);
+      const R = parseFloat(document.getElementById("s-R").value);
+      document.getElementById("v-eps").textContent = eps;
+      document.getElementById("v-r").textContent = r.toFixed(1);
+      document.getElementById("v-R").textContent = R.toFixed(1);
+
+      const I = swClosed ? eps / (R + r) : 0;
+      const V = swClosed ? eps - I * r : eps;
+      const Ptot = eps * I;
+      const Pout = V * I;
+      const Pr = r * I * I;
+      const eta = Ptot > 0 ? (Pout / Ptot) * 100 : 0;
+
+      document.getElementById("sim1-readout").innerHTML =
+        `جریان: <span class="math-inline">I = ${I.toFixed(2)} A</span> | ` +
+        `ولتاژ دو سر مولد: <span class="math-inline">V = ${V.toFixed(2)} V</span> | ` +
+        `توان کل: <span class="math-inline">P<sub>کل</sub> = ${Ptot.toFixed(1)} W</span> | ` +
+        `توان خروجی: <span class="math-inline">P<sub>خروجی</sub> = ${Pout.toFixed(1)} W</span> | ` +
+        `توان تلف‌شده: <span class="math-inline">P<sub>r</sub> = ${Pr.toFixed(1)} W</span> | ` +
+        `بازده: <span class="math-inline">&eta; = ${eta.toFixed(1)}%</span>`;
+
+      const W = canvas.width, H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+
+      // نیمه چپ: شماتیک مدار تک‌حلقه + ذرات جریان
+      const lx = 36, rx = W * 0.46, ty = 48, by = H - 48;
+      ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 3;
+      ctx.strokeRect(lx, ty, rx - lx, by - ty);
+
+      // باتری در سمت چپ
+      ctx.fillStyle = "#0f172a"; ctx.fillRect(lx - 18, (ty + by) / 2 - 28, 36, 56);
+      ctx.strokeStyle = "#22d3ee"; ctx.strokeRect(lx - 18, (ty + by) / 2 - 28, 36, 56);
+      ctx.fillStyle = "#34d399"; ctx.font = "12px Tahoma";
+      ctx.fillText(`ε=${eps}V`, lx - 14, (ty + by) / 2 - 4);
+      ctx.fillStyle = "#fbbf24"; ctx.fillText(`r=${r}Ω`, lx - 14, (ty + by) / 2 + 14);
+
+      // مقاومت خارجی در سمت راست
+      ctx.fillStyle = R === 0 ? "#e11d48" : "#1e293b";
+      ctx.fillRect(rx - 18, (ty + by) / 2 - 26, 36, 52);
+      ctx.strokeStyle = "#a78bfa"; ctx.strokeRect(rx - 18, (ty + by) / 2 - 26, 36, 52);
+      ctx.fillStyle = "#f8fafc"; ctx.fillText(`R=${R}Ω`, rx - 15, (ty + by) / 2 + 4);
+
+      // نمایشگر دیجیتال آمپرسنج و ولت‌سنج
+      ctx.fillStyle = "#e0f2fe";
+      ctx.fillText(`A: ${I.toFixed(2)} A`, (lx + rx) / 2 - 28, ty - 12);
+      ctx.fillText(`V: ${V.toFixed(2)} V`, (lx + rx) / 2 - 28, by + 22);
+
+      // حرکت ذرات جریان
+      phase = (phase + I * 0.008) % 1;
+      const perim = 2 * ((rx - lx) + (by - ty));
+      for (let k = 0; k < 14; k++) {
+        let d = ((k / 14 + phase) % 1) * perim;
+        let px = lx, py = ty;
+        if (d < rx - lx) { px = lx + d; py = ty; }
+        else if (d < (rx - lx) + (by - ty)) { px = rx; py = ty + (d - (rx - lx)); }
+        else if (d < 2 * (rx - lx) + (by - ty)) { px = rx - (d - (rx - lx) - (by - ty)); py = by; }
+        else { px = lx; py = by - (d - 2 * (rx - lx) - (by - ty)); }
+        ctx.beginPath(); ctx.arc(px, py, 3.6, 0, Math.PI * 2);
+        ctx.fillStyle = swClosed ? "#22d3ee" : "#475569"; ctx.fill();
+      }
+
+      // نیمه راست: نمودار زنده V-I و P-R
+      const gx = W * 0.56, gw = W * 0.39, gy1 = 26, gh = H * 0.36;
+      ctx.strokeStyle = "#64748b"; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(gx, gy1); ctx.lineTo(gx, gy1 + gh); ctx.lineTo(gx + gw, gy1 + gh); ctx.stroke();
+      ctx.fillStyle = "#94a3b8"; ctx.fillText("نمودار V-I", gx + 8, gy1 + 12);
+      const Imax = eps / r;
+      ctx.strokeStyle = "#22d3ee"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(gx, gy1 + 14); ctx.lineTo(gx + gw - 10, gy1 + gh); ctx.stroke();
+      const curX = gx + (I / Imax) * (gw - 10);
+      const curY = (gy1 + gh) - (V / eps) * (gh - 14);
+      ctx.beginPath(); ctx.arc(curX, curY, 5, 0, Math.PI * 2); ctx.fillStyle = "#f43f5e"; ctx.fill();
+
+      // نمودار P_out بر حسب R
+      const gy2 = H * 0.54;
+      ctx.strokeStyle = "#64748b"; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(gx, gy2); ctx.lineTo(gx, gy2 + gh); ctx.lineTo(gx + gw, gy2 + gh); ctx.stroke();
+      ctx.fillStyle = "#94a3b8"; ctx.fillText("نمودار P-R (قله در R=r)", gx + 8, gy2 + 12);
+      const Pmax = (eps * eps) / (4 * r);
+      ctx.strokeStyle = "#10b981"; ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let s = 0; s <= 40; s++) {
+        const Rv = (s / 40) * 20;
+        const Iv = eps / (Rv + r);
+        const Pv = Rv * Iv * Iv;
+        const x = gx + (Rv / 20) * (gw - 10);
+        const y = (gy2 + gh) - (Pv / Pmax) * (gh - 16);
+        if (s === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      const pxR = gx + (R / 20) * (gw - 10);
+      const pyP = (gy2 + gh) - (Pout / Pmax) * (gh - 16);
+      ctx.beginPath(); ctx.arc(pxR, pyP, 5, 0, Math.PI * 2); ctx.fillStyle = "#f59e0b"; ctx.fill();
+
+      labLoopId = requestAnimationFrame(draw);
+    }
+    labLoopId = requestAnimationFrame(draw);
+  }
+
+  function mountSim2() {
+    stopLabLoop();
+    const m = document.getElementById("lab-mount");
+    m.innerHTML = `
+      <div style="display:flex; gap:8px; margin-bottom:12px;">
+        <button class="btn btn-primary btn-sm" id="mode-ser">اتصال متوالی (سری)</button>
+        <button class="btn btn-outline btn-sm" id="mode-par">اتصال موازی</button>
+      </div>
+      <div class="lab-box"><canvas id="c-sim2" class="lab-canvas"></canvas></div>
+      <div class="sliders">
+        <div class="slider-card"><label>ولتاژ منبع (V): <strong id="s2-v">12</strong> V</label><input type="range" id="r2-v" min="4" max="24" step="2" value="12"></div>
+        <div class="slider-card"><label>R₁: <strong id="s2-r1">4</strong> Ω</label><input type="range" id="r2-1" min="2" max="12" step="1" value="4"></div>
+        <div class="slider-card"><label>R₂: <strong id="s2-r2">6</strong> Ω</label><input type="range" id="r2-2" min="2" max="12" step="1" value="6"></div>
+        <div class="slider-card"><label>R₃: <strong id="s2-r3">12</strong> Ω</label><input type="range" id="r2-3" min="2" max="12" step="1" value="12"></div>
+      </div>
+      <div id="sim2-readout" class="callout" style="margin-top:12px; font-size:0.9rem;"></div>
+    `;
+    let isSeries = true;
+    document.getElementById("mode-ser").addEventListener("click", () => { isSeries = true; });
+    document.getElementById("mode-par").addEventListener("click", () => { isSeries = false; });
+
+    const c = document.getElementById("c-sim2"), ctx = c.getContext("2d");
+    c.width = c.clientWidth; c.height = c.clientHeight;
+    let t = 0;
+
+    function draw2() {
+      const V = parseFloat(document.getElementById("r2-v").value);
+      const R1 = parseFloat(document.getElementById("r2-1").value);
+      const R2 = parseFloat(document.getElementById("r2-2").value);
+      const R3 = parseFloat(document.getElementById("r2-3").value);
+      document.getElementById("s2-v").textContent = V;
+      document.getElementById("s2-r1").textContent = R1;
+      document.getElementById("s2-r2").textContent = R2;
+      document.getElementById("s2-r3").textContent = R3;
+
+      let RT, I, I1, I2, I3, P1, P2, P3;
+      if (isSeries) {
+        RT = R1 + R2 + R3; I = V / RT; I1 = I2 = I3 = I;
+        P1 = R1 * I * I; P2 = R2 * I * I; P3 = R3 * I * I;
+      } else {
+        RT = 1 / (1 / R1 + 1 / R2 + 1 / R3); I = V / RT;
+        I1 = V / R1; I2 = V / R2; I3 = V / R3;
+        P1 = V * I1; P2 = V * I2; P3 = V * I3;
+      }
+      document.getElementById("sim2-readout").innerHTML =
+        `حالت: <strong>${isSeries ? "متوالی" : "موازی"}</strong> | ` +
+        `مقاومت معادل: <span class="math-inline">R<sub>T</sub> = ${RT.toFixed(2)} &Omega;</span> | ` +
+        `جریان کل: <span class="math-inline">I = ${I.toFixed(2)} A</span> | ` +
+        `توان لامپ‌ها: <span class="math-inline">P<sub>1</sub>=${P1.toFixed(1)}W, P<sub>2</sub>=${P2.toFixed(1)}W, P<sub>3</sub>=${P3.toFixed(1)}W</span>`;
+
+      const W = c.width, H = c.height;
+      ctx.clearRect(0, 0, W, H);
+      t += 0.04;
+      const bulbs = [
+        { name: `R₁=${R1}Ω`, P: P1, I: I1 },
+        { name: `R₂=${R2}Ω`, P: P2, I: I2 },
+        { name: `R₃=${R3}Ω`, P: P3, I: I3 }
+      ];
+      bulbs.forEach((b, idx) => {
+        const bx = isSeries ? (W * (idx + 1)) / 4 : W * 0.5;
+        const by = isSeries ? H * 0.5 : (H * (idx + 1)) / 4;
+        const glow = Math.min(42, 8 + b.P * 0.6);
+        const grad = ctx.createRadialGradient(bx, by, 4, bx, by, glow);
+        grad.addColorStop(0, "rgba(250, 204, 21, 0.95)");
+        grad.addColorStop(1, "rgba(250, 204, 21, 0)");
+        ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(bx, by, glow, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(bx, by, 16, 0, Math.PI * 2);
+        ctx.fillStyle = "#1e293b"; ctx.fill(); ctx.strokeStyle = "#facc15"; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = "#f8fafc"; ctx.font = "12px Tahoma";
+        ctx.fillText(`${b.name} (${b.I.toFixed(1)}A)`, bx - 36, by + 32);
+      });
+      labLoopId = requestAnimationFrame(draw2);
+    }
+    labLoopId = requestAnimationFrame(draw2);
+  }
+
+  mountSim1();
+  document.querySelectorAll("#lab-tabs .tab-btn").forEach(b => {
+    b.addEventListener("click", () => {
+      document.querySelectorAll("#lab-tabs .tab-btn").forEach(x => x.classList.remove("active"));
+      b.classList.add("active");
+      if (b.dataset.l === "sim1") mountSim1(); else mountSim2();
+    });
+  });
+}
+
+/* ==========================================================================
+   ۱۰. ماژول ۷: آزمون تستی سه‌سطحی (۱۵ سؤال استاندارد)
+   ========================================================================== */
+const MCQ_BANK = [
+  // آسان (۵)
+  { lvl: "آسان", q: "یکای نیروی محرکه الکتریکی (ε) در SI کدام است؟", opts: ["ولت (V)", "وات (W)", "آمپر (A)", "اهم (Ω)"], ans: 0, exp: "نیروی محرکه الکتریکی برابر کار بر واحد بار است و یکای آن ولت است." },
+  { lvl: "آسان", q: "در حالت مدار باز (I = 0)، اختلاف پتانسیل دو سر مولد واقعی برابر چیست؟", opts: ["برابر نیروی محرکه (ε)", "برابر صفر", "بیشتر از ε", "برابر r"], ans: 0, exp: "در رابطه V = ε − Ir با صفر شدن I، مقدار V برابر ε می‌شود." },
+  { lvl: "آسان", q: "آمپرسنج چگونه در مدار بسته می‌شود؟", opts: ["متوالی با قطعه", "موازی با قطعه", "فقط در مدار باز", "موازی با باتری"], ans: 0, exp: "آمپرسنج برای اندازه‌گیری جریان عبوری، متوالی در مسیر قرار می‌گیرد." },
+  { lvl: "آسان", q: "مقاومت معادل دو مقاومت ۶ اهمی و ۳ اهمی که به‌طور موازی بسته شده‌اند چقدر است؟", opts: ["2 Ω", "9 Ω", "4.5 Ω", "1 Ω"], ans: 0, exp: "R_T = (6×3)/(6+3) = 18/9 = 2 Ω." },
+  { lvl: "آسان", q: "هر کیلووات‌ساعت برابر چند ژول است؟", opts: ["3.6 × 10⁶ J", "3.6 × 10³ J", "1000 J", "60000 J"], ans: 0, exp: "1 kWh = 1000 W × 3600 s = 3.6 × 10⁶ J." },
+  // متوسط (۵)
+  { lvl: "متوسط", q: "مولدی با ε = 12 V و r = 1 Ω به مقاومت R = 5 Ω متصل است. اختلاف پتانسیل دو سر مولد چقدر است؟", opts: ["10 V", "12 V", "2 V", "8 V"], ans: 0, exp: "I = 12/(5+1) = 2 A و V = 12 − 2×1 = 10 V." },
+  { lvl: "متوسط", q: "شیب نمودار اختلاف پتانسیل دو سر مولد بر حسب جریان (V-I) نشان‌دهنده چیست؟", opts: ["قرینه مقاومت درونی (−r)", "نیروی محرکه (ε)", "جریان اتصال کوتاه", "مقاومت خارجی (R)"], ans: 0, exp: "در معادله V = −rI + ε، شیب خط برابر −r است." },
+  { lvl: "متوسط", q: "توان مصرفی مقاومتی به اندازه 10 Ω که جریان 2 A از آن می‌گذرد چقدر است؟", opts: ["40 W", "20 W", "5 W", "100 W"], ans: 0, exp: "P = R I² = 10 × 4 = 40 W." },
+  { lvl: "متوسط", q: "در مولدی با ε = 15 V و r = 3 Ω، جریان اتصال کوتاه چقدر است؟", opts: ["5 A", "45 A", "0.2 A", "12 A"], ans: 0, exp: "I_sc = ε / r = 15 / 3 = 5 A." },
+  { lvl: "متوسط", q: "سه مقاومت یکسان 12 Ω به‌طور موازی به هم بسته شده‌اند. مقاومت معادل چند اهم است؟", opts: ["4 Ω", "36 Ω", "6 Ω", "3 Ω"], ans: 0, exp: "R_T = R / n = 12 / 3 = 4 Ω." },
+  // سخت (۵)
+  { lvl: "سخت", q: "برای آنکه مولدی با r = 2 Ω بیشینه توان خروجی را به مدار خارجی بدهد، مقاومت R و بازده مولد چقدر باید باشد؟", opts: ["R = 2 Ω و بازده ۵۰٪", "R = 4 Ω و بازده ۸۰٪", "R = 1 Ω و بازده ۵۰٪", "R = 2 Ω و بازده ۱۰۰٪"], ans: 0, exp: "شرط بیشینه توان خروجی R = r است که در آن η = 50% می‌شود." },
+  { lvl: "سخت", q: "مولدی با ε = 20 V و r = 2 Ω به مقاومت R = 8 Ω بسته شده است. توان تلف‌شده در مقاومت درونی چقدر است؟", opts: ["8 W", "40 W", "32 W", "4 W"], ans: 0, exp: "I = 20/(8+2) = 2 A ← P_r = r I² = 2 × 4 = 8 W." },
+  { lvl: "سخت", q: "دو لامپ با مقاومت‌های 20 Ω و 40 Ω به‌طور موازی به منبع ولتاژ ثابت متصل‌اند. نسبت توان لامپ اول به دوم چقدر است؟", opts: ["2", "0.5", "4", "1"], ans: 0, exp: "در ولتاژ یکسان P = V²/R؛ پس نسبت توان‌ها عکس نسبت مقاومت‌ها (40/20 = 2) است." },
+  { lvl: "سخت", q: "اگر بازده یک مولد ۸۰ درصد و مقاومت درونی آن 1.5 Ω باشد، مقاومت خارجی مدار چند اهم است؟", opts: ["6 Ω", "3 Ω", "7.5 Ω", "4.5 Ω"], ans: 0, exp: "R/(R+1.5) = 0.8 ← R = 0.8R + 1.2 ← 0.2R = 1.2 ← R = 6 Ω." },
+  { lvl: "سخت", q: "در نمودار V-I یک مولد، عرض از مبدأ 18 V و طول از مبدأ 6 A است. وقتی جریان مدار 2 A باشد، ولتاژ دو سر مولد چند ولت است؟", opts: ["12 V", "15 V", "6 V", "9 V"], ans: 0, exp: "ε = 18 V و r = 18/6 = 3 Ω؛ پس V = 18 − (2×3) = 12 V." }
+];
+
+function renderMcqExam(container) {
+  if (state.mcqLocked && state.mcqResult) {
+    const r = state.mcqResult;
+    container.innerHTML = `
+      <div class="glass" style="padding:22px;">
+        <h2 style="font-size:1.25rem; color:var(--emerald);">نتیجه ثبت‌شده آزمون تستی</h2>
+        <div class="callout-ok callout" style="margin-top:12px;">
+          پاسخ صحیح: <strong>${r.correct} از ${r.total}</strong> | درصد: <strong>${r.percent}%</strong> | زمان: <strong>${fmtDur(r.duration)}</strong>
+        </div>
+        <div style="margin-top:14px; display:grid; gap:10px;">
+          ${r.items.map((it, i) => `
+            <div class="glass-soft" style="padding:12px;">
+              <strong>${i + 1}. (${it.lvl}) ${it.q}</strong><br>
+              <span style="font-size:0.86rem; color:${it.isRight ? "#34d399" : "#fda4af"};">
+                وضعیت شما: ${it.isRight ? "صحیح ✓" : "نادرست ✗"} | پاسخ صحیح: ${it.correctText}
+              </span>
+              <div style="font-size:0.84rem; color:var(--muted); margin-top:4px;">${it.exp}</div>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  container.innerHTML = `
+    <div class="glass" style="padding:22px;">
+      <h2 style="font-size:1.25rem; color:var(--cyan); margin-bottom:10px;">آزمون تستی سه‌سطحی</h2>
+      <p style="font-size:0.88rem; color:var(--muted); margin-bottom:14px;">سطح آزمون را انتخاب کنید و شروع نمایید (پس از ثبت نهایی، آزمون قفل می‌شود):</p>
+      <div style="display:flex; flex-wrap:wrap; gap:10px;" id="mcq-pickers">
+        <button class="btn btn-primary" data-f="همه">آزمون جامع (۱۵ سؤال)</button>
+        <button class="btn btn-outline" data-f="آسان">سطح آسان (۵ سؤال)</button>
+        <button class="btn btn-outline" data-f="متوسط">سطح متوسط (۵ سؤال)</button>
+        <button class="btn btn-outline" data-f="سخت">سطح سخت (۵ سؤال)</button>
+      </div>
+      <div id="mcq-stage" style="margin-top:18px;"></div>
+    </div>
+  `;
+
+  document.querySelectorAll("#mcq-pickers button").forEach(btn => {
+    btn.addEventListener("click", () => startMcq(btn.dataset.f));
+  });
+
+  function startMcq(filter) {
+    document.getElementById("mcq-pickers").style.display = "none";
+    const pool = (filter === "همه" ? MCQ_BANK : MCQ_BANK.filter(x => x.lvl === filter))
+      .map(item => {
+        const opts = item.opts.map((t, i) => ({ t, ok: i === item.ans })).sort(() => Math.random() - 0.5);
+        return { ...item, opts, chosen: -1 };
+      }).sort(() => Math.random() - 0.5);
+
+    const startTs = Date.now();
+    let rem = pool.length * 45;
+    const stage = document.getElementById("mcq-stage");
+    stage.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <strong>تعداد سؤالات: ${pool.length}</strong>
+        <span class="pill" style="color:#fbbf24;">زمان باقی‌مانده: <strong id="mcq-cd">${fmtDur(rem)}</strong></span>
+      </div>
+      <div id="mcq-list"></div>
+      <button class="btn btn-emerald" id="btn-mcq-fin" style="width:100%; margin-top:12px;">ثبت نهایی آزمون تستی (+${APP_CONFIG.xpValues.mcqExam} XP)</button>
+    `;
+
+    const list = document.getElementById("mcq-list");
+    pool.forEach((q, qi) => {
+      const box = document.createElement("div");
+      box.className = "glass-soft";
+      box.style.cssText = "padding:14px; margin-bottom:12px;";
+      box.innerHTML = `
+        <div style="margin-bottom:8px;"><span class="tag-xp" style="margin-left:8px;">${q.lvl}</span><strong>${qi + 1}. ${q.q}</strong></div>
+        ${q.opts.map((o, oi) => `<div class="quiz-opt" data-q="${qi}" data-o="${oi}">${o.t}</div>`).join("")}
+      `;
+      list.appendChild(box);
+    });
+
+    list.addEventListener("click", e => {
+      const el = e.target.closest(".quiz-opt");
+      if (!el) return;
+      const qi = +el.dataset.q, oi = +el.dataset.o;
+      pool[qi].chosen = oi;
+      list.querySelectorAll(`.quiz-opt[data-q="${qi}"]`).forEach(x => x.classList.remove("selected"));
+      el.classList.add("selected");
+      playSfx(520, 0.04);
+    });
+
+    const timer = setInterval(() => {
+      rem -= 1;
+      const cd = document.getElementById("mcq-cd");
+      if (!cd) { clearInterval(timer); return; }
+      cd.textContent = fmtDur(Math.max(0, rem));
+      if (rem <= 0) { clearInterval(timer); submitMcq(); }
+    }, 1000);
+
+    function submitMcq() {
+      clearInterval(timer);
+      let correct = 0;
+      const items = pool.map(q => {
+        const isRight = q.chosen >= 0 && q.opts[q.chosen].ok;
+        if (isRight) correct += 1;
+        return { lvl: q.lvl, q: q.q, isRight, correctText: q.opts.find(o => o.ok).t, exp: q.exp };
+      });
+      const duration = Math.round((Date.now() - startTs) / 1000);
+      state.examSeconds += duration;
+      state.mcqLocked = true;
+      state.mcqResult = { correct, total: pool.length, percent: Math.round((correct / pool.length) * 100), duration, items };
+      saveState();
+      awardXP("mcqExam", "آزمون تستی سه‌سطحی");
+      renderMcqExam(container);
+    }
+    document.getElementById("btn-mcq-fin").addEventListener("click", submitMcq);
+  }
+}
+
+/* ==========================================================================
+   ۱۱. موتور تصحیح هوشمند تشریحی و نیمه‌تشریحی
+   ========================================================================== */
+function normDigits(s) {
+  const fa = "۰۱۲۳۴۵۶۷۸۹", ar = "٠١٢٣٤٥٦٧٨٩";
+  return String(s || "").replace(/[۰-۹]/g, d => fa.indexOf(d)).replace(/[٠-٩]/g, d => ar.indexOf(d));
+}
+function normPersian(s) {
+  return normDigits(s).replace(/ي/g, "ی").replace(/ك/g, "ک").replace(/‌/g, " ")
+    .replace(/[،؛؟.,!()\-_/\\]/g, " ").replace(/\s+/g, " ").trim().toLowerCase();
+}
+function lev(a, b) {
+  if (a === b) return 0;
+  if (!a.length) return b.length;
+  if (!b.length) return a.length;
+  const dp = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+  for (let j = 0; j <= b.length; j++) dp[0][j] = j;
+  for (let i = 1; i <= a.length; i++) {
+    for (let j = 1; j <= b.length; j++) {
+      dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+  }
+  return dp[a.length][b.length];
+}
+function matchConcept(normText, syns) {
+  const words = normText.split(" ");
+  for (const raw of syns) {
+    const s = normPersian(raw);
+    if (normText.includes(s)) return true;
+    if (!s.includes(" ") && s.length >= 4) {
+      for (const w of words) {
+        if (Math.abs(w.length - s.length) <= 1 && lev(w, s) <= 1) return true;
+      }
+    }
+  }
+  return false;
+}
+function roundQuarterUp(x) { return Math.ceil(x * 4) / 4; }
+
+const DESC_BANK = [
+  {
+    id: "dq1", max: 2,
+    q: "تفاوت نیروی محرکه الکتریکی (ε) با اختلاف پتانسیل دو سر مولد (V) را توضیح دهید و بنویسید در چه صورتی این دو با هم برابر می‌شوند؟",
+    criteria: [
+      { lbl: "تعریف یا نقش ε (کار بر واحد بار)", w: 0.7, syns: ["کار بر واحد بار", "انرژی به واحد بار", "w/q", "مدار باز"] },
+      { lbl: "رابطه V = ε − Ir و افت پتانسیل درونی", w: 0.7, syns: ["v=ε-ir", "v = e - ir", "افت پتانسیل", "مقاومت درونی", "کمتر از"] },
+      { lbl: "شرط برابری (مدار باز / I=0 یا r=0)", w: 0.6, syns: ["مدار باز", "جریان صفر", "i=0", "r=0", "ایده‌آل", "ایده آل"] }
+    ]
+  },
+  {
+    id: "dq2", max: 2,
+    q: "مولدی با ε = 15 V و r = 1 Ω به مقاومت خارجی R = 4 Ω بسته شده است. جریان مدار، اختلاف پتانسیل دو سر مولد و بازده مولد را محاسبه کنید.",
+    criteria: [
+      { lbl: "محاسبه جریان I = 3 A", w: 0.7, syns: ["3 آمپر", "3a", "3 a", "i=3", "3"] },
+      { lbl: "محاسبه ولتاژ V = 12 V", w: 0.65, syns: ["12 ولت", "12v", "12 v", "v=12", "12"] },
+      { lbl: "محاسبه بازده 80 درصد", w: 0.65, syns: ["80", "80%", "80 درصد", "0.8"] }
+    ]
+  },
+  {
+    id: "dq3", max: 2,
+    q: "چرا در یک مولد واقعی با ε و r ثابت، بیشینه توان خروجی در R = r رخ می‌دهد و بازده در این حالت چند درصد است؟",
+    criteria: [
+      { lbl: "شرط برابری مقاومت خارجی و درونی (R = r)", w: 1, syns: ["r=r", "برابر مقاومت درونی", "مقاومت خارجی برابر درونی"] },
+      { lbl: "مقدار بازده ۵۰ درصد", w: 1, syns: ["50", "50%", "50 درصد", "نصف", "0.5"] }
+    ]
+  },
+  {
+    id: "dq4", max: 2,
+    q: "دو مقاومت 6 Ω و 3 Ω را یک‌بار متوالی و یک‌بار موازی می‌بندیم. مقاومت معادل در هر حالت چقدر است؟",
+    criteria: [
+      { lbl: "مقاومت معادل متوالی 9 Ω", w: 1, syns: ["9", "9 اهم", "9ω", "نه"] },
+      { lbl: "مقاومت معادل موازی 2 Ω", w: 1, syns: ["2", "2 اهم", "2ω", "دو"] }
+    ]
+  }
+];
+
+function renderDescriptiveExam(container) {
+  if (state.descLocked && state.descResult) {
+    const r = state.descResult;
+    container.innerHTML = `
+      <div class="glass" style="padding:22px;">
+        <h2 style="font-size:1.25rem; color:var(--emerald);">نتیجه آزمون تشریحی هوشمند</h2>
+        <div class="callout-ok callout" style="margin-top:12px;">نمره کسب‌شده: <strong>${r.score} از ${r.max}</strong></div>
+        <div style="display:grid; gap:10px; margin-top:12px;">
+          ${r.details.map((d, i) => `
+            <div class="glass-soft" style="padding:14px;">
+              <strong>سؤال ${i + 1}: ${d.score} از ${d.max}</strong>
+              <p style="font-size:0.86rem; color:#cbd5e1; margin-top:6px;">${d.fb}</p>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  container.innerHTML = `
+    <div class="glass" style="padding:22px;">
+      <h2 style="font-size:1.25rem; color:var(--cyan); margin-bottom:10px;">آزمون تشریحی هوشمند</h2>
+      <p style="font-size:0.86rem; color:var(--muted); margin-bottom:14px;">پاسخ خود را با کیبورد کامل (متن فارسی، فرمول و عدد) بنویسید. موتور تصحیح هوشمند، مراحل و مفاهیم صحیح شما را به‌صورت جزئی ارزیابی می‌کند.</p>
+      ${DESC_BANK.map((q, i) => `
+        <div class="glass-soft" style="padding:14px; margin-bottom:12px;">
+          <label style="display:block; font-weight:700; margin-bottom:8px;">${i + 1}. ${q.q} (${q.max} نمره)</label>
+          <textarea id="ans-${q.id}" placeholder="پاسخ تشریحی خود را اینجا بنویسید..."></textarea>
+        </div>
+      `).join("")}
+      <button class="btn btn-emerald" id="btn-desc-fin" style="width:100%;">ثبت و تصحیح هوشمند (+${APP_CONFIG.xpValues.descriptiveExam} XP)</button>
+    </div>
+  `;
+
+  document.getElementById("btn-desc-fin").addEventListener("click", () => {
+    let total = 0, maxT = 0;
+    const details = DESC_BANK.map(q => {
+      const norm = normPersian(document.getElementById(`ans-${q.id}`).value);
+      let s = 0, hit = [], miss = [];
+      q.criteria.forEach(c => {
+        if (matchConcept(norm, c.syns)) { s += c.w; hit.push(c.lbl); }
+        else miss.push(c.lbl);
+      });
+      const finalS = Math.min(q.max, roundQuarterUp(s));
+      total += finalS; maxT += q.max;
+      const fb = (hit.length ? `مفاهیم صحیح: ${hit.join("، ")}. ` : "") +
+                 (miss.length ? `پیشنهاد اصلاح: به «${miss.join("» و «")}» اشاره کنید.` : "پاسخ کامل و استاندارد است.");
+      return { score: finalS, max: q.max, fb };
+    });
+    state.descLocked = true;
+    state.descResult = { score: total, max: maxT, details };
+    saveState();
+    awardXP("descriptiveExam", "آزمون تشریحی هوشمند");
+    renderDescriptiveExam(container);
+  });
+}
+
+function renderSemiExam(container) {
+  if (state.semiLocked && state.semiResult) {
+    container.innerHTML = `
+      <div class="glass" style="padding:22px;">
+        <h2 style="font-size:1.25rem; color:var(--emerald);">نتیجه آزمون نیمه‌تشریحی</h2>
+        <div class="callout-ok callout" style="margin-top:12px;">نمره کسب‌شده: <strong>${state.semiResult.score} از ${state.semiResult.max}</strong></div>
+      </div>
+    `;
+    return;
+  }
+
+  container.innerHTML = `
+    <div class="glass" style="padding:22px;">
+      <h2 style="font-size:1.25rem; color:var(--cyan); margin-bottom:14px;">آزمون نیمه‌تشریحی</h2>
+      <div style="display:grid; gap:14px;">
+        <div class="glass-soft" style="padding:14px;">
+          <label style="display:block; margin-bottom:6px;">۱. (جای خالی) در مدار بسته، اگر مقاومت خارجی صفر شود (<span class="math-inline">R = 0</span>)، پدیده ............ رخ می‌دهد.</label>
+          <input type="text" id="sm-1" placeholder="پاسخ را بنویسید">
+        </div>
+        <div class="glass-soft" style="padding:14px;">
+          <label style="display:block; margin-bottom:6px;">۲. (پاسخ کوتاه) ولت‌سنج به‌صورت متوالی در مدار بسته می‌شود یا موازی؟</label>
+          <input type="text" id="sm-2" placeholder="پاسخ را بنویسید">
+        </div>
+        <div class="glass-soft" style="padding:14px;">
+          <label style="display:block; margin-bottom:6px;">۳. (وصل‌کردنی) کدام عبارت به «اتصال موازی مقاومت‌ها» مربوط است؟</label>
+          <select id="sm-3">
+            <option value="">انتخاب کنید...</option>
+            <option value="ok">اختلاف پتانسیل دو سر همه مقاومت‌ها برابر است</option>
+            <option value="no1">جریان در همه مقاومت‌ها برابر است</option>
+            <option value="no2">مقاومت معادل از بزرگ‌ترین مقاومت بزرگ‌تر است</option>
+          </select>
+        </div>
+        <div class="glass-soft" style="padding:14px;">
+          <label style="display:block; margin-bottom:6px;">۴. (ترتیب مراحل محاسبه بازده مولد) ترتیب صحیح را انتخاب کنید:</label>
+          <select id="sm-4">
+            <option value="">انتخاب کنید...</option>
+            <option value="ok">ابتدا یافتن جریان I = ε/(R+r)، سپس V = ε − Ir و در نهایت η = V/ε</option>
+            <option value="no1">ابتدا ضرب R در r و سپس تقسیم بر ε</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn btn-emerald" id="btn-semi-fin" style="width:100%; margin-top:16px;">ثبت نهایی آزمون نیمه‌تشریحی (+${APP_CONFIG.xpValues.semiExam} XP)</button>
+    </div>
+  `;
+
+  document.getElementById("btn-semi-fin").addEventListener("click", () => {
+    let sc = 0;
+    if (matchConcept(normPersian(document.getElementById("sm-1").value), ["اتصال کوتاه"])) sc += 1;
+    if (matchConcept(normPersian(document.getElementById("sm-2").value), ["موازی"])) sc += 1;
+    if (document.getElementById("sm-3").value === "ok") sc += 1;
+    if (document.getElementById("sm-4").value === "ok") sc += 1;
+    state.semiLocked = true;
+    state.semiResult = { score: sc, max: 4 };
+    saveState();
+    awardXP("semiExam", "آزمون نیمه‌تشریحی");
+    renderSemiExam(container);
+  });
+}
+
+/* ==========================================================================
+   ۱۲. ماژول‌های ۱۰، ۱۱، ۱۲: تکالیف، گزارش پیشرفت و ثبت گزارش در Supabase
+   ========================================================================== */
+function renderHomework(container) {
+  container.innerHTML = `
+    <div class="glass" style="padding:22px; display:grid; gap:18px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <h2 style="font-size:1.25rem; color:var(--cyan);">تکالیف، فایل‌ها و اطلاعیه‌ها</h2>
+        <button class="btn btn-emerald btn-sm" id="btn-hw-ok" ${state.awarded.homework ? "disabled" : ""}>
+          ${state.awarded.homework ? "مطالعه ثبت شد ✓" : `تأیید مطالعه (+${APP_CONFIG.xpValues.homework} XP)`}
+        </button>
+      </div>
+      <div>
+        <h3 style="font-size:1.02rem; margin-bottom:8px;">تکالیف رسمی جلسه</h3>
+        ${APP_CONFIG.homeworkItems.map(h => `<div class="glass-soft" style="padding:12px; margin-bottom:8px;"><strong>${h.title}</strong><p style="font-size:0.86rem; color:#cbd5e1; margin-top:4px;">${h.desc}</p></div>`).join("")}
+      </div>
+      <div>
+        <h3 style="font-size:1.02rem; margin-bottom:8px;">جزوات و فایل‌های جلسه</h3>
+        ${APP_CONFIG.sessionFiles.map(f => `<div class="glass-soft" style="padding:12px; margin-bottom:8px;"><strong>📄 ${f.title}</strong><p style="font-size:0.84rem; color:var(--muted);">${f.desc}</p></div>`).join("")}
+      </div>
+      <div>
+        <h3 style="font-size:1.02rem; color:var(--amber); margin-bottom:8px;">اطلاعیه‌های کلاس</h3>
+        ${APP_CONFIG.announcements.map(a => `<div class="callout-warn callout"><strong>${a.title}</strong> <span style="font-size:0.78rem; color:var(--muted);">(${a.date})</span><p style="font-size:0.86rem; margin-top:4px;">${a.body}</p></div>`).join("")}
+      </div>
+    </div>
+  `;
+  document.getElementById("btn-hw-ok").addEventListener("click", () => {
+    awardXP("homework", "تکالیف و اطلاعیه‌ها");
+    const b = document.getElementById("btn-hw-ok");
+    b.disabled = true; b.textContent = "مطالعه ثبت شد ✓";
+  });
+}
+
+function renderProgress(container) {
+  const { badges, achievements } = computeBadges();
+  const prog = getProgress();
+  container.innerHTML = `
+    <div class="glass" style="padding:22px;">
+      <h2 style="font-size:1.25rem; color:var(--cyan); margin-bottom:14px;">گزارش پیشرفت و دستاوردهای شخصی</h2>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:12px; margin-bottom:16px;">
+        <div class="glass-soft" style="padding:14px;"><div style="font-size:0.78rem; color:var(--muted);">درصد یادگیری</div><strong style="font-size:1.2rem; color:var(--cyan);">${prog}%</strong></div>
+        <div class="glass-soft" style="padding:14px;"><div style="font-size:0.78rem; color:var(--muted);">مجموع XP / سطح</div><strong>${state.xp} XP (سطح ${getLevel()})</strong></div>
+        <div class="glass-soft" style="padding:14px;"><div style="font-size:0.78rem; color:var(--muted);">زمان مطالعه</div><strong>${fmtDur(state.studySeconds)}</strong></div>
+        <div class="glass-soft" style="padding:14px;"><div style="font-size:0.78rem; color:var(--muted);">زمان آزمون</div><strong>${fmtDur(state.examSeconds)}</strong></div>
+      </div>
+      <div class="glass-soft" style="padding:14px; margin-bottom:16px;">
+        <strong style="display:block; margin-bottom:8px;">نمودار تسلط بر بخش‌ها</strong>
+        <canvas id="prog-chart" style="width:100%; height:170px; display:block;"></canvas>
+      </div>
+      <div style="margin-bottom:14px;">
+        <strong style="display:block; margin-bottom:8px;">نشان‌ها (Badges) و دستاوردها (Achievements):</strong>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          ${badges.length ? badges.map(b => `<span class="tag-done">🏅 ${b}</span>`).join("") : `<span style="font-size:0.86rem; color:var(--muted);">با تکمیل فعالیت‌ها نشان‌های شما ثبت می‌شود.</span>`}
+          ${achievements.map(a => `<span class="pill" style="color:#fbbf24;">★ ${a}</span>`).join("")}
+        </div>
+      </div>
+      <div class="callout">
+        <strong>چالش سریع روزانه:</strong> اگر دو مقاومت ۴ اهمی به‌طور موازی بسته شوند، مقاومت معادل چند اهم است؟
+        <div style="display:flex; gap:8px; margin-top:8px;">
+          <input type="text" id="daily-in" placeholder="پاسخ را بنویسید">
+          <button class="btn btn-primary btn-sm" id="btn-daily">بررسی</button>
+        </div>
+        <div id="daily-out" style="font-size:0.84rem; margin-top:6px;"></div>
+      </div>
+    </div>
+  `;
+
+  // رسم نمودار میله‌ای روی Canvas
+  const c = document.getElementById("prog-chart"), ctx = c.getContext("2d");
+  c.width = c.clientWidth; c.height = 170;
+  const bars = [
+    { lbl: "آموزش", v: state.awarded.lesson ? 100 : 0 },
+    { lbl: "خلاصه", v: state.awarded.summary ? 100 : 0 },
+    { lbl: "آزمایشگاه", v: state.awarded.lab ? 100 : 0 },
+    { lbl: "تستی", v: state.mcqResult ? state.mcqResult.percent : 0 },
+    { lbl: "تشریحی", v: state.descResult ? Math.round((state.descResult.score / state.descResult.max) * 100) : 0 },
+    { lbl: "نیمه‌تشریحی", v: state.semiResult ? Math.round((state.semiResult.score / state.semiResult.max) * 100) : 0 }
+  ];
+  const bw = Math.min(48, (c.width - 40) / bars.length - 12);
+  bars.forEach((b, i) => {
+    const x = 24 + i * ((c.width - 48) / bars.length);
+    const bh = (b.v / 100) * 115;
+    ctx.fillStyle = "rgba(34, 211, 238, 0.78)";
+    ctx.fillRect(x, 135 - bh, bw, bh);
+    ctx.fillStyle = "#e2e8f0"; ctx.font = "11px Tahoma";
+    ctx.fillText(`${b.v}%`, x + 4, 130 - bh);
+    ctx.fillStyle = "#94a3b8";
+    ctx.fillText(b.lbl, x, 155);
+  });
+
+  document.getElementById("btn-daily").addEventListener("click", () => {
+    const v = normPersian(document.getElementById("daily-in").value);
+    const out = document.getElementById("daily-out");
+    if (v.includes("2") || v.includes("دو")) {
+      state.dailyDone = true; saveState();
+      out.innerHTML = `<span style="color:#34d399;">پاسخ صحیح است (R_T = 4 / 2 = 2 Ω).</span>`;
+      playSfx(740, 0.08);
+    } else {
+      out.innerHTML = `<span style="color:#fbbf24;">نادرست است؛ برای دو مقاومت یکسان موازی داریم R_T = R / 2.</span>`;
+    }
+  });
+}
+
+function buildDetailsString() {
+  const { badges, achievements } = computeBadges();
+  const nowIso = new Date().toISOString();
+  const mcq = state.mcqResult ? `${state.mcqResult.correct}/${state.mcqResult.total} (${state.mcqResult.percent}%)` : "انجام نشده";
+  const desc = state.descResult ? `${state.descResult.score}/${state.descResult.max}` : "انجام نشده";
+  const semi = state.semiResult ? `${state.semiResult.score}/${state.semiResult.max}` : "انجام نشده";
+  return [
+    `زمان ورود: ${fmtFaTime(state.firstLoginAt)}`,
+    `زمان خروج: ${fmtFaTime(nowIso)}`,
+    `مدت حضور: ${fmtDur(state.studySeconds)}`,
+    `تعداد دفعات ورود: ${state.loginCount}`,
+    `بخش‌های مشاهده‌شده: ${state.viewedList.join("، ") || "موردی ثبت نشده"}`,
+    `آزمایشگاه: ${state.awarded.lab ? "انجام شده" : "انجام نشده"}`,
+    `آزمون تستی: ${mcq}`,
+    `آزمون تشریحی: ${desc}`,
+    `آزمون نیمه‌تشریحی: ${semi}`,
+    `XP کل: ${state.xp} از ${TOTAL_MAX_XP}`,
+    `درصد پیشرفت: ${getProgress()}%`,
+    `تعداد Badge: ${badges.length}`,
+    `تعداد Achievement: ${achievements.length}`,
+    `زمان ثبت گزارش: ${fmtFaTime(nowIso)}`
+  ].join(" | ");
+}
+
+function renderReport(container) {
+  const { badges, achievements } = computeBadges();
+  const prog = getProgress();
+  container.innerHTML = `
+    <div class="glass" style="padding:24px;">
+      <h2 style="font-size:1.3rem; color:var(--cyan); margin-bottom:14px;">ثبت گزارش</h2>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(195px, 1fr)); gap:12px; margin-bottom:16px;">
+        <div class="glass-soft" style="padding:14px;"><div style="font-size:0.78rem; color:var(--muted);">نام دانش‌آموز</div><strong>${state.studentName}</strong></div>
+        <div class="glass-soft" style="padding:14px;"><div style="font-size:0.78rem; color:var(--muted);">مجموع XP</div><strong>${state.xp} از ${TOTAL_MAX_XP}</strong></div>
+        <div class="glass-soft" style="padding:14px;"><div style="font-size:0.78rem; color:var(--muted);">درصد پیشرفت</div><strong>${prog}%</strong></div>
+        <div class="glass-soft" style="padding:14px;"><div style="font-size:0.78rem; color:var(--muted);">مدت حضور و مطالعه</div><strong>${fmtDur(state.studySeconds)}</strong></div>
+        <div class="glass-soft" style="padding:14px;"><div style="font-size:0.78rem; color:var(--muted);">نشان و دستاورد</div><strong>${badges.length} Badge | ${achievements.length} Achievement</strong></div>
+      </div>
+      <div class="glass-soft" style="padding:14px; margin-bottom:16px; font-size:0.88rem;">
+        <div><strong>بخش‌های مشاهده‌شده:</strong> ${state.viewedList.join("، ") || "ثبت نشده"}</div>
+        <div style="margin-top:6px;"><strong>آزمون تستی:</strong> ${state.mcqResult ? `${state.mcqResult.correct}/${state.mcqResult.total} (${state.mcqResult.percent}%)` : "انجام نشده"}</div>
+        <div style="margin-top:6px;"><strong>آزمون تشریحی:</strong> ${state.descResult ? `${state.descResult.score}/${state.descResult.max}` : "انجام نشده"}</div>
+        <div style="margin-top:6px;"><strong>آزمون نیمه‌تشریحی:</strong> ${state.semiResult ? `${state.semiResult.score}/${state.semiResult.max}` : "انجام نشده"}</div>
+      </div>
+      <div id="rep-status"></div>
+      <button class="btn btn-emerald" id="btn-send-rep" style="width:100%; font-size:1.04rem; padding:15px;" ${state.reportSent ? "disabled" : ""}>
+        ${state.reportSent ? "گزارش نهایی ثبت و ارسال شده است ✓" : "ثبت و ارسال گزارش"}
+      </button>
+      <div id="rep-fallback" style="display:none; margin-top:12px;">
+        <textarea id="rep-copy-txt" readonly style="min-height:80px; font-size:0.82rem;"></textarea>
+        <button class="btn btn-outline btn-sm" id="btn-copy-rep" style="margin-top:8px;">کپی متن گزارش</button>
+      </div>
+    </div>
+  `;
+
+  if (state.reportSent) {
+    document.getElementById("rep-status").innerHTML = `<div class="callout-ok callout">گزارش شما در تاریخ ${fmtFaTime(state.reportSentAt)} با موفقیت در سامانه ثبت شده است.</div>`;
+    return;
+  }
+
+  document.getElementById("btn-send-rep").addEventListener("click", async () => {
+    const btn = document.getElementById("btn-send-rep");
+    const st = document.getElementById("rep-status");
+    btn.disabled = true; btn.textContent = "در حال ارسال گزارش...";
+    const detailsText = buildDetailsString();
+    const payload = {
+      Student_name: state.studentName,
+      School_name: `${APP_CONFIG.grade} - ${APP_CONFIG.schoolName}`,
+      Subject: APP_CONFIG.subject,
+      Score: parseFloat(state.xp.toFixed(2)),
+      Total_score: parseInt(TOTAL_MAX_XP, 10),
+      Details: detailsText
+    };
+    try {
+      const res = await fetch(`${APP_CONFIG.supabaseUrl}/rest/v1/${APP_CONFIG.supabaseTable}`, {
+        method: "POST",
+        headers: {
+          "apikey": APP_CONFIG.supabaseKey,
+          "Authorization": `Bearer ${APP_CONFIG.supabaseKey}`,
+          "Content-Type": "application/json",
+          "Prefer": "return=representation"
+        },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) throw new Error(`کد خطا ${res.status}`);
+      state.reportSent = true;
+      state.reportSentAt = new Date().toISOString();
+      saveState();
+      btn.textContent = "گزارش نهایی ثبت و ارسال شده است ✓";
+      st.innerHTML = `<div class="callout-ok callout">گزارش عملکرد شما با موفقیت در پایگاه داده ثبت شد.</div>`;
+      toast("گزارش نهایی با موفقیت ارسال شد.", "#10b981");
+    } catch (err) {
+      btn.disabled = false; btn.textContent = "ثبت و ارسال گزارش";
+      st.innerHTML = `<div class="callout-err callout">خطا در ارسال گزارش (${err.message}). اتصال اینترنت را بررسی کرده و مجدداً تلاش کنید یا متن گزارش زیر را کپی نمایید.</div>`;
+      document.getElementById("rep-fallback").style.display = "block";
+      document.getElementById("rep-copy-txt").value = `${payload.Student_name} | ${payload.School_name} | ${payload.Subject} | امتیاز: ${payload.Score}/${payload.Total_score} | ${payload.Details}`;
+    }
+  });
+
+  document.getElementById("btn-copy-rep").addEventListener("click", () => {
+    const ta = document.getElementById("rep-copy-txt");
+    ta.select();
+    document.execCommand("copy");
+    toast("متن گزارش کپی شد.", "#22d3ee");
+  });
+}
+
+/* ==========================================================================
+   راه‌اندازی اولیه
+   ========================================================================== */
+window.onload = function () {
+  bindSecretTrigger("secret-lock-icon");
+  bindSecretTrigger("secret-footer-ver");
+  initLockScreen();
+};
+</script>
+</body>
+</html>
+```
