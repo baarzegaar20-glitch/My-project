@@ -1,0 +1,2109 @@
+```html
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<title>سامانه آموزشی فیزیک دهم | دبیرستان رستمانی طبل</title>
+<style>
+  :root {
+    --bg: #050814;
+    --card: rgba(15, 23, 42, 0.8);
+    --soft: rgba(15, 23, 42, 0.56);
+    --border: rgba(148, 163, 184, 0.18);
+    --cyan: #22d3ee;
+    --violet: #a855f7;
+    --emerald: #10b981;
+    --amber: #f59e0b;
+    --rose: #f43f5e;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --r-lg: 20px;
+    --r-md: 14px;
+    --r-sm: 10px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    width: 100%;
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Vazirmatn', 'IRANSans', 'Segoe UI', Tahoma, Arial, sans-serif;
+    line-height: 1.78;
+    overflow-x: hidden;
+    scroll-behavior: smooth;
+  }
+
+  #bg-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .app-shell { position: relative; z-index: 2; min-height: 100vh; width: 100%; }
+
+  .glass {
+    background: var(--card);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.42), 0 0 24px rgba(34, 211, 238, 0.09);
+  }
+  .glass-soft {
+    background: var(--soft);
+    border: 1px solid rgba(148, 163, 184, 0.15);
+    border-radius: var(--r-md);
+  }
+
+  /* دکمه‌ها با افکت موجی */
+  .btn {
+    position: relative;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 20px;
+    border-radius: var(--r-md);
+    border: 1px solid transparent;
+    font-family: inherit;
+    font-size: 0.94rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.18s, filter 0.2s, box-shadow 0.2s, border-color 0.2s;
+    color: #fff;
+    user-select: none;
+    min-height: 46px;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn:disabled { opacity: 0.52; cursor: not-allowed; filter: grayscale(0.4); }
+  .btn-primary {
+    background: linear-gradient(135deg, #0ea5e9, #7c3aed);
+    box-shadow: 0 6px 20px rgba(14, 165, 233, 0.32);
+  }
+  .btn-primary:hover:not(:disabled) { filter: brightness(1.08); box-shadow: 0 8px 26px rgba(124, 58, 237, 0.42); }
+  .btn-emerald {
+    background: linear-gradient(135deg, #059669, #10b981);
+    box-shadow: 0 6px 20px rgba(16, 185, 129, 0.3);
+  }
+  .btn-emerald:hover:not(:disabled) { filter: brightness(1.08); }
+  .btn-danger { background: linear-gradient(135deg, #e11d48, #be123c); }
+  .btn-outline {
+    background: rgba(30, 41, 59, 0.72);
+    border-color: rgba(148, 163, 184, 0.3);
+    color: var(--text);
+  }
+  .btn-outline:hover:not(:disabled) { border-color: var(--cyan); color: var(--cyan); }
+  .btn-sm { padding: 8px 14px; font-size: 0.84rem; min-height: 38px; }
+
+  /* ورودی‌ها — کیبورد کامل متن و عدد */
+  input[type="text"], textarea, select {
+    width: 100%;
+    background: rgba(7, 12, 26, 0.9);
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    border-radius: var(--r-sm);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 0.95rem;
+    padding: 12px 14px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  input[type="text"]:focus, textarea:focus, select:focus {
+    border-color: var(--cyan);
+    box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.16);
+  }
+  textarea { min-height: 112px; resize: vertical; line-height: 1.8; }
+
+  /* فرمول‌های ریاضی استاندارد */
+  .math-box {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    direction: ltr;
+    unicode-bidi: isolate;
+    font-family: 'Cambria Math', 'Times New Roman', Georgia, serif;
+    font-size: 1.16rem;
+    font-weight: 600;
+    color: #e0f2fe;
+    background: rgba(14, 165, 233, 0.1);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    padding: 8px 16px;
+    border-radius: 12px;
+    margin: 8px 4px;
+  }
+  .math-inline {
+    display: inline-flex;
+    align-items: center;
+    direction: ltr;
+    unicode-bidi: isolate;
+    font-family: 'Cambria Math', 'Times New Roman', Georgia, serif;
+    font-weight: 600;
+    color: #7dd3fc;
+    padding: 0 3px;
+  }
+  .frac {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    vertical-align: middle;
+    margin: 0 3px;
+    line-height: 1.15;
+  }
+  .frac .num { border-bottom: 1.5px solid currentColor; padding: 0 5px 2px; font-size: 0.92em; }
+  .frac .den { padding: 2px 5px 0; font-size: 0.92em; }
+  .math-box sub, .math-inline sub { font-size: 0.72em; vertical-align: sub; }
+  .math-box sup, .math-inline sup { font-size: 0.72em; vertical-align: super; }
+
+  /* صفحه قفل */
+  #lock-screen {
+    min-height: 100vh;
+    overflow-y: auto;
+    padding: 24px 16px 52px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .lock-wrap { width: 100%; max-width: 740px; margin: auto; display: flex; flex-direction: column; gap: 18px; }
+  .lock-emblem {
+    width: 86px; height: 86px; margin: 0 auto 12px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(34, 211, 238, 0.22), rgba(15, 23, 42, 0.94));
+    border: 2px solid rgba(34, 211, 238, 0.45);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; box-shadow: 0 0 28px rgba(34, 211, 238, 0.22);
+    transition: transform 0.15s;
+  }
+  .lock-emblem:active { transform: scale(0.92); }
+  .cd-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; direction: ltr; margin: 16px 0; }
+  .cd-cell {
+    background: rgba(7, 12, 26, 0.82);
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    border-radius: 14px;
+    padding: 14px 6px;
+    text-align: center;
+  }
+  .cd-val { font-size: 1.85rem; font-weight: 800; color: var(--cyan); font-variant-numeric: tabular-nums; }
+  .cd-lbl { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+
+  /* صفحه ورود */
+  #login-screen {
+    min-height: 100vh;
+    padding: 24px 16px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+  .login-card { width: 100%; max-width: 490px; padding: 28px 24px; }
+
+  /* داشبورد */
+  #dashboard-screen { display: none; min-height: 100vh; padding-bottom: 48px; }
+  .topbar {
+    position: sticky; top: 0; z-index: 30;
+    background: rgba(5, 8, 20, 0.88);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px;
+  }
+  .topbar-inner {
+    max-width: 1260px; margin: 0 auto;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 12px; border-radius: 999px;
+    font-size: 0.82rem; font-weight: 600;
+    background: rgba(30, 41, 59, 0.78);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+  }
+  .container { max-width: 1260px; margin: 0 auto; padding: 20px 16px; }
+
+  .modules-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 16px;
+    margin-top: 18px;
+  }
+  .module-card {
+    padding: 20px;
+    cursor: pointer;
+    display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+    transition: transform 0.22s, border-color 0.22s, box-shadow 0.22s;
+  }
+  .module-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(34, 211, 238, 0.52);
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.48), 0 0 22px rgba(34, 211, 238, 0.16);
+  }
+  .mod-icon {
+    width: 48px; height: 48px; border-radius: 14px;
+    display: flex; align-items: center; justify-content: center; font-size: 1.45rem;
+    background: rgba(34, 211, 238, 0.12);
+    border: 1px solid rgba(34, 211, 238, 0.25);
+  }
+  .tag-done {
+    font-size: 0.76rem; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+    background: rgba(16, 185, 129, 0.16); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35);
+  }
+  .tag-xp {
+    font-size: 0.76rem; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+    background: rgba(148, 163, 184, 0.14); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.26);
+  }
+
+  #module-view { display: none; animation: fadeIn 0.28s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+  .tab-btn {
+    padding: 9px 15px; border-radius: 12px;
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    background: rgba(15, 23, 42, 0.72);
+    color: var(--muted); font-family: inherit; font-size: 0.86rem; font-weight: 600;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .tab-btn.active {
+    background: linear-gradient(135deg, rgba(14, 165, 233, 0.28), rgba(168, 85, 247, 0.28));
+    color: #fff; border-color: var(--cyan);
+  }
+
+  .callout {
+    padding: 14px 16px; border-radius: 12px; margin: 12px 0;
+    border-right: 4px solid var(--cyan); background: rgba(14, 165, 233, 0.08);
+  }
+  .callout-ok { border-right-color: var(--emerald); background: rgba(16, 185, 129, 0.08); }
+  .callout-warn { border-right-color: var(--amber); background: rgba(245, 158, 11, 0.08); }
+  .callout-err { border-right-color: var(--rose); background: rgba(244, 63, 94, 0.08); }
+
+  .table-wrap { overflow-x: auto; margin: 12px 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.89rem; min-width: 520px; }
+  th, td { padding: 11px 12px; border: 1px solid rgba(148, 163, 184, 0.2); text-align: right; }
+  th { background: rgba(34, 211, 238, 0.14); color: #e0f2fe; }
+  tr:nth-child(even) td { background: rgba(15, 23, 42, 0.45); }
+
+  /* فلش‌کارت سه‌بعدی */
+  .flip-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(235px, 1fr)); gap: 14px; }
+  .flip-card { perspective: 1000px; height: 192px; cursor: pointer; }
+  .flip-inner { position: relative; width: 100%; height: 100%; transition: transform 0.6s; transform-style: preserve-3d; }
+  .flip-card.flipped .flip-inner { transform: rotateY(180deg); }
+  .flip-front, .flip-back {
+    position: absolute; inset: 0; backface-visibility: hidden; border-radius: 16px; padding: 16px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+    border: 1px solid rgba(56, 189, 248, 0.28);
+  }
+  .flip-front { background: linear-gradient(145deg, rgba(15, 23, 42, 0.94), rgba(30, 41, 59, 0.86)); }
+  .flip-back { background: linear-gradient(145deg, rgba(14, 116, 144, 0.38), rgba(46, 16, 101, 0.92)); transform: rotateY(180deg); }
+
+  /* آزمایشگاه */
+  .lab-box {
+    width: 100%; border-radius: 16px; overflow: hidden;
+    border: 1px solid rgba(56, 189, 248, 0.32); background: #070d1a;
+    touch-action: none;
+  }
+  canvas.lab-canvas { display: block; width: 100%; height: 340px; }
+  .sliders { display: grid; grid-template-columns: repeat(auto-fit, minmax(205px, 1fr)); gap: 12px; margin-top: 14px; }
+  .slider-card {
+    background: rgba(15, 23, 42, 0.72); border: 1px solid rgba(148, 163, 184, 0.18);
+    border-radius: 12px; padding: 12px;
+  }
+  input[type="range"] { width: 100%; accent-color: var(--cyan); margin-top: 8px; }
+
+  /* گزینه‌های آزمون */
+  .quiz-opt {
+    display: flex; align-items: center; gap: 10px; padding: 12px 14px;
+    border-radius: 12px; border: 1px solid rgba(148, 163, 184, 0.22);
+    background: rgba(15, 23, 42, 0.65); cursor: pointer; margin-bottom: 9px; transition: all 0.2s;
+  }
+  .quiz-opt:hover { border-color: var(--cyan); }
+  .quiz-opt.selected { border-color: var(--cyan); background: rgba(34, 211, 238, 0.16); }
+
+  .progress-bar { width: 100%; height: 10px; background: rgba(30, 41, 59, 0.9); border-radius: 999px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--cyan), var(--violet)); border-radius: 999px; transition: width 0.5s ease; }
+
+  /* مودال و پیام */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(2, 6, 23, 0.82); backdrop-filter: blur(8px);
+    z-index: 100; display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box { width: 100%; max-width: 440px; padding: 24px; }
+
+  #toast-wrap {
+    position: fixed; bottom: 20px; left: 20px; z-index: 120;
+    display: flex; flex-direction: column; gap: 8px; max-width: 340px;
+  }
+  .toast {
+    background: rgba(15, 23, 42, 0.96); border: 1px solid var(--cyan); color: #fff;
+    padding: 12px 16px; border-radius: 12px; font-size: 0.86rem;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45); animation: fadeIn 0.22s ease;
+  }
+
+  @media (max-width: 640px) {
+    .cd-val { font-size: 1.4rem; }
+    .topbar-inner { justify-content: center; }
+    canvas.lab-canvas { height: 280px; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+
+<div class="app-shell">
+
+  <!-- ==================== ۱. صفحه قفل زمانی ==================== -->
+  <section id="lock-screen">
+    <div class="lock-wrap">
+      <div class="glass" style="padding:28px 22px; text-align:center;">
+        <div id="secret-lock-emblem" class="lock-emblem" aria-label="وضعیت قفل سامانه">
+          <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+        </div>
+        <h1 style="font-size:1.4rem; font-weight:800;">سامانه رسمی آموزش و ارزشیابی</h1>
+        <p id="lock-school-grade" style="color:var(--cyan); font-weight:600; margin-top:6px; font-size:0.96rem;"></p>
+        <p id="lock-teacher" style="color:var(--muted); font-size:0.88rem; margin-top:4px;"></p>
+
+        <div class="callout" style="text-align:right; margin-top:16px;">
+          <strong>وضعیت دسترسی:</strong> دسترسی به بخش‌های سامانه تا فرا رسیدن زمان مقرر غیرفعال است. پس از پایان شمارش معکوس، سامانه به‌صورت خودکار و دائمی باز خواهد شد.
+        </div>
+
+        <div class="cd-grid">
+          <div class="cd-cell"><div class="cd-val" id="cd-d">00</div><div class="cd-lbl">روز</div></div>
+          <div class="cd-cell"><div class="cd-val" id="cd-h">00</div><div class="cd-lbl">ساعت</div></div>
+          <div class="cd-cell"><div class="cd-val" id="cd-m">00</div><div class="cd-lbl">دقیقه</div></div>
+          <div class="cd-cell"><div class="cd-val" id="cd-s">00</div><div class="cd-lbl">ثانیه</div></div>
+        </div>
+        <div id="lock-schedule-lbl" style="font-size:0.86rem; color:var(--muted); margin-bottom:14px;"></div>
+
+        <button class="btn btn-primary" id="btn-enter-login" style="display:none; width:100%;">ورود به صفحه ثبت مشخصات</button>
+      </div>
+
+      <!-- راهنمای رسمی کار با سامانه -->
+      <div class="glass" style="padding:24px 22px;">
+        <h2 style="font-size:1.1rem; color:var(--cyan); margin-bottom:12px;">راهنمای کار با سامانه، نحوه کسب امتیاز و ارسال گزارش نهایی</h2>
+        <ol style="padding-right:20px; display:flex; flex-direction:column; gap:10px; font-size:0.9rem; color:#e2e8f0;">
+          <li><strong>ورود و ثبت حضور:</strong> پس از فعال شدن سامانه، نام و نام خانوادگی خود را دقیقاً مطابق لیست کلاس وارد کرده و رشته تحصیلی را انتخاب نمایید. زمان ورود و مدت حضور به‌صورت خودکار ثبت می‌شود.</li>
+          <li><strong>نحوه کسب امتیاز (XP):</strong> هر فعالیت آموزشی (ورود اولیه، مطالعه آموزش جامع، مرور خلاصه هوشمند، انجام آزمایشگاه مجازی، تکمیل آزمون‌های تستی، نیمه‌تشریحی و تشریحی و مشاهده امور کلاس) دارای امتیاز مشخص است. هر فعالیت صرفاً یک‌بار امتیازدهی می‌شود و تازه‌سازی صفحه (Refresh) باعث افزایش امتیاز نخواهد شد.</li>
+          <li><strong>قوانین آزمون‌ها:</strong> پس از ثبت نهایی هر آزمون، پاسخ‌ها قفل شده و امکان شرکت مجدد بدون تأیید دبیر وجود نخواهد داشت. در بخش‌های تشریحی، پاسخ خود را به‌صورت کامل (متن، فرمول و عدد) بنویسید تا موتور تصحیح هوشمند مراحل حل شما را ارزیابی کند.</li>
+          <li><strong>ثبت و ارسال گزارش نهایی:</strong> پس از تکمیل بخش‌های فعال، وارد بخش «ثبت گزارش» شده و دکمه «ثبت و ارسال گزارش» را انتخاب کنید تا سوابق حضور، مدت مطالعه، امتیازات و ریز نمرات شما در سامانه ثبت گردد. ارسال گزارش نهایی فقط یک‌بار امکان‌پذیر است.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== ۲. صفحه ورود ==================== -->
+  <section id="login-screen">
+    <div class="glass login-card">
+      <div style="text-align:center; margin-bottom:20px;">
+        <div style="font-size:2rem; margin-bottom:6px;">⚛️</div>
+        <h1 style="font-size:1.32rem; font-weight:800;">ثبت مشخصات و ورود به سامانه</h1>
+        <p id="login-teacher-lbl" style="color:var(--muted); font-size:0.88rem; margin-top:4px;"></p>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:14px;">
+        <div>
+          <label style="display:block; font-size:0.86rem; margin-bottom:6px;">نام و نام خانوادگی (اجباری):</label>
+          <input type="text" inputmode="text" id="login-name" placeholder="مثال: علی محمدی" autocomplete="name">
+        </div>
+        <div>
+          <label style="display:block; font-size:0.86rem; margin-bottom:6px;">رشته تحصیلی:</label>
+          <select id="login-track">
+            <option value="رشته تجربی">رشته تجربی</option>
+            <option value="رشته ریاضی">رشته ریاضی</option>
+          </select>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div>
+            <label style="display:block; font-size:0.8rem; margin-bottom:4px; color:var(--muted);">مدرسه:</label>
+            <input type="text" id="login-school" readonly style="opacity:0.78; cursor:not-allowed;">
+          </div>
+          <div>
+            <label style="display:block; font-size:0.8rem; margin-bottom:4px; color:var(--muted);">پایه:</label>
+            <input type="text" id="login-grade" readonly style="opacity:0.78; cursor:not-allowed;">
+          </div>
+        </div>
+        <div>
+          <label style="display:block; font-size:0.8rem; margin-bottom:4px; color:var(--muted);">درس:</label>
+          <input type="text" id="login-subject" readonly style="opacity:0.78; cursor:not-allowed;">
+        </div>
+        <div id="login-err" style="color:var(--rose); font-size:0.84rem; display:none;"></div>
+        <button class="btn btn-primary" id="btn-login" style="width:100%; margin-top:4px;">ورود به داشبورد</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== ۳. داشبورد اصلی ==================== -->
+  <section id="dashboard-screen">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <span style="font-size:1.35rem;">⚛️</span>
+          <div>
+            <div style="font-weight:800; font-size:0.95rem;" id="hdr-subject">فیزیک دهم</div>
+            <div style="font-size:0.78rem; color:var(--muted);" id="hdr-student"></div>
+          </div>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+          <span class="pill" style="color:#38bdf8;">⚡ <span id="hdr-xp">0</span> XP</span>
+          <span class="pill" style="color:#c084fc;">سطح <span id="hdr-lvl">1</span></span>
+          <span class="pill" style="color:#34d399;">پیشرفت: <span id="hdr-prog">0</span>%</span>
+          <span class="pill" style="color:#fbbf24;">⏱ <span id="hdr-time">00:00</span></span>
+          <button class="btn btn-outline btn-sm" id="btn-sound" title="تنظیم صدا">🔊</button>
+          <button class="btn btn-outline btn-sm" id="btn-home" style="display:none;">بازگشت به داشبورد</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <div id="dash-home">
+        <div class="glass" style="padding:20px 22px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px;">
+          <div>
+            <h2 style="font-size:1.18rem; font-weight:800;">داشبورد آموزشی و ارزشیابی</h2>
+            <p id="dash-meta" style="font-size:0.86rem; color:var(--muted); margin-top:4px;"></p>
+          </div>
+          <div style="min-width:220px; flex:1; max-width:340px;">
+            <div style="display:flex; justify-content:space-between; font-size:0.82rem; margin-bottom:6px;">
+              <span>میزان پیشرفت کلی</span>
+              <span id="dash-prog-lbl" style="color:var(--cyan); font-weight:700;">0%</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" id="dash-prog-fill" style="width:0%"></div></div>
+          </div>
+        </div>
+
+        <div class="modules-grid" id="modules-grid"></div>
+
+        <footer style="margin-top:36px; text-align:center; font-size:0.8rem; color:var(--muted); padding:14px;">
+          <span id="footer-school"></span> | <span id="secret-footer-ver" style="cursor:default; user-select:none;">نسخه سامانه ۳.۰</span>
+        </footer>
+      </div>
+
+      <div id="module-view"></div>
+    </main>
+  </section>
+
+</div>
+
+<!-- ==================== مودال مخفی مدیریت دبیر ==================== -->
+<div class="modal-backdrop" id="teacher-modal">
+  <div class="glass modal-box">
+    <h3 style="font-size:1.1rem; color:var(--cyan); margin-bottom:12px;">پنل مدیریت دبیر</h3>
+    <div id="pin-step">
+      <p style="font-size:0.86rem; color:var(--muted); margin-bottom:10px;">رمز مدیریتی را وارد نمایید:</p>
+      <input type="text" inputmode="text" id="pin-input" placeholder="رمز دبیر" autocomplete="off">
+      <div id="pin-err" style="color:var(--rose); font-size:0.82rem; margin-top:6px; display:none;">رمز واردشده صحیح نیست.</div>
+      <div style="display:flex; gap:10px; margin-top:14px;">
+        <button class="btn btn-primary" style="flex:1" id="btn-pin-ok">تأیید</button>
+        <button class="btn btn-outline" id="btn-pin-cancel">انصراف</button>
+      </div>
+    </div>
+    <div id="admin-step" style="display:none; flex-direction:column; gap:10px;">
+      <button class="btn btn-emerald" id="adm-bypass">۱. باز کردن فوری قفل زمانی</button>
+      <button class="btn btn-outline" id="adm-relock">۲. بازگرداندن قفل زمانی</button>
+      <button class="btn btn-outline" id="adm-unlock-exams">۳. باز کردن قفل آزمون‌ها</button>
+      <button class="btn btn-outline" id="adm-unlock-report">۴. باز کردن قفل ارسال گزارش</button>
+      <button class="btn btn-danger" id="adm-reset-all">۵. پاک‌سازی کامل داده‌های محلی</button>
+      <button class="btn btn-outline" id="adm-close" style="margin-top:4px;">بستن</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast-wrap"></div>
+
+<script>
+/* ==========================================================================
+   ۱. تنظیمات متمرکز سامانه (APP_CONFIG)
+   دبیر می‌تواند صرفاً با ویرایش مقادیر زیر نسخه جدید برای هر کلاس بسازد.
+   ========================================================================== */
+const APP_CONFIG = {
+  schoolName: "دبیرستان رستمانی طبل",
+  grade: "دهم (تجربی و ریاضی)",
+  subject: "فیزیک دهم — کار، انرژی جنبشی و انرژی پتانسیل",
+  teacherName: "برزگری",
+  startDateTime: "2026-12-21T09:50:00+03:30", // دوشنبه ۳۰ آذر ۱۴۰۵ — ساعت ۰۹:۵۰ به وقت تهران
+  startDisplayFa: "دوشنبه ۳۰ آذر ۱۴۰۵ — ساعت ۰۹:۵۰",
+  endDateTime: null, // خالی = پس از باز شدن برای همیشه فعال است (در صورت نیاز تاریخ پایان تنظیم شود)
+  teacherPin: "9162",
+  supabaseUrl: "https://tpwdrzwfzdbmwqlblntu.supabase.co",
+  supabaseKey: "sb_publishable_ASPIzP1XV1iSweCV43Oy9Q_PCkz5htN",
+  storageKey: "phys10_rostamani_work_energy_pot_v1",
+  sessionLink: "",
+  sessionFiles: [
+    { title: "جزوه فرمول‌های کار کل، قضیه کار و انرژی جنبشی و پتانسیل گرانشی", desc: "مرور کامل روابط و نکات کلیدی جلسه" },
+    { title: "برگه تمرین‌های استاندارد کار نیروی وزن و تغییر انرژی پتانسیل", desc: "مجموعه مسائل منتخب مفهومی و محاسباتی" }
+  ],
+  homeworkList: [
+    { title: "تحلیل آزمایشگاه قضیه کار و انرژی جنبشی", desc: "در آزمایشگاه اول، با تغییر ضریب اصطکاک جنبشی، برابری کار کل (Wt) و تغییر انرژی جنبشی (ΔK) را بررسی نمایید." },
+    { title: "بررسی استقلال کار نیروی وزن از مسیر و مبدأ", desc: "در آزمایشگاه دوم، خط مبدأ (h = 0) را جابه‌جا کنید و ثابت ماندن ΔU و W_mg را در هر سه مسیر ثبت نمایید." },
+    { title: "تکمیل آزمون‌ها و ارسال گزارش نهایی", desc: "آزمون‌های تستی، نیمه‌تشریحی و تشریحی را تکمیل کرده و گزارش نهایی را ارسال کنید." }
+  ],
+  announcements: [
+    { date: "۱۴۰۵/۰۹/۳۰", title: "ثبت رسمی حضور و فعالیت جلسه", body: "ثبت حضور و نمره فعالیت شما صرفاً پس از تکمیل بخش‌ها و انتخاب دکمه «ثبت و ارسال گزارش» در بخش ثبت گزارش انجام می‌شود." },
+    { date: "۱۴۰۵/۰۹/۳۰", title: "نحوه پاسخ‌گویی در آزمون تشریحی", body: "در سؤالات تشریحی، نوشتن رابطه فیزیکی، جایگذاری عددی و یکای نهایی در نمره‌دهی موتور تصحیح هوشمند مؤثر است." }
+  ],
+  enabledModules: {
+    lessons: true,
+    summary: true,
+    descriptiveNotes: true,
+    testNotes: true,
+    traps: true,
+    lab: true,
+    testQuiz: true,
+    descriptiveQuiz: true,
+    semiQuiz: true,
+    progress: true,
+    classInfo: true,
+    report: true
+  },
+  xpValues: {
+    login: 5,
+    lessons: 20,
+    summary: 10,
+    lab: 30,
+    testQuiz: 50,
+    descriptiveQuiz: 40,
+    semiQuiz: 25,
+    classInfo: 10
+  }
+};
+
+const TOTAL_MAX_XP = Object.values(APP_CONFIG.xpValues).reduce((a, b) => a + b, 0); // 190 XP
+
+/* ==========================================================================
+   ۲. وضعیت برنامه، LocalStorage، ضدتقلب و صدا (Web Audio API آفلاین)
+   ========================================================================== */
+function defaultState() {
+  return {
+    bypassLock: false,
+    studentName: "",
+    studentTrack: "رشته تجربی",
+    firstLoginAt: "",
+    lastActiveAt: "",
+    loginCount: 0,
+    studySeconds: 0,
+    examSeconds: 0,
+    soundOn: true,
+    xp: 0,
+    awarded: {},
+    viewedSections: [],
+    lab1Done: false,
+    lab2Done: false,
+    testLocked: false,
+    testResult: null,
+    descLocked: false,
+    descResult: null,
+    semiLocked: false,
+    semiResult: null,
+    dailyDone: false,
+    reportSent: false,
+    reportSentAt: ""
+  };
+}
+
+let state = (() => {
+  try {
+    const raw = localStorage.getItem(APP_CONFIG.storageKey);
+    return raw ? Object.assign(defaultState(), JSON.parse(raw)) : defaultState();
+  } catch (e) {
+    return defaultState();
+  }
+})();
+
+function saveState() {
+  try {
+    state.lastActiveAt = new Date().toISOString();
+    localStorage.setItem(APP_CONFIG.storageKey, JSON.stringify(state));
+  } catch (e) {}
+  updateHeader();
+}
+
+let audioCtx = null;
+function playSfx(freq = 540, dur = 0.08, type = "sine") {
+  if (!state.soundOn) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    gain.gain.setValueAtTime(0.036, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + dur);
+  } catch (e) {}
+}
+
+function toast(msg, color = "#22d3ee") {
+  const w = document.getElementById("toast-wrap");
+  const el = document.createElement("div");
+  el.className = "toast";
+  el.style.borderColor = color;
+  el.textContent = msg;
+  w.appendChild(el);
+  playSfx(640, 0.08);
+  setTimeout(() => { el.style.opacity = "0"; setTimeout(() => el.remove(), 260); }, 3400);
+}
+
+function awardXP(key, label) {
+  if (state.awarded[key]) return false;
+  const val = APP_CONFIG.xpValues[key] || 0;
+  state.awarded[key] = true;
+  state.xp += val;
+  if (label && !state.viewedSections.includes(label)) state.viewedSections.push(label);
+  saveState();
+  toast(`+${val} XP برای «${label}» ثبت شد.`, "#10b981");
+  return true;
+}
+
+function markSectionViewed(label) {
+  if (label && !state.viewedSections.includes(label)) {
+    state.viewedSections.push(label);
+    saveState();
+  }
+}
+
+function getProgress() { return Math.min(100, Math.round((state.xp / TOTAL_MAX_XP) * 100)); }
+function getLevel() { return Math.floor(state.xp / 40) + 1; }
+function fmtDur(sec) {
+  const m = Math.floor(sec / 60), s = sec % 60;
+  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+}
+function fmtFaTime(iso) {
+  if (!iso) return "ثبت نشده";
+  try { return new Date(iso).toLocaleString("fa-IR", { timeZone: "Asia/Tehran" }); }
+  catch (e) { return iso; }
+}
+function roundUpQuarter(val) { return Math.ceil(val * 4) / 4; }
+
+function computeBadges() {
+  const badges = [];
+  if (state.awarded.lessons) badges.push("مطالعه جامع");
+  if (state.awarded.summary) badges.push("مرور هوشمند");
+  if (state.awarded.lab) badges.push("پژوهشگر آزمایشگاه");
+  if (state.awarded.testQuiz) badges.push("تکمیل آزمون تستی");
+  if (state.awarded.descriptiveQuiz) badges.push("تحلیلگر تشریحی");
+  if (state.awarded.semiQuiz) badges.push("تکمیل نیمه‌تشریحی");
+
+  const achievements = [];
+  if (state.xp >= 50) achievements.push("کسب ۵۰ امتیاز اولیه");
+  if (state.xp >= 120) achievements.push("تسلط میانی مبحث");
+  if (getProgress() >= 85) achievements.push("تکمیل پیشرفته جلسه");
+  if (state.testResult && state.testResult.percent >= 80) achievements.push("عملکرد ممتاز تستی");
+  return { badges, achievements };
+}
+
+/* ==========================================================================
+   ۳. پس‌زمینه ذرات متحرک 60FPS روی Canvas
+   ========================================================================== */
+function startParticleBackground() {
+  const c = document.getElementById("bg-canvas");
+  const ctx = c.getContext("2d");
+  let w = 0, h = 0, pts = [];
+  function resize() {
+    w = c.width = window.innerWidth;
+    h = c.height = window.innerHeight;
+    const n = Math.min(50, Math.floor((w * h) / 26000));
+    pts = Array.from({ length: n }, () => ({
+      x: Math.random() * w, y: Math.random() * h,
+      vx: (Math.random() - 0.5) * 0.42, vy: (Math.random() - 0.5) * 0.42,
+      r: Math.random() * 1.9 + 1
+    }));
+  }
+  window.addEventListener("resize", resize);
+  resize();
+  function frame() {
+    ctx.clearRect(0, 0, w, h);
+    for (let i = 0; i < pts.length; i++) {
+      const p = pts[i];
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < 0 || p.x > w) p.vx *= -1;
+      if (p.y < 0 || p.y > h) p.vy *= -1;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(34, 211, 238, 0.4)"; ctx.fill();
+      for (let j = i + 1; j < pts.length; j++) {
+        const q = pts[j], dx = p.x - q.x, dy = p.y - q.y, d2 = dx * dx + dy * dy;
+        if (d2 < 14500) {
+          ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y);
+          ctx.strokeStyle = `rgba(168, 85, 247, ${0.14 * (1 - d2 / 14500)})`;
+          ctx.stroke();
+        }
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+
+/* ==========================================================================
+   ۴. قفل زمانی و پنل مخفی دبیر (رمز 9162)
+   ========================================================================== */
+function getUnlockTs() { return new Date(APP_CONFIG.startDateTime).getTime(); }
+function isUnlocked() { return state.bypassLock || Date.now() >= getUnlockTs(); }
+
+let lockTimer = null;
+function initLockScreen() {
+  document.getElementById("lock-school-grade").textContent = `${APP_CONFIG.schoolName} — پایه ${APP_CONFIG.grade}`;
+  document.getElementById("lock-teacher").textContent = `دبیر: ${APP_CONFIG.teacherName}`;
+  document.getElementById("lock-schedule-lbl").textContent = `زمان فعال‌سازی: ${APP_CONFIG.startDisplayFa} (به وقت تهران)`;
+
+  const enterBtn = document.getElementById("btn-enter-login");
+  enterBtn.addEventListener("click", () => {
+    document.getElementById("lock-screen").style.display = "none";
+    if (state.studentName) openDashboard(); else openLogin();
+  });
+
+  function tick() {
+    if (isUnlocked()) {
+      clearInterval(lockTimer);
+      ["cd-d", "cd-h", "cd-m", "cd-s"].forEach(id => document.getElementById(id).textContent = "00");
+      enterBtn.style.display = "inline-flex";
+      if (state.studentName) {
+        document.getElementById("lock-screen").style.display = "none";
+        openDashboard();
+      }
+      return;
+    }
+    const diff = Math.max(0, getUnlockTs() - Date.now());
+    document.getElementById("cd-d").textContent = String(Math.floor(diff / 86400000)).padStart(2, "0");
+    document.getElementById("cd-h").textContent = String(Math.floor((diff % 86400000) / 3600000)).padStart(2, "0");
+    document.getElementById("cd-m").textContent = String(Math.floor((diff % 3600000) / 60000)).padStart(2, "0");
+    document.getElementById("cd-s").textContent = String(Math.floor((diff % 60000) / 1000)).padStart(2, "0");
+  }
+  tick();
+  lockTimer = setInterval(tick, 1000);
+}
+
+/* تریگر کاملاً مخفی: ۵ کلیک/لمس پیاپی در کمتر از ۲.۵ ثانیه */
+function bindSecretTrigger(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  let taps = [];
+  el.addEventListener("click", () => {
+    const now = Date.now();
+    taps = taps.filter(t => now - t < 2500);
+    taps.push(now);
+    if (taps.length >= 5) {
+      taps = [];
+      document.getElementById("pin-input").value = "";
+      document.getElementById("pin-err").style.display = "none";
+      document.getElementById("pin-step").style.display = "block";
+      document.getElementById("admin-step").style.display = "none";
+      document.getElementById("teacher-modal").classList.add("open");
+    }
+  });
+}
+
+function closeTeacherModal() { document.getElementById("teacher-modal").classList.remove("open"); }
+document.getElementById("btn-pin-cancel").addEventListener("click", closeTeacherModal);
+document.getElementById("adm-close").addEventListener("click", closeTeacherModal);
+document.getElementById("btn-pin-ok").addEventListener("click", () => {
+  const v = normDigits(document.getElementById("pin-input").value.trim());
+  if (v === APP_CONFIG.teacherPin) {
+    document.getElementById("pin-step").style.display = "none";
+    document.getElementById("admin-step").style.display = "flex";
+    playSfx(780, 0.1);
+  } else {
+    document.getElementById("pin-err").style.display = "block";
+    playSfx(220, 0.14, "sawtooth");
+  }
+});
+document.getElementById("adm-bypass").addEventListener("click", () => {
+  state.bypassLock = true; saveState(); closeTeacherModal();
+  document.getElementById("lock-screen").style.display = "none";
+  if (state.studentName) openDashboard(); else openLogin();
+  toast("قفل زمانی توسط دبیر باز شد.", "#10b981");
+});
+document.getElementById("adm-relock").addEventListener("click", () => {
+  state.bypassLock = false; saveState(); closeTeacherModal(); location.reload();
+});
+document.getElementById("adm-unlock-exams").addEventListener("click", () => {
+  state.testLocked = false; state.descLocked = false; state.semiLocked = false;
+  saveState(); closeTeacherModal();
+  toast("قفل آزمون‌ها بازگشایی شد.", "#f59e0b");
+});
+document.getElementById("adm-unlock-report").addEventListener("click", () => {
+  state.reportSent = false; saveState(); closeTeacherModal();
+  toast("قفل ارسال گزارش بازگشایی شد.", "#f59e0b");
+});
+document.getElementById("adm-reset-all").addEventListener("click", () => {
+  localStorage.removeItem(APP_CONFIG.storageKey); closeTeacherModal(); location.reload();
+});
+
+/* ==========================================================================
+   ۵. صفحه ورود و داشبورد
+   ========================================================================== */
+function openLogin() {
+  document.getElementById("lock-screen").style.display = "none";
+  document.getElementById("dashboard-screen").style.display = "none";
+  document.getElementById("login-screen").style.display = "flex";
+  document.getElementById("login-teacher-lbl").textContent = `دبیر: ${APP_CONFIG.teacherName}`;
+  document.getElementById("login-school").value = APP_CONFIG.schoolName;
+  document.getElementById("login-grade").value = APP_CONFIG.grade;
+  document.getElementById("login-subject").value = APP_CONFIG.subject;
+}
+
+document.getElementById("btn-login").addEventListener("click", () => {
+  const name = document.getElementById("login-name").value.trim();
+  const track = document.getElementById("login-track").value;
+  const err = document.getElementById("login-err");
+  if (name.length < 3) {
+    err.textContent = "وارد کردن نام و نام خانوادگی کامل (حداقل ۳ حرف) الزامی است.";
+    err.style.display = "block";
+    return;
+  }
+  err.style.display = "none";
+  state.studentName = name;
+  state.studentTrack = track;
+  if (!state.firstLoginAt) state.firstLoginAt = new Date().toISOString();
+  state.loginCount += 1;
+  saveState();
+  awardXP("login", "ورود به سامانه");
+  openDashboard();
+});
+
+let attendTimer = null;
+function openDashboard() {
+  document.getElementById("lock-screen").style.display = "none";
+  document.getElementById("login-screen").style.display = "none";
+  document.getElementById("dashboard-screen").style.display = "block";
+  document.getElementById("hdr-subject").textContent = APP_CONFIG.subject;
+  document.getElementById("hdr-student").textContent = `${state.studentName} (${state.studentTrack}) | ${APP_CONFIG.schoolName}`;
+  document.getElementById("dash-meta").textContent = `پایه ${APP_CONFIG.grade} | دبیر: ${APP_CONFIG.teacherName}`;
+  document.getElementById("footer-school").textContent = `${APP_CONFIG.schoolName} — ${APP_CONFIG.subject}`;
+  renderModulesGrid();
+  updateHeader();
+  if (!attendTimer) {
+    attendTimer = setInterval(() => {
+      state.studySeconds += 1;
+      document.getElementById("hdr-time").textContent = fmtDur(state.studySeconds);
+      if (state.studySeconds % 15 === 0) saveState();
+    }, 1000);
+  }
+}
+
+function updateHeader() {
+  const el = document.getElementById("hdr-xp");
+  if (!el) return;
+  const p = getProgress();
+  el.textContent = state.xp;
+  document.getElementById("hdr-lvl").textContent = getLevel();
+  document.getElementById("hdr-prog").textContent = p;
+  document.getElementById("hdr-time").textContent = fmtDur(state.studySeconds);
+  const pl = document.getElementById("dash-prog-lbl");
+  if (pl) { pl.textContent = `${p}%`; document.getElementById("dash-prog-fill").style.width = `${p}%`; }
+}
+
+document.getElementById("btn-sound").addEventListener("click", () => {
+  state.soundOn = !state.soundOn;
+  document.getElementById("btn-sound").textContent = state.soundOn ? "🔊" : "🔇";
+  saveState();
+});
+
+document.getElementById("btn-home").addEventListener("click", () => {
+  stopLabLoop();
+  document.getElementById("module-view").style.display = "none";
+  document.getElementById("dash-home").style.display = "block";
+  document.getElementById("btn-home").style.display = "none";
+  renderModulesGrid();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+
+const MODULES = [
+  { key: "lessons", icon: "📘", title: "آموزش جامع", xpKey: "lessons" },
+  { key: "summary", icon: "🧠", title: "خلاصه هوشمند", xpKey: "summary" },
+  { key: "descriptiveNotes", icon: "✍️", title: "نکات تشریحی", xpKey: null },
+  { key: "testNotes", icon: "⚡", title: "نکات تستی", xpKey: null },
+  { key: "traps", icon: "⚠️", title: "تله‌های طراح سؤال", xpKey: null },
+  { key: "lab", icon: "🔬", title: "آزمایشگاه مجازی", xpKey: "lab" },
+  { key: "testQuiz", icon: "📝", title: "آزمون تستی سه‌سطحی", xpKey: "testQuiz" },
+  { key: "descriptiveQuiz", icon: "📑", title: "آزمون تشریحی هوشمند", xpKey: "descriptiveQuiz" },
+  { key: "semiQuiz", icon: "🧩", title: "آزمون نیمه‌تشریحی", xpKey: "semiQuiz" },
+  { key: "progress", icon: "📈", title: "پیشرفت، دستاوردها و چالش روزانه", xpKey: null },
+  { key: "classInfo", icon: "📂", title: "امور کلاس (تکالیف، فایل‌ها و اطلاعیه‌ها)", xpKey: "classInfo" },
+  { key: "report", icon: "📊", title: "ثبت گزارش", xpKey: null }
+];
+
+function renderModulesGrid() {
+  const g = document.getElementById("modules-grid");
+  g.innerHTML = "";
+  MODULES.forEach(m => {
+    if (!APP_CONFIG.enabledModules[m.key]) return;
+    const done = m.xpKey ? !!state.awarded[m.xpKey] : (m.key === "report" ? state.reportSent : false);
+    const badgeHtml = done
+      ? `<span class="tag-done">تکمیل شده ✓</span>`
+      : (m.xpKey ? `<span class="tag-xp">+${APP_CONFIG.xpValues[m.xpKey]} XP</span>` : `<span class="tag-xp">ورود</span>`);
+    const card = document.createElement("div");
+    card.className = "glass module-card";
+    card.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+        <div class="mod-icon">${m.icon}</div>
+        ${badgeHtml}
+      </div>
+      <h3 style="font-size:1.02rem; font-weight:700;">${m.title}</h3>
+      <div style="font-size:0.82rem; color:var(--cyan); font-weight:600;">مشاهده بخش ←</div>
+    `;
+    card.addEventListener("click", () => { playSfx(520, 0.06); openModule(m.key); });
+    g.appendChild(card);
+  });
+}
+
+function openModule(key) {
+  document.getElementById("dash-home").style.display = "none";
+  const v = document.getElementById("module-view");
+  v.style.display = "block";
+  document.getElementById("btn-home").style.display = "inline-flex";
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  const map = {
+    lessons: renderLessons,
+    summary: renderSummary,
+    descriptiveNotes: renderDescriptiveNotes,
+    testNotes: renderTestNotes,
+    traps: renderTraps,
+    lab: renderLab,
+    testQuiz: renderTestQuiz,
+    descriptiveQuiz: renderDescriptiveQuiz,
+    semiQuiz: renderSemiQuiz,
+    progress: renderProgress,
+    classInfo: renderClassInfo,
+    report: renderReport
+  };
+  if (map[key]) map[key](v);
+}
+
+/* ==========================================================================
+   ۶. ماژول ۱: آموزش جامع (۴ زیربخش دقیق کار، انرژی جنبشی، پتانسیل گرانشی و کشسانی)
+   ========================================================================== */
+function renderLessons(container) {
+  container.innerHTML = `
+    <div class="glass" style="padding:22px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+        <h2 style="font-size:1.28rem; color:var(--cyan);">آموزش جامع: کار، انرژی جنبشی و انرژی پتانسیل</h2>
+        <button class="btn btn-emerald btn-sm" id="btn-done-lessons" ${state.awarded.lessons ? "disabled" : ""}>
+          ${state.awarded.lessons ? "مطالعه ثبت شد ✓" : `ثبت اتمام مطالعه (+${APP_CONFIG.xpValues.lessons} XP)`}
+        </button>
+      </div>
+      <div class="tabs" id="l-tabs">
+        <button class="tab-btn active" data-t="t1">۱. کار نیروی ثابت و کار کل</button>
+        <button class="tab-btn" data-t="t2">۲. قضیه کار و انرژی جنبشی</button>
+        <button class="tab-btn" data-t="t3">۳. انرژی پتانسیل گرانشی و مبدأ</button>
+        <button class="tab-btn" data-t="t4">۴. کار نیروی وزن و پتانسیل کشسانی</button>
+      </div>
+      <div id="l-body"></div>
+    </div>
+  `;
+
+  const tabs = {
+    t1: `
+      <h3 style="color:#e0f2fe; margin-bottom:8px;">کار انجام‌شده توسط نیروی ثابت و کار کل</h3>
+      <p>هرگاه نیروی ثابت <span class="math-inline">F</span> به جسمی وارد شود و آن را به اندازه <span class="math-inline">d</span> جابه‌جا کند، به‌طوری که زاویه بین بردار نیرو و بردار جابه‌جایی برابر <span class="math-inline">&theta;</span> باشد، کار انجام‌شده توسط این نیرو یک کمیت نرده‌ای با یکای ژول (<span class="math-inline">J = N &middot; m</span>) است:</p>
+      <div style="text-align:center;">
+        <div class="math-box">W = F &middot; d &middot; cos(&theta;)</div>
+        <div class="math-box">W<sub>t</sub> = W<sub>1</sub> + W<sub>2</sub> + W<sub>3</sub> + ...</div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>بازه زاویه <span class="math-inline">&theta;</span></th><th>علامت کار</th><th>مثال فیزیکی</th></tr></thead>
+          <tbody>
+            <tr><td><span class="math-inline">0&deg; &le; &theta; &lt; 90&deg;</span></td><td>مثبت (<span class="math-inline">W &gt; 0</span>)</td><td>نیروی کشش هم‌جهت یا هم‌سو با حرکت</td></tr>
+            <tr><td><span class="math-inline">&theta; = 90&deg;</span> یا <span class="math-inline">d = 0</span></td><td>صفر (<span class="math-inline">W = 0</span>)</td><td>نیروی عمودی سطح (<span class="math-inline">N</span>) و نیروی وزن در مسیر افقی</td></tr>
+            <tr><td><span class="math-inline">90&deg; &lt; &theta; &le; 180&deg;</span></td><td>منفی (<span class="math-inline">W &lt; 0</span>)</td><td>نیروی اصطکاک جنبشی (<span class="math-inline">f<sub>k</sub></span>) با <span class="math-inline">&theta; = 180&deg;</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout-ok callout">
+        <strong>مثال حل‌شده:</strong> جسمی روی سطح افقی با نیروی افقی <span class="math-inline">F = 40 N</span> به اندازه <span class="math-inline">5 m</span> کشیده می‌شود. اگر نیروی اصطکاک جنبشی <span class="math-inline">10 N</span> باشد، کار کل را بیابید.<br>
+        <strong>حل:</strong> <span class="math-inline">W<sub>F</sub> = 40 &times; 5 &times; cos(0&deg;) = +200 J</span> و <span class="math-inline">W<sub>fk</sub> = 10 &times; 5 &times; cos(180&deg;) = &minus;50 J</span>؛ کار وزن و عمودی سطح صفر است. پس <span class="math-inline">W<sub>t</sub> = 200 &minus; 50 = +150 J</span>.
+      </div>
+    `,
+    t2: `
+      <h3 style="color:#e0f2fe; margin-bottom:8px;">قضیه کار و انرژی جنبشی</h3>
+      <p>انرژی جنبشی جسمی به جرم <span class="math-inline">m</span> با تندی <span class="math-inline">v</span> برابر <span class="math-inline">K = <span class="frac"><span class="num">1</span><span class="den">2</span></span>mv<sup>2</sup></span> است. طبق <strong>قضیه کار و انرژی جنبشی</strong>، کار کل انجام‌شده روی جسم (بدون تغییر شکل و چرخش، مدل ذره) برابر تغییر انرژی جنبشی آن است:</p>
+      <div style="text-align:center;">
+        <div class="math-box">W<sub>t</sub> = &Delta;K = K<sub>2</sub> &minus; K<sub>1</sub> = <span class="frac"><span class="num">1</span><span class="den">2</span></span>m v<sub>2</sub><sup>2</sup> &minus; <span class="frac"><span class="num">1</span><span class="den">2</span></span>m v<sub>1</sub><sup>2</sup></div>
+      </div>
+      <div class="callout">
+        <strong>تحلیل علامت کار کل (<span class="math-inline">W<sub>t</sub></span>):</strong><br>
+        • اگر <span class="math-inline">W<sub>t</sub> &gt; 0</span> باشد، انرژی جنبشی و تندی جسم <strong>افزایش</strong> می‌یابد.<br>
+        • اگر <span class="math-inline">W<sub>t</sub> &lt; 0</span> باشد، انرژی جنبشی و تندی جسم <strong>کاهش</strong> می‌یابد.<br>
+        • اگر <span class="math-inline">W<sub>t</sub> = 0</span> باشد، تندی جسم <strong>ثابت</strong> می‌ماند.
+      </div>
+      <div class="callout-ok callout">
+        <strong>مثال حل‌شده:</strong> جسمی به جرم <span class="math-inline">2 kg</span> با تندی اولیه <span class="math-inline">4 m/s</span> روی سطح افقی حرکت می‌کند. اگر کار کل نیروهای وارد بر آن <span class="math-inline">+20 J</span> باشد، تندی نهایی آن چقدر است؟<br>
+        <strong>حل:</strong> <span class="math-inline">K<sub>1</sub> = 0.5 &times; 2 &times; 4<sup>2</sup> = 16 J</span> ← <span class="math-inline">K<sub>2</sub> = K<sub>1</sub> + W<sub>t</sub> = 16 + 20 = 36 J</span> ← <span class="math-inline">0.5 &times; 2 &times; v<sub>2</sub><sup>2</sup> = 36</span> ← <span class="math-inline">v<sub>2</sub> = 6 m/s</span>.
+      </div>
+      <div class="glass-soft" style="padding:14px; margin-top:12px;">
+        <strong>تمرین آموزشی فوری:</strong> جسمی به جرم <span class="math-inline">4 kg</span> از حال سکون به تندی <span class="math-inline">5 m/s</span> می‌رسد. کار کل انجام‌شده روی آن چند ژول است؟
+        <div style="display:flex; gap:8px; margin-top:8px;">
+          <input type="text" inputmode="text" id="qex-1" placeholder="پاسخ را بنویسید (مثال: 50 ژول)">
+          <button class="btn btn-primary btn-sm" onclick="checkQuick('qex-1','50','qex-1-out','W_t = ΔK = ½ × 4 × 5² − 0 = 50 J')">بررسی</button>
+        </div>
+        <div id="qex-1-out" style="font-size:0.86rem; margin-top:6px;"></div>
+      </div>
+    `,
+    t3: `
+      <h3 style="color:#e0f2fe; margin-bottom:8px;">انرژی پتانسیل گرانشی و انتخاب مبدأ</h3>
+      <p>انرژی ذخیره‌شده در سامانه «جسم و زمین» به دلیل ارتفاع جسم از یک سطح مبنا (مبدأ انرژی پتانسیل گرانشی، <span class="math-inline">h = 0</span>) را <strong>انرژی پتانسیل گرانشی</strong> می‌نامند:</p>
+      <div style="text-align:center;">
+        <div class="math-box">U = m &middot; g &middot; h</div>
+        <div class="math-box">&Delta;U = U<sub>2</sub> &minus; U<sub>1</sub> = m &middot; g &middot; (h<sub>2</sub> &minus; h<sub>1</sub>) = m &middot; g &middot; &Delta;h</div>
+      </div>
+      <div class="callout-warn callout">
+        <strong>نکته طلایی انتخاب مبدأ:</strong><br>
+        ۱) مقدار <span class="math-inline">U</span> در یک نقطه به انتخاب مبدأ بستگی دارد؛ اگر جسم بالای مبدأ باشد <span class="math-inline">U &gt; 0</span>، روی مبدأ <span class="math-inline">U = 0</span> و پایین‌تر از مبدأ <span class="math-inline">U &lt; 0</span> است.<br>
+        ۲) اما <strong>تغییر انرژی پتانسیل گرانشی (<span class="math-inline">&Delta;U</span>) کاملاً مستقل از انتخاب مبدأ است</strong> و فقط به جابه‌جایی عمودی <span class="math-inline">&Delta;h = h<sub>2</sub> &minus; h<sub>1</sub></span> بستگی دارد.
+      </div>
+      <div class="callout-ok callout">
+        <strong>مثال حل‌شده:</strong> جسمی به جرم <span class="math-inline">3 kg</span> از ارتفاع <span class="math-inline">2 m</span> به ارتفاع <span class="math-inline">6 m</span> برده می‌شود (<span class="math-inline">g = 10 N/kg</span>). تغییر انرژی پتانسیل گرانشی آن چقدر است؟<br>
+        <strong>حل:</strong> <span class="math-inline">&Delta;U = 3 &times; 10 &times; (6 &minus; 2) = +120 J</span>.
+      </div>
+    `,
+    t4: `
+      <h3 style="color:#e0f2fe; margin-bottom:8px;">کار نیروی وزن، استقلال از مسیر و انرژی پتانسیل کشسانی</h3>
+      <p>کار انجام‌شده توسط نیروی وزن (<span class="math-inline">W<sub>mg</sub></span>) برابر قرینه تغییر انرژی پتانسیل گرانشی است:</p>
+      <div style="text-align:center;">
+        <div class="math-box">W<sub>mg</sub> = &minus;&Delta;U = m &middot; g &middot; (h<sub>1</sub> &minus; h<sub>2</sub>)</div>
+      </div>
+      <div class="callout">
+        <strong>استقلال کار نیروی وزن از مسیر حرکت:</strong> اگر جسمی از ارتفاع <span class="math-inline">h<sub>1</sub></span> به ارتفاع <span class="math-inline">h<sub>2</sub></span> منتقل شود، چه در مسیر مستقیم عمودی، چه روی سطح شیب‌دار و چه روی مسیر منحنی حرکت کند، کار نیروی وزن یکسان است و فقط به اختلاف ارتفاع اولیه و نهایی بستگی دارد.
+      </div>
+      <div class="glass-soft" style="padding:14px; margin:12px 0; text-align:center;">
+        <svg viewBox="0 0 540 130" style="width:100%; max-width:520px; height:auto;">
+          <line x1="20" y1="25" x2="520" y2="25" stroke="#38bdf8" stroke-dasharray="5,5"/>
+          <line x1="20" y1="105" x2="520" y2="105" stroke="#10b981" stroke-dasharray="5,5"/>
+          <text x="480" y="20" fill="#38bdf8" font-size="12">ارتفاع h₁</text>
+          <text x="480" y="122" fill="#10b981" font-size="12">ارتفاع h₂</text>
+          <line x1="90" y1="25" x2="90" y2="105" stroke="#f59e0b" stroke-width="3"/>
+          <text x="62" y="70" fill="#fbbf24" font-size="12">عمودی</text>
+          <line x1="200" y1="25" x2="290" y2="105" stroke="#a855f7" stroke-width="3"/>
+          <text x="245" y="60" fill="#c084fc" font-size="12">شیب‌دار</text>
+          <path d="M 360 25 C 430 45, 340 85, 430 105" fill="none" stroke="#22d3ee" stroke-width="3"/>
+          <text x="405" y="70" fill="#22d3ee" font-size="12">منحنی</text>
+        </svg>
+        <div style="font-size:0.84rem; color:var(--muted);">در هر سه مسیر، کار نیروی وزن برابر <span class="math-inline">W<sub>mg</sub> = mg(h<sub>1</sub> &minus; h<sub>2</sub>)</span> است.</div>
+      </div>
+      <h4 style="color:var(--cyan); margin:14px 0 6px;">انرژی پتانسیل کشسانی (معرفی مفهومی)</h4>
+      <p>هنگامی که یک جسم کشسان مانند فنر را فشرده یا کشیده می‌کنیم (یا کش تیرکمان را می‌کشیم)، کاری که نیروی دست انجام می‌دهد به‌صورت <strong>انرژی پتانسیل کشسانی</strong> در جسم ذخیره می‌شود. مقدار این انرژی به <strong>میزان تغییر طول</strong> (فشردگی یا کشیدگی) و <strong>جنس و سختی فنر</strong> بستگی دارد و هنگام رها شدن، می‌تواند به انرژی جنبشی تبدیل شود.</p>
+    `
+  };
+
+  const body = document.getElementById("l-body");
+  body.innerHTML = tabs.t1;
+  document.querySelectorAll("#l-tabs .tab-btn").forEach(b => {
+    b.addEventListener("click", () => {
+      document.querySelectorAll("#l-tabs .tab-btn").forEach(x => x.classList.remove("active"));
+      b.classList.add("active");
+      body.innerHTML = tabs[b.dataset.t];
+      playSfx(500, 0.05);
+    });
+  });
+
+  document.getElementById("btn-done-lessons").addEventListener("click", () => {
+    awardXP("lessons", "آموزش جامع");
+    const btn = document.getElementById("btn-done-lessons");
+    btn.disabled = true; btn.textContent = "مطالعه ثبت شد ✓";
+  });
+}
+
+window.checkQuick = function (inId, exp, outId, explain) {
+  const v = normPersian(document.getElementById(inId).value);
+  const out = document.getElementById(outId);
+  if (v.includes(exp)) {
+    out.innerHTML = `<span style="color:#34d399;">پاسخ صحیح است. ${explain}</span>`;
+    playSfx(720, 0.08);
+  } else {
+    out.innerHTML = `<span style="color:#fbbf24;">نیاز به بررسی دارد. راهنمایی: ${explain}</span>`;
+    playSfx(260, 0.1, "sawtooth");
+  }
+};
+
+/* ==========================================================================
+   ۷. ماژول ۲: خلاصه هوشمند (Mind Map + ۸ فلش‌کارت + جداول مقایسه)
+   ========================================================================== */
+function renderSummary(container) {
+  awardXP("summary", "خلاصه هوشمند");
+  const cards = [
+    { q: "کار نیروی عمودی سطح (N) در حرکت روی سطح افقی یا شیب‌دار چقدر است؟", a: "صفر است؛ زیرا نیروی N همواره بر بردار جابه‌جایی عمود است (θ = 90°)." },
+    { q: "علامت کار نیروی اصطکاک جنبشی (f_k) همواره چگونه است؟", a: "منفی است؛ زیرا همواره در خلاف جهت جابه‌جایی وارد می‌شود (θ = 180°)." },
+    { q: "بیان ریاضی قضیه کار و انرژی جنبشی چیست؟", a: "W_t = ΔK = K₂ − K₁ = ½mv₂² − ½mv₁²" },
+    { q: "اگر کار کل وارد بر جسم منفی باشد، تندی آن چه تغییری می‌کند؟", a: "تندی جسم کاهش می‌یابد (K₂ < K₁)." },
+    { q: "آیا تغییر مبدأ انرژی پتانسیل گرانشی مقدار U را تغییر می‌دهد؟", a: "بله؛ مقدار U در هر نقطه به انتخاب مبدأ (h = 0) بستگی دارد و می‌تواند مثبت، صفر یا منفی باشد." },
+    { q: "آیا تغییر مبدأ انرژی پتانسیل گرانشی مقدار ΔU را تغییر می‌دهد؟", a: "خیر؛ ΔU = mg(h₂ − h₁) کاملاً مستقل از انتخاب مبدأ است." },
+    { q: "رابطه کار نیروی وزن با تغییر انرژی پتانسیل گرانشی چیست؟", a: "W_mg = −ΔU = mg(h₁ − h₂) (هنگام پایین آمدن مثبت و هنگام بالا رفتن منفی)." },
+    { q: "انرژی پتانسیل کشسانی در فنر به چه عواملی بستگی دارد؟", a: "به میزان تغییر طول (فشردگی یا کشیدگی) و جنس و سختی فنر بستگی دارد." }
+  ];
+
+  container.innerHTML = `
+    <div class="glass" style="padding:22px;">
+      <h2 style="font-size:1.28rem; color:var(--cyan); margin-bottom:14px;">خلاصه هوشمند و مرور سریع</h2>
+      <div class="glass-soft" style="padding:12px; text-align:center; margin-bottom:18px;">
+        <svg viewBox="0 0 660 220" style="width:100%; max-width:640px; height:auto;">
+          <line x1="330" y1="110" x2="120" y2="45" stroke="#22d3ee" stroke-width="2"/>
+          <line x1="330" y1="110" x2="540" y2="45" stroke="#a855f7" stroke-width="2"/>
+          <line x1="330" y1="110" x2="120" y2="175" stroke="#10b981" stroke-width="2"/>
+          <line x1="330" y1="110" x2="540" y2="175" stroke="#f59e0b" stroke-width="2"/>
+          <rect x="240" y="84" width="180" height="52" rx="14" fill="#0f172a" stroke="#22d3ee" stroke-width="2"/>
+          <text x="330" y="115" text-anchor="middle" fill="#f8fafc" font-size="14" font-weight="bold">کار و انرژی</text>
+          <rect x="18" y="20" width="204" height="48" rx="10" fill="#1e293b" stroke="#22d3ee"/>
+          <text x="120" y="49" text-anchor="middle" fill="#e0f2fe" font-size="12">کار ثابت: W = F·d·cosθ</text>
+          <rect x="438" y="20" width="204" height="48" rx="10" fill="#1e293b" stroke="#a855f7"/>
+          <text x="540" y="49" text-anchor="middle" fill="#f3e8ff" font-size="12">کار و جنبشی: Wₜ = ΔK</text>
+          <rect x="18" y="150" width="204" height="48" rx="10" fill="#1e293b" stroke="#10b981"/>
+          <text x="120" y="179" text-anchor="middle" fill="#d1fae5" font-size="12">پتانسیل گرانشی: U = mgh</text>
+          <rect x="438" y="150" width="204" height="48" rx="10" fill="#1e293b" stroke="#f59e0b"/>
+          <text x="540" y="179" text-anchor="middle" fill="#fef3c7" font-size="12">وزن: Wₘg = −ΔU (مستقل از مسیر)</text>
+        </svg>
+      </div>
+      <h3 style="font-size:1.02rem; margin:14px 0 10px;">۸ فلش‌کارت سه‌بعدی مرور (لمس برای مشاهده پاسخ)</h3>
+      <div class="flip-grid">
+        ${cards.map(c => `
+          <div class="flip-card" onclick="this.classList.toggle('flipped'); playSfx(580,0.05);">
+            <div class="flip-inner">
+              <div class="flip-front"><strong style="font-size:0.9rem;">${c.q}</strong><span style="font-size:0.74rem; color:var(--cyan); margin-top:10px;">مشاهده پاسخ</span></div>
+              <div class="flip-back"><span style="font-size:0.88rem;">${c.a}</span></div>
+            </div>
+          </div>
+        `).join("")}
+      </div>
+      <div class="table-wrap" style="margin-top:18px;">
+        <table>
+          <thead><tr><th>کمیت</th><th>وابستگی به انتخاب مبدأ (<span class="math-inline">h = 0</span>)</th><th>وابستگی به مسیر حرکت</th></tr></thead>
+          <tbody>
+            <tr><td>انرژی پتانسیل گرانشی (<span class="math-inline">U = mgh</span>)</td><td>وابسته است</td><td>فقط به ارتفاع نقطه بستگی دارد</td></tr>
+            <tr><td>تغییر انرژی پتانسیل (<span class="math-inline">&Delta;U</span>)</td><td>مستقل است</td><td>مستقل از مسیر (فقط <span class="math-inline">&Delta;h</span>)</td></tr>
+            <tr><td>کار نیروی وزن (<span class="math-inline">W<sub>mg</sub> = &minus;&Delta;U</span>)</td><td>مستقل است</td><td>مستقل از مسیر</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+/* ==========================================================================
+   ۸. ماژول‌های ۳، ۴، ۵: نکات تشریحی، نکات تستی، تله‌های طراح سؤال
+   ========================================================================== */
+function renderDescriptiveNotes(container) {
+  markSectionViewed("نکات تشریحی");
+  container.innerHTML = `
+    <div class="glass" style="padding:22px;">
+      <h2 style="font-size:1.25rem; color:var(--cyan); margin-bottom:12px;">نکات تشریحی و روش کسب نمره کامل</h2>
+      <div class="callout-ok callout">
+        <strong>چک‌لیست بارم‌بندی مصحح در امتحان تشریحی:</strong><br>
+        ۱) مشخص کردن همه نیروهای مؤثر بر جسم و نوشتن فرمول اصلی (<span class="math-inline">W<sub>t</sub> = &Delta;K</span> یا <span class="math-inline">W<sub>mg</sub> = &minus;&Delta;U</span>)<br>
+        ۲) رعایت علامت منفی برای کار اصطکاک یا کار وزن هنگام بالا رفتن<br>
+        ۳) نوشتن یکای نهایی (ژول <span class="math-inline">J</span> یا متر بر ثانیه <span class="math-inline">m/s</span>).
+      </div>
+      <div class="glass-soft" style="padding:14px; margin-top:12px;">
+        <strong>پاسخ نمونه استاندارد (۱.۵ نمره):</strong> توپی به جرم <span class="math-inline">2 kg</span> از ارتفاع <span class="math-inline">10 m</span> تا ارتفاع <span class="math-inline">4 m</span> پایین می‌آید. تغییر انرژی پتانسیل گرانشی و کار نیروی وزن را بیابید (<span class="math-inline">g = 10 N/kg</span>).<br>
+        <span style="font-size:0.88rem; color:#cbd5e1;"><strong>پاسخ:</strong> <span class="math-inline">&Delta;U = mg(h<sub>2</sub> &minus; h<sub>1</sub>) = 2 &times; 10 &times; (4 &minus; 10) = &minus;120 J</span> (۰.۷۵ نمره) و <span class="math-inline">W<sub>mg</sub> = &minus;&Delta;U = +120 J</span> (۰.۷۵ نمره).</span>
+      </div>
+    </div>
+  `;
+}
+
+function renderTestNotes(container) {
+  markSectionViewed("نکات تستی");
+  container.innerHTML = `
+    <div class="glass" style="padding:22px;">
+      <h2 style="font-size:1.25rem; color:var(--cyan); margin-bottom:12px;">تکنیک‌های سرعت و حل تست</h2>
+      <div style="display:grid; gap:12px;">
+        <div class="glass-soft" style="padding:14px;">
+          <strong style="color:#38bdf8;">۱. نسبت‌گیری سریع در انرژی جنبشی:</strong>
+          <p style="font-size:0.9rem; margin-top:4px;">چون <span class="math-inline">K &prop; v<sup>2</sup></span> است، اگر تندی جسم ۲ برابر شود انرژی جنبشی ۴ برابر می‌شود (۳۰۰٪ افزایش) و اگر تندی ۳ برابر شود انرژی جنبشی ۹ برابر می‌شود.</p>
+        </div>
+        <div class="glass-soft" style="padding:14px;">
+          <strong style="color:#c084fc;">۲. حذف سریع گزینه‌ها در کار نیروی وزن:</strong>
+          <p style="font-size:0.9rem; margin-top:4px;">در حرکت رو به بالا <span class="math-inline">W<sub>mg</sub> &lt; 0</span> و <span class="math-inline">&Delta;U &gt; 0</span> است؛ در حرکت رو به پایین <span class="math-inline">W<sub>mg</sub> &gt; 0</span> و <span class="math-inline">&Delta;U &lt; 0</span> است. شکل مسیر (شیب‌دار یا منحنی) هیچ اثری بر <span class="math-inline">W<sub>mg</sub></span> ندارد.</p>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderTraps(container) {
+  markSectionViewed("تله‌های طراح سؤال");
+  const traps = [
+    { cat: "امتحان نهایی", t: "تله ۱: اشتباه گرفتن طول سطح شیب‌دار (L) با جابه‌جایی عمودی (Δh)", d: "در محاسبه کار نیروی وزن روی سطح شیب‌دار، قرار دادن طول سطح به جای ارتفاع عمودی باعث خطا می‌شود.", f: "همواره از ارتفاع عمودی h = L·sin(α) استفاده کنید." },
+    { cat: "کنکور", t: "تله ۲: فراموش کردن علامت منفی در W_mg = −ΔU", d: "هنگام بالا رفتن جسم، ΔU مثبت ولی کار نیروی وزن منفی است.", f: "همیشه بررسی کنید جسم بالا رفته (W_mg منفی) یا پایین آمده (W_mg مثبت)." },
+    { cat: "آزمون آزمایشی", t: "تله ۳: تصور تغییر کردن ΔU با تغییر مبدأ پتانسیل", d: "طراح مبدأ را از کف زمین به سقف اتاق منتقل می‌کند تا دانش‌آموز ΔU را تغییر دهد.", f: "تغییر مبدأ فقط U₁ و U₂ را به یک اندازه جابه‌جا می‌کند و ΔU ثابت می‌ماند." },
+    { cat: "آزمون مدرسه", t: "تله ۴: گذاشتن کار نیروی F به‌جای کار کل W_t در قضیه کار و انرژی جنبشی", d: "در حضور اصطکاک، قرار دادن W_F = ΔK بدون کسر کار اصطکاک نادرست است.", f: "در قضیه کار و انرژی جنبشی همواره W_t = W_F + W_fk + W_mg = ΔK بنویسید." },
+    { cat: "کنکور", t: "تله ۵: اشتباه گرفتن (v₂² − v₁²) با (v₂ − v₁)²", d: "بسیاری ΔK را به‌اشتباه ½m(v₂ − v₁)² محاسبه می‌کنند.", f: "تغییر انرژی جنبشی برابر ½m(v₂² − v₁²) است." }
+  ];
+  container.innerHTML = `
+    <div class="glass" style="padding:22px;">
+      <h2 style="font-size:1.25rem; color:var(--amber); margin-bottom:14px;">تله‌های طراح سؤال</h2>
+      <div style="display:grid; gap:12px;">
+        ${traps.map(x => `
+          <div class="callout-warn callout">
+            <span class="tag-xp" style="margin-left:8px;">${x.cat}</span><strong>${x.t}</strong>
+            <p style="font-size:0.89rem; margin:6px 0;">${x.d}</p>
+            <div style="font-size:0.85rem; color:#34d399;"><strong>روش جلوگیری:</strong> ${x.f}</div>
+          </div>
+        `).join("")}
+      </div>
+    </div>
+  `;
+}
+
+/* ==========================================================================
+   ۹. ماژول ۶: آزمایشگاه مجازی دوگانه 60FPS روی Canvas
+   ========================================================================== */
+let labLoopId = null;
+function stopLabLoop() { if (labLoopId) { cancelAnimationFrame(labLoopId); labLoopId = null; } }
+
+function renderLab(container) {
+  stopLabLoop();
+  container.innerHTML = `
+    <div class="glass" style="padding:22px;">
+      <h2 style="font-size:1.25rem; color:var(--cyan); margin-bottom:12px;">آزمایشگاه مجازی کار و انرژی (60FPS)</h2>
+      <div class="tabs" id="lab-tabs">
+        <button class="tab-btn active" data-l="lab1">آزمایشگاه ۱: قضیه کار و انرژی جنبشی</button>
+        <button class="tab-btn" data-l="lab2">آزمایشگاه ۲: پتانسیل گرانشی، مبدأ و مسیرها</button>
+      </div>
+      <div id="lab-mount"></div>
+    </div>
+  `;
+
+  function mountLab1() {
+    stopLabLoop();
+    const m = document.getElementById("lab-mount");
+    m.innerHTML = `
+      <div class="lab-box"><canvas id="c-lab1" class="lab-canvas"></canvas></div>
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:12px;">
+        <button class="btn btn-primary btn-sm" id="l1-play">شروع / توقف حرکت</button>
+        <button class="btn btn-outline btn-sm" id="l1-reset">بازنشانی</button>
+        <button class="btn btn-emerald btn-sm" id="l1-verify" ${state.awarded.lab ? "disabled" : ""}>
+          ${state.awarded.lab ? "آزمایشگاه تکمیل شد ✓" : `ثبت اتمام آزمایشگاه (+${APP_CONFIG.xpValues.lab} XP)`}
+        </button>
+      </div>
+      <div class="sliders">
+        <div class="slider-card"><label>جرم (m): <strong id="v-m">4</strong> kg</label><input type="range" id="s-m" min="1" max="20" step="1" value="4"></div>
+        <div class="slider-card"><label>نیرو (F): <strong id="v-F">40</strong> N</label><input type="range" id="s-F" min="0" max="100" step="5" value="40"></div>
+        <div class="slider-card"><label>زاویه (θ): <strong id="v-th">0</strong>°</label><input type="range" id="s-th" min="0" max="60" step="5" value="0"></div>
+        <div class="slider-card"><label>اصطکاک (μk): <strong id="v-mu">0.15</strong></label><input type="range" id="s-mu" min="0" max="0.5" step="0.05" value="0.15"></div>
+        <div class="slider-card"><label>تندی اولیه (v₁): <strong id="v-v1">2</strong> m/s</label><input type="range" id="s-v1" min="0" max="10" step="1" value="2"></div>
+        <div class="slider-card"><label>جابه‌جایی (d): <strong id="v-d">10</strong> m</label><input type="range" id="s-d" min="2" max="20" step="1" value="10"></div>
+      </div>
+      <div id="l1-readout" class="callout" style="margin-top:12px; font-size:0.88rem;"></div>
+    `;
+
+    let running = false, xCur = 0;
+    const c = document.getElementById("c-lab1"), ctx = c.getContext("2d");
+    c.width = c.clientWidth; c.height = c.clientHeight;
+
+    document.getElementById("l1-play").addEventListener("click", () => {
+      running = !running;
+      if (xCur >= parseFloat(document.getElementById("s-d").value)) xCur = 0;
+    });
+    document.getElementById("l1-reset").addEventListener("click", () => { running = false; xCur = 0; });
+    document.getElementById("l1-verify").addEventListener("click", () => {
+      state.lab1Done = true;
+      awardXP("lab", "آزمایشگاه مجازی");
+      const b = document.getElementById("l1-verify");
+      b.disabled = true; b.textContent = "آزمایشگاه تکمیل شد ✓";
+    });
+
+    function draw1() {
+      const mass = +document.getElementById("s-m").value;
+      const F = +document.getElementById("s-F").value;
+      const th = +document.getElementById("s-th").value;
+      const mu = +document.getElementById("s-mu").value;
+      const v1 = +document.getElementById("s-v1").value;
+      const dMax = +document.getElementById("s-d").value;
+      document.getElementById("v-m").textContent = mass;
+      document.getElementById("v-F").textContent = F;
+      document.getElementById("v-th").textContent = th;
+      document.getElementById("v-mu").textContent = mu.toFixed(2);
+      document.getElementById("v-v1").textContent = v1;
+      document.getElementById("v-d").textContent = dMax;
+
+      const rad = (th * Math.PI) / 180;
+      const N = Math.max(0, mass * 10 - F * Math.sin(rad));
+      const fk = mu * N;
+      const Fnet = F * Math.cos(rad) - fk;
+      const K1 = 0.5 * mass * v1 * v1;
+      if (running) {
+        xCur += 0.14;
+        if (xCur >= dMax) { xCur = dMax; running = false; }
+      }
+      const xEval = xCur > 0 ? xCur : dMax;
+      const WF = F * Math.cos(rad) * xEval;
+      const Wfk = -fk * xEval;
+      const Wt = WF + Wfk;
+      const K2 = Math.max(0, K1 + Wt);
+      const v2 = Math.sqrt((2 * K2) / mass);
+      const err = Math.abs(Wt - (K2 - K1));
+
+      document.getElementById("l1-readout").innerHTML =
+        `کار نیرو: <span class="math-inline">W<sub>F</sub> = ${WF.toFixed(1)} J</span> | ` +
+        `کار اصطکاک: <span class="math-inline">W<sub>fk</sub> = ${Wfk.toFixed(1)} J</span> | ` +
+        `کار کل: <span class="math-inline">W<sub>t</sub> = ${Wt.toFixed(1)} J</span> | ` +
+        `<span class="math-inline">K<sub>1</sub> = ${K1.toFixed(1)} J</span> → <span class="math-inline">K<sub>2</sub> = ${K2.toFixed(1)} J</span> | ` +
+        `تندی نهایی: <span class="math-inline">v<sub>2</sub> = ${v2.toFixed(2)} m/s</span> | خطای قضیه: <span class="math-inline">${err.toFixed(2)} J</span>`;
+
+      const W = c.width, H = c.height;
+      ctx.clearRect(0, 0, W, H);
+      const floorY = H * 0.68;
+      ctx.strokeStyle = "#475569"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(20, floorY); ctx.lineTo(W * 0.58, floorY); ctx.stroke();
+
+      const bx = 42 + (xCur / dMax) * (W * 0.44);
+      const bw = 46, bh = 36;
+      ctx.fillStyle = "#1e293b"; ctx.fillRect(bx, floorY - bh, bw, bh);
+      ctx.strokeStyle = "#22d3ee"; ctx.lineWidth = 2; ctx.strokeRect(bx, floorY - bh, bw, bh);
+      ctx.fillStyle = "#f8fafc"; ctx.font = "11px Tahoma"; ctx.fillText(`${mass}kg`, bx + 10, floorY - 14);
+
+      // بردارهای نیرو
+      const cx = bx + bw / 2, cy = floorY - bh / 2;
+      if (F > 0) {
+        const len = 20 + F * 0.45;
+        ctx.strokeStyle = "#10b981"; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + len * Math.cos(rad), cy - len * Math.sin(rad)); ctx.stroke();
+        ctx.fillStyle = "#34d399"; ctx.fillText("F", cx + len * Math.cos(rad) + 4, cy - len * Math.sin(rad));
+      }
+      if (fk > 0) {
+        const flen = Math.min(55, 14 + fk * 0.6);
+        ctx.strokeStyle = "#f43f5e"; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(bx, floorY - 6); ctx.lineTo(bx - flen, floorY - 6); ctx.stroke();
+        ctx.fillStyle = "#fda4af"; ctx.fillText("fₖ", bx - flen - 12, floorY - 10);
+      }
+
+      // نمودار زنده K(x) در سمت راست
+      const gx = W * 0.64, gw = W * 0.32, gy = 36, gh = H * 0.56;
+      ctx.strokeStyle = "#64748b"; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(gx, gy + gh); ctx.lineTo(gx + gw, gy + gh); ctx.stroke();
+      ctx.fillStyle = "#94a3b8"; ctx.fillText("نمودار زنده K(x)", gx + 8, gy + 12);
+      const maxK = Math.max(100, K1, K1 + Fnet * dMax, 1);
+      ctx.strokeStyle = "#a855f7"; ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      const yStart = (gy + gh) - (K1 / maxK) * (gh - 20);
+      const yEnd = (gy + gh) - (Math.max(0, K1 + Fnet * dMax) / maxK) * (gh - 20);
+      ctx.moveTo(gx, yStart); ctx.lineTo(gx + gw - 10, yEnd); ctx.stroke();
+      const curGx = gx + (xCur / dMax) * (gw - 10);
+      const curGy = (gy + gh) - (Math.max(0, K1 + Fnet * xCur) / maxK) * (gh - 20);
+      ctx.beginPath(); ctx.arc(curGx, curGy, 5, 0, Math.PI * 2); ctx.fillStyle = "#22d3ee"; ctx.fill();
+
+      labLoopId = requestAnimationFrame(draw1);
+    }
+    labLoopId = requestAnimationFrame(draw1);
+  }
+
+  function mountLab2() {
+    stopLabLoop();
+    const m = document.getElementById("lab-mount");
+    m.innerHTML = `
+      <div class="lab-box"><canvas id="c-lab2" class="lab-canvas"></canvas></div>
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:12px;">
+        <button class="btn btn-primary btn-sm" data-p="vert">مسیر ۱: سقوط عمودی</button>
+        <button class="btn btn-outline btn-sm" data-p="inc">مسیر ۲: سطح شیب‌دار</button>
+        <button class="btn btn-outline btn-sm" data-p="curve">مسیر ۳: مسیر منحنی</button>
+        <button class="btn btn-emerald btn-sm" id="l2-spring">نمایش کشسانی فنر</button>
+      </div>
+      <div class="sliders">
+        <div class="slider-card"><label>جرم (m): <strong id="v2-m">3</strong> kg</label><input type="range" id="s2-m" min="1" max="10" step="1" value="3"></div>
+        <div class="slider-card"><label>ارتفاع اولیه (h₁): <strong id="v2-h1">8</strong> m</label><input type="range" id="s2-h1" min="2" max="10" step="1" value="8"></div>
+        <div class="slider-card"><label>ارتفاع نهایی (h₂): <strong id="v2-h2">2</strong> m</label><input type="range" id="s2-h2" min="0" max="9" step="1" value="2"></div>
+        <div class="slider-card"><label>مبدأ پتانسیل (خط چین): <strong id="v2-ref">0</strong> m</label><input type="range" id="s2-ref" min="0" max="10" step="0.5" value="0"></div>
+      </div>
+      <div id="l2-readout" class="callout" style="margin-top:12px; font-size:0.88rem;"></div>
+      <div id="spring-demo" class="glass-soft" style="display:none; padding:14px; margin-top:12px;">
+        <strong>نمایش تعاملی انرژی پتانسیل کشسانی فنر:</strong>
+        <label style="display:block; margin-top:6px;">میزان فشردگی/کشیدگی فنر (Δx): <strong id="sp-dx">4</strong> cm</label>
+        <input type="range" id="sp-sl" min="0" max="10" step="1" value="4">
+        <div id="sp-out" style="font-size:0.86rem; color:#34d399; margin-top:6px;"></div>
+      </div>
+    `;
+
+    let pathType = "vert", animT = 0, draggingRef = false;
+    const c = document.getElementById("c-lab2"), ctx = c.getContext("2d");
+    c.width = c.clientWidth; c.height = c.clientHeight;
+
+    m.querySelectorAll("button[data-p]").forEach(b => {
+      b.addEventListener("click", () => {
+        pathType = b.dataset.p; animT = 0;
+        m.querySelectorAll("button[data-p]").forEach(x => { x.classList.remove("btn-primary"); x.classList.add("btn-outline"); });
+        b.classList.remove("btn-outline"); b.classList.add("btn-primary");
+      });
+    });
+
+    document.getElementById("l2-spring").addEventListener("click", () => {
+      const sd = document.getElementById("spring-demo");
+      sd.style.display = sd.style.display === "none" ? "block" : "none";
+      updateSpring();
+    });
+    function updateSpring() {
+      const dx = +document.getElementById("sp-sl").value;
+      document.getElementById("sp-dx").textContent = dx;
+      document.getElementById("sp-out").textContent = `با افزایش تغییر طول فنر به ${dx} سانتی‌متر، کار نیروی دست به‌صورت انرژی پتانسیل کشسانی بیشتری در فنر ذخیره می‌شود.`;
+    }
+    document.getElementById("sp-sl").addEventListener("input", updateSpring);
+
+    // قابلیت کشیدن خط مبدأ (h = 0) با ماوس و لمس روی Canvas
+    function setRefFromClientY(clientY) {
+      const rect = c.getBoundingClientRect();
+      const y = clientY - rect.top;
+      const H = c.height;
+      const hVal = Math.max(0, Math.min(10, ((H - 35 - y) / (H - 70)) * 10));
+      document.getElementById("s2-ref").value = (Math.round(hVal * 2) / 2).toFixed(1);
+    }
+    c.addEventListener("mousedown", e => { draggingRef = true; setRefFromClientY(e.clientY); });
+    window.addEventListener("mouseup", () => { draggingRef = false; });
+    c.addEventListener("mousemove", e => { if (draggingRef) setRefFromClientY(e.clientY); });
+    c.addEventListener("touchstart", e => { draggingRef = true; setRefFromClientY(e.touches[0].clientY); }, { passive: true });
+    c.addEventListener("touchmove", e => { if (draggingRef) setRefFromClientY(e.touches[0].clientY); }, { passive: true });
+    window.addEventListener("touchend", () => { draggingRef = false; });
+
+    function draw2() {
+      const mass = +document.getElementById("s2-m").value;
+      const h1 = +document.getElementById("s2-h1").value;
+      const h2 = +document.getElementById("s2-h2").value;
+      const hRef = +document.getElementById("s2-ref").value;
+      document.getElementById("v2-m").textContent = mass;
+      document.getElementById("v2-h1").textContent = h1;
+      document.getElementById("v2-h2").textContent = h2;
+      document.getElementById("v2-ref").textContent = hRef;
+
+      const U1 = mass * 10 * (h1 - hRef);
+      const U2 = mass * 10 * (h2 - hRef);
+      const dU = U2 - U1;
+      const Wmg = -dU;
+      document.getElementById("l2-readout").innerHTML =
+        `<span class="math-inline">U<sub>1</sub> = ${U1.toFixed(0)} J</span> | ` +
+        `<span class="math-inline">U<sub>2</sub> = ${U2.toFixed(0)} J</span> | ` +
+        `تغییر پتانسیل (مستقل از مبدأ): <span class="math-inline">&Delta;U = ${dU.toFixed(0)} J</span> | ` +
+        `کار وزن (مستقل از مسیر): <span class="math-inline">W<sub>mg</sub> = ${Wmg.toFixed(0)} J</span>`;
+
+      const W = c.width, H = c.height;
+      ctx.clearRect(0, 0, W, H);
+      const toY = h => (H - 35) - (h / 10) * (H - 70);
+      const y1 = toY(h1), y2 = toY(h2), yRef = toY(hRef);
+
+      // خط مبدأ قابل کشیدن
+      ctx.save();
+      ctx.setLineDash([7, 5]);
+      ctx.strokeStyle = "#f59e0b"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(16, yRef); ctx.lineTo(W * 0.58, yRef); ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle = "#fbbf24"; ctx.font = "11px Tahoma";
+      ctx.fillText(`مبدأ h=0 (بکشید)`, 20, yRef - 6);
+
+      // رسم مسیر انتخاب‌شده
+      const xStart = W * 0.14, xEnd = pathType === "vert" ? xStart : W * 0.46;
+      ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 3;
+      ctx.beginPath();
+      if (pathType === "vert" || pathType === "inc") {
+        ctx.moveTo(xStart, y1); ctx.lineTo(xEnd, y2);
+      } else {
+        ctx.moveTo(xStart, y1);
+        ctx.bezierCurveTo(xStart + 90, y1 + 20, xEnd - 90, y2 - 20, xEnd, y2);
+      }
+      ctx.stroke();
+
+      // حرکت توپ روی مسیر
+      animT = (animT + 0.012) % 1;
+      let bx, by;
+      if (pathType === "vert" || pathType === "inc") {
+        bx = xStart + (xEnd - xStart) * animT;
+        by = y1 + (y2 - y1) * animT;
+      } else {
+        const u = 1 - animT;
+        bx = u*u*u*xStart + 3*u*u*animT*(xStart+90) + 3*u*animT*animT*(xEnd-90) + animT*animT*animT*xEnd;
+        by = u*u*u*y1 + 3*u*u*animT*(y1+20) + 3*u*animT*animT*(y2-20) + animT*animT*animT*y2;
+      }
+      ctx.beginPath(); ctx.arc(bx, by, 10, 0, Math.PI * 2);
+      ctx.fillStyle = "#22d3ee"; ctx.fill();
+
+      // نمودار میله‌ای مقایسه U1, U2, ΔU, Wmg در سمت راست
+      const gx = W * 0.64, midY = H * 0.52;
+      ctx.strokeStyle = "#64748b"; ctx.beginPath(); ctx.moveTo(gx, midY); ctx.lineTo(W - 18, midY); ctx.stroke();
+      const bars = [
+        { l: "U₁", v: U1, col: "#38bdf8" },
+        { l: "U₂", v: U2, col: "#a855f7" },
+        { l: "ΔU", v: dU, col: "#f59e0b" },
+        { l: "Wmg", v: Wmg, col: "#10b981" }
+      ];
+      bars.forEach((b, i) => {
+        const x = gx + 10 + i * 44;
+        const bh = Math.max(-90, Math.min(90, (b.v / 1000) * 90));
+        ctx.fillStyle = b.col;
+        ctx.fillRect(x, bh >= 0 ? midY - bh : midY, 26, Math.abs(bh));
+        ctx.fillStyle = "#e2e8f0"; ctx.fillText(b.l, x + 2, H - 14);
+      });
+
+      labLoopId = requestAnimationFrame(draw2);
+    }
+    labLoopId = requestAnimationFrame(draw2);
+  }
+
+  mountLab1();
+  document.querySelectorAll("#lab-tabs .tab-btn").forEach(b => {
+    b.addEventListener("click", () => {
+      document.querySelectorAll("#lab-tabs .tab-btn").forEach(x => x.classList.remove("active"));
+      b.classList.add("active");
+      if (b.dataset.l === "lab1") mountLab1(); else mountLab2();
+    });
+  });
+}
+
+/* ==========================================================================
+   ۱۰. ماژول ۷: آزمون تستی سه‌سطحی (۱۵ سؤال استاندارد)
+   ========================================================================== */
+const TEST_BANK = [
+  // آسان (۵)
+  { lvl: "آسان", q: "کار نیروی عمودی سطح (N) هنگام حرکت جسم روی یک سطح افقی چقدر است؟", opts: ["صفر", "مثبت", "منفی", "برابر mgh"], ans: 0, exp: "نیروی عمودی سطح بر جابه‌جایی عمود است (θ = 90°) پس کار آن صفر است." },
+  { lvl: "آسان", q: "علامت کار نیروی اصطکاک جنبشی در حرکت جسم روی سطح چگونه است؟", opts: ["منفی", "مثبت", "صفر", "وابسته به مبدأ"], ans: 0, exp: "اصطکاک جنبشی خلاف جهت جابه‌جایی است (θ = 180°)." },
+  { lvl: "آسان", q: "اگر کار کل انجام‌شده روی جسم صفر باشد، تندی جسم چه تغییری می‌کند؟", opts: ["ثابت می‌ماند", "افزایش می‌یابد", "کاهش می‌یابد", "صفر می‌شود"], ans: 0, exp: "طبق W_t = ΔK با صفر شدن W_t، انرژی جنبشی و تندی ثابت می‌ماند." },
+  { lvl: "آسان", q: "انرژی پتانسیل گرانشی جسمی به جرم 2 kg در ارتفاع 5 m بالای مبدأ چقدر است؟ (g = 10 N/kg)", opts: ["100 J", "10 J", "50 J", "200 J"], ans: 0, exp: "U = mgh = 2 × 10 × 5 = 100 J." },
+  { lvl: "آسان", q: "هنگامی که فنری را فشرده می‌کنیم، کار نیروی دست عمدتاً به چه نوع انرژی تبدیل می‌شود؟", opts: ["انرژی پتانسیل کشسانی", "انرژی پتانسیل گرانشی", "انرژی جنبشی", "فشار"], ans: 0, exp: "در فنر فشرده یا کشیده، انرژی پتانسیل کشسانی ذخیره می‌شود." },
+  // متوسط (۵)
+  { lvl: "متوسط", q: "جسمی به جرم 4 kg با تندی 3 m/s حرکت می‌کند. اگر کار کل 32 J روی آن انجام شود، تندی نهایی چقدر است؟", opts: ["5 m/s", "4 m/s", "6 m/s", "7 m/s"], ans: 0, exp: "K₁ = ½×4×9 = 18 J ← K₂ = 18+32 = 50 J ← ½×4×v₂² = 50 ← v₂ = 5 m/s." },
+  { lvl: "متوسط", q: "اگر تندی جسمی دو برابر شود، انرژی جنبشی آن چند برابر می‌شود؟", opts: ["۴ برابر", "۲ برابر", "۸ برابر", "نصف"], ans: 0, exp: "K با مجذور تندی متناسب است (2² = 4)." },
+  { lvl: "متوسط", q: "جسمی به جرم 3 kg از ارتفاع 2 m به ارتفاع 7 m بالا برده می‌شود. کار نیروی وزن چقدر است؟ (g = 10 N/kg)", opts: ["−150 J", "+150 J", "+210 J", "−60 J"], ans: 0, exp: "W_mg = mg(h₁ − h₂) = 3×10×(2 − 7) = −150 J." },
+  { lvl: "متوسط", q: "با تغییر مبدأ انرژی پتانسیل گرانشی، کدام کمیت تغییر نمی‌کند؟", opts: ["تغییر انرژی پتانسیل گرانشی (ΔU)", "انرژی پتانسیل اولیه (U₁)", "انرژی پتانسیل نهایی (U₂)", "ارتفاع نسبت به مبدأ (h)"], ans: 0, exp: "ΔU = mg(h₂ − h₁) مستقل از انتخاب مبدأ است." },
+  { lvl: "متوسط", q: "جسمی روی سطح افقی با نیروی 50 N در امتداد حرکت و اصطکاک 20 N به اندازه 4 m جابه‌جا می‌شود. کار کل چقدر است؟", opts: ["120 J", "200 J", "80 J", "280 J"], ans: 0, exp: "W_t = (50 − 20) × 4 = 120 J." },
+  // سخت (۵)
+  { lvl: "سخت", q: "جسمی به جرم 2 kg از بالای سه مسیر مختلف (عمودی، شیب‌دار و منحنی) به ارتفاع 6 m پایین می‌آید. کار نیروی وزن در این سه مسیر چگونه است؟", opts: ["در هر سه مسیر برابر +120 J است", "در مسیر منحنی بیشتر است", "در مسیر عمودی بیشتر است", "در هر سه مسیر برابر −120 J است"], ans: 0, exp: "کار نیروی وزن مستقل از مسیر است و هنگام پایین آمدن برابر +mgΔh = +120 J است." },
+  { lvl: "سخت", q: "جسمی با تندی 10 m/s روی سطح افقی دارای اصطکاک پرتاب می‌شود و پس از طی مسافت d می‌ایستد. اگر جرم جسم 2 kg باشد، کار نیروی اصطکاک چقدر بوده است؟", opts: ["−100 J", "+100 J", "−200 J", "−50 J"], ans: 0, exp: "W_t = W_fk = 0 − ½×2×10² = −100 J." },
+  { lvl: "سخت", q: "تندی جسمی 50 درصد افزایش می‌یابد. انرژی جنبشی آن چند درصد افزایش می‌یابد؟", opts: ["۱۲۵ درصد", "۵۰ درصد", "۱۰۰ درصد", "۲۲۵ درصد"], ans: 0, exp: "v₂ = 1.5 v₁ ← K₂ = 2.25 K₁ ← افزایش برابر 125%." },
+  { lvl: "سخت", q: "جسمی به جرم 5 kg در ارتفاع 4 m پایین‌تر از سطح مبدأ قرار دارد. اگر به ارتفاع 2 m بالاتر از مبدأ برود، ΔU چقدر است؟ (g = 10 N/kg)", opts: ["+300 J", "+100 J", "−300 J", "+200 J"], ans: 0, exp: "h₁ = −4 m و h₂ = +2 m ← ΔU = 5×10×(2 − (−4)) = +300 J." },
+  { lvl: "سخت", q: "نیروی ثابت 20 N با زاویه 60° نسبت به افق به جسمی وارد شده و آن را 5 m روی سطح افقی بدون اصطکاک جابه‌جا می‌کند. تغییر انرژی جنبشی جسم چقدر است؟", opts: ["50 J", "100 J", "86.6 J", "25 J"], ans: 0, exp: "ΔK = W_t = 20 × 5 × cos(60°) = 100 × 0.5 = 50 J." }
+];
+
+function renderTestQuiz(container) {
+  if (state.testLocked && state.testResult) {
+    const r = state.testResult;
+    container.innerHTML = `
+      <div class="glass" style="padding:22px;">
+        <h2 style="font-size:1.25rem; color:var(--emerald);">نتیجه ثبت‌شده آزمون تستی</h2>
+        <div class="callout-ok callout" style="margin-top:12px;">
+          پاسخ صحیح: <strong>${r.correct} از ${r.total}</strong> | درصد: <strong>${r.percent}%</strong> | نمره از ۲۰: <strong>${r.score20}</strong> | زمان: <strong>${fmtDur(r.duration)}</strong>
+        </div>
+        <div style="margin-top:14px; display:grid; gap:10px;">
+          ${r.items.map((it, i) => `
+            <div class="glass-soft" style="padding:12px;">
+              <strong>${i + 1}. (${it.lvl}) ${it.q}</strong><br>
+              <span style="font-size:0.86rem; color:${it.isRight ? "#34d399" : "#fda4af"};">
+                وضعیت: ${it.isRight ? "صحیح ✓" : "نادرست ✗"} | پاسخ صحیح: ${it.correctText}
+              </span>
+              <div style="font-size:0.84rem; color:var(--muted); margin-top:4px;">${it.exp}</div>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  container.innerHTML = `
+    <div class="glass" style="padding:22px;">
+      <h2 style="font-size:1.25rem; color:var(--cyan); margin-bottom:10px;">آزمون تستی سه‌سطحی</h2>
+      <p style="font-size:0.88rem; color:var(--muted); margin-bottom:14px;">سطح آزمون را انتخاب کنید (پس از ثبت نهایی، آزمون قفل خواهد شد):</p>
+      <div style="display:flex; flex-wrap:wrap; gap:10px;" id="tq-pick">
+        <button class="btn btn-primary" data-f="همه">آزمون جامع (۱۵ سؤال)</button>
+        <button class="btn btn-outline" data-f="آسان">آسان (۵ سؤال)</button>
+        <button class="btn btn-outline" data-f="متوسط">متوسط (۵ سؤال)</button>
+        <button class="btn btn-outline" data-f="سخت">سخت (۵ سؤال)</button>
+      </div>
+      <div id="tq-stage" style="margin-top:18px;"></div>
+    </div>
+  `;
+
+  document.querySelectorAll("#tq-pick button").forEach(b => b.addEventListener("click", () => startTest(b.dataset.f)));
+
+  function startTest(filter) {
+    document.getElementById("tq-pick").style.display = "none";
+    const pool = (filter === "همه" ? TEST_BANK : TEST_BANK.filter(x => x.lvl === filter))
+      .map(item => ({ ...item, opts: item.opts.map((t, i) => ({ t, ok: i === item.ans })).sort(() => Math.random() - 0.5), chosen: -1 }))
+      .sort(() => Math.random() - 0.5);
+
+    const startTs = Date.now();
+    let rem = pool.length * 45;
+    const st = document.getElementById("tq-stage");
+    st.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <strong>تعداد سؤالات: ${pool.length}</strong>
+        <span class="pill" style="color:#fbbf24;">زمان باقی‌مانده: <strong id="tq-cd">${fmtDur(rem)}</strong></span>
+      </div>
+      <div id="tq-list"></div>
+      <button class="btn btn-emerald" id="btn-tq-fin" style="width:100%; margin-top:12px;">ثبت نهایی آزمون تستی (+${APP_CONFIG.xpValues.testQuiz} XP)</button>
+    `;
+
+    const list = document.getElementById("tq-list");
+    pool.forEach((q, qi) => {
+      const box = document.createElement("div");
+      box.className = "glass-soft";
+      box.style.cssText = "padding:14px; margin-bottom:12px;";
+      box.innerHTML = `
+        <div style="margin-bottom:8px;"><span class="tag-xp" style="margin-left:8px;">${q.lvl}</span><strong>${qi + 1}. ${q.q}</strong></div>
+        ${q.opts.map((o, oi) => `<div class="quiz-opt" data-q="${qi}" data-o="${oi}">${o.t}</div>`).join("")}
+      `;
+      list.appendChild(box);
+    });
+
+    list.addEventListener("click", e => {
+      const el = e.target.closest(".quiz-opt");
+      if (!el) return;
+      const qi = +el.dataset.q, oi = +el.dataset.o;
+      pool[qi].chosen = oi;
+      list.querySelectorAll(`.quiz-opt[data-q="${qi}"]`).forEach(x => x.classList.remove("selected"));
+      el.classList.add("selected");
+      playSfx(520, 0.04);
+    });
+
+    const timer = setInterval(() => {
+      rem -= 1;
+      const cd = document.getElementById("tq-cd");
+      if (!cd) { clearInterval(timer); return; }
+      cd.textContent = fmtDur(Math.max(0, rem));
+      if (rem <= 0) { clearInterval(timer); finishTest(); }
+    }, 1000);
+
+    function finishTest() {
+      clearInterval(timer);
+      let correct = 0;
+      const items = pool.map(q => {
+        const isRight = q.chosen >= 0 && q.opts[q.chosen].ok;
+        if (isRight) correct += 1;
+        return { lvl: q.lvl, q: q.q, isRight, correctText: q.opts.find(o => o.ok).t, exp: q.exp };
+      });
+      const duration = Math.round((Date.now() - startTs) / 1000);
+      const percent = Math.round((correct / pool.length) * 100);
+      const score20 = roundUpQuarter((correct / pool.length) * 20);
+      state.examSeconds += duration;
+      state.testLocked = true;
+      state.testResult = { correct, total: pool.length, percent, score20, duration, items };
+      saveState();
+      awardXP("testQuiz", "آزمون تستی سه‌سطحی");
+      renderTestQuiz(container);
+    }
+    document.getElementById("btn-tq-fin").addEventListener("click", finishTest);
+  }
+}
+
+/* ==========================================================================
+   ۱۱. موتور تصحیح هوشمند تشریحی (۵ سؤال) و نیمه‌تشریحی
+   ========================================================================== */
+function normDigits(s) {
+  const fa = "۰۱۲۳۴۵۶۷۸۹", ar = "٠١٢٣٤٥٦٧٨٩";
+  return String(s || "").replace(/[۰-۹]/g, d => fa.indexOf(d)).replace(/[٠-٩]/g, d => ar.indexOf(d));
+}
+function normPersian(s) {
+  return normDigits(s).replace(/ي/g, "ی").replace(/ك/g, "ک").replace(/‌/g, " ")
+    .replace(/[،؛؟.,!()\-_/\\]/g, " ").replace(/\s+/g, " ").trim().toLowerCase();
+}
+function lev(a, b) {
+  if (a === b) return 0;
+  if (!a.length) return b.length;
+  if (!b.length) return a.length;
+  const dp = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+  for (let j = 0; j <= b.length; j++) dp[0][j] = j;
+  for (let i = 1; i <= a.length; i++) {
+    for (let j = 1; j <= b.length; j++) {
+      dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+  }
+  return dp[a.length][b.length];
+}
+function matchConcept(normText, syns) {
+  const words = normText.split(" ");
+  for (const raw of syns) {
+    const s = normPersian(raw);
+    if (normText.includes(s)) return true;
+    if (!s.includes(" ") && s.length >= 4) {
+      for (const w of words) {
+        if (Math.abs(w.length - s.length) <= 1 && lev(w, s) <= 1) return true;
+      }
+    }
+  }
+  return false;
+}
+
+const DESC_BANK = [
+  {
+    id: "dq1", max: 2,
+    q: "قضیه کار و انرژی جنبشی را بیان کرده و بنویسید در چه صورتی تندی جسم افزایش و در چه صورتی کاهش می‌یابد؟",
+    criteria: [
+      { lbl: "برابری کار کل با تغییر انرژی جنبشی (W_t = ΔK)", w: 0.8, syns: ["کار کل", "برآیند کارها", "مجموع کار نیروها", "wt=Δk", "تغییر انرژی جنبشی"] },
+      { lbl: "افزایش تندی در کار کل مثبت", w: 0.6, syns: ["مثبت", "بیشتر از صفر", "افزایش"] },
+      { lbl: "کاهش تندی در کار کل منفی", w: 0.6, syns: ["منفی", "کمتر از صفر", "کاهش"] }
+    ]
+  },
+  {
+    id: "dq2", max: 2,
+    q: "جسمی به جرم 2 kg با تندی 4 m/s روی سطح افقی حرکت می‌کند. اگر کار کل نیروهای وارد بر آن 20 J باشد، تندی نهایی جسم را با مراحل حل بیابید.",
+    criteria: [
+      { lbl: "محاسبه K₁ = 16 J یا نوشتن رابطه W_t = K₂ − K₁", w: 0.8, syns: ["16", "k2-k1", "کار کل", "½mv"] },
+      { lbl: "محاسبه K₂ = 36 J", w: 0.5, syns: ["36"] },
+      { lbl: "محاسبه تندی نهایی 6 m/s", w: 0.7, syns: ["6", "شش", "6 m/s", "6 متر بر ثانیه"] }
+    ]
+  },
+  {
+    id: "dq3", max: 2,
+    q: "تأثیر تغییر مبدأ انرژی پتانسیل گرانشی (h = 0) را بر مقدار U در یک نقطه و بر تغییر انرژی پتانسیل (ΔU) مقایسه کنید.",
+    criteria: [
+      { lbl: "وابستگی U به انتخاب مبدأ (امکان مثبت/صفر/منفی شدن)", w: 1, syns: ["وابسته", "تغییر می کند", "تغییر میکند", "بستگی دارد", "مبدأ", "سطح مبنا"] },
+      { lbl: "استقلال ΔU از انتخاب مبدأ", w: 1, syns: ["مستقل", "تغییر نمی کند", "تغییر نمیکند", "بستگی ندارد", "ثابت"] }
+    ]
+  },
+  {
+    id: "dq4", max: 2,
+    q: "جسمی به جرم 3 kg از ارتفاع 2 m تا ارتفاع 8 m بالا برده می‌شود (g = 10 N/kg). تغییر انرژی پتانسیل گرانشی و کار نیروی وزن را محاسبه کنید.",
+    criteria: [
+      { lbl: "محاسبه ΔU = +180 J", w: 1, syns: ["180", "180 ژول", "180j"] },
+      { lbl: "محاسبه W_mg = −180 J (یا اشاره به قرینه بودن W_mg = −ΔU)", w: 1, syns: ["-180", "منفی 180", "قرینه", "w=-Δu"] }
+    ]
+  },
+  {
+    id: "dq5", max: 2,
+    q: "توضیح دهید آیا کار نیروی وزن به مسیر حرکت جسم بستگی دارد؟ و انرژی پتانسیل کشسانی در یک فنر به چه عواملی وابسته است؟",
+    criteria: [
+      { lbl: "استقلال کار نیروی وزن از مسیر حرکت", w: 1, syns: ["مستقل از مسیر", "به مسیر بستگی ندارد", "بستگی ندارد", "فقط ارتفاع"] },
+      { lbl: "وابستگی پتانسیل کشسانی به تغییر طول و جنس/سختی فنر", w: 1, syns: ["تغییر طول", "فشردگی", "کشیدگی", "سختی", "جنس فنر"] }
+    ]
+  }
+];
+
+function renderDescriptiveQuiz(container) {
+  if (state.descLocked && state.descResult) {
+    const r = state.descResult;
+    container.innerHTML = `
+      <div class="glass" style="padding:22px;">
+        <h2 style="font-size:1.25rem; color:var(--emerald);">نتیجه آزمون تشریحی هوشمند</h2>
+        <div class="callout-ok callout" style="margin-top:12px;">نمره کسب‌شده: <strong>${r.score} از ${r.max}</strong></div>
+        <div style="display:grid; gap:10px; margin-top:12px;">
+          ${r.details.map((d, i) => `
+            <div class="glass-soft" style="padding:14px;">
+              <strong>سؤال ${i + 1}: ${d.score} از ${d.max}</strong>
+              <p style="font-size:0.86rem; color:#cbd5e1; margin-top:6px;">${d.fb}</p>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  container.innerHTML = `
+    <div class="glass" style="padding:22px;">
+      <h2 style="font-size:1.25rem; color:var(--cyan); margin-bottom:10px;">آزمون تشریحی هوشمند</h2>
+      <p style="font-size:0.86rem; color:var(--muted); margin-bottom:14px;">پاسخ خود را با کیبورد کامل (متن فارسی، فرمول و عدد) بنویسید. موتور تصحیح هوشمند مراحل صحیح را به‌صورت جزئی نمره‌دهی می‌کند.</p>
+      ${DESC_BANK.map((q, i) => `
+        <div class="glass-soft" style="padding:14px; margin-bottom:12px;">
+          <label style="display:block; font-weight:700; margin-bottom:8px;">${i + 1}. ${q.q} (${q.max} نمره)</label>
+          <textarea id="ans-${q.id}" inputmode="text" placeholder="پاسخ تشریحی خود را اینجا بنویسید..."></textarea>
+        </div>
+      `).join("")}
+      <button class="btn btn-emerald" id="btn-desc-fin" style="width:100%;">ثبت و تصحیح هوشمند (+${APP_CONFIG.xpValues.descriptiveQuiz} XP)</button>
+    </div>
+  `;
+
+  document.getElementById("btn-desc-fin").addEventListener("click", () => {
+    let total = 0, maxT = 0;
+    const details = DESC_BANK.map(q => {
+      const norm = normPersian(document.getElementById(`ans-${q.id}`).value);
+      let s = 0, hit = [], miss = [];
+      q.criteria.forEach(c => {
+        if (matchConcept(norm, c.syns)) { s += c.w; hit.push(c.lbl); }
+        else miss.push(c.lbl);
+      });
+      const finalS = Math.min(q.max, roundUpQuarter(s));
+      total += finalS; maxT += q.max;
+      const fb = (hit.length ? `مفاهیم صحیح: ${hit.join("، ")}. ` : "") +
+                 (miss.length ? `پیشنهاد تکمیل پاسخ: به «${miss.join("» و «")}» اشاره نمایید.` : "پاسخ کامل و استاندارد است.");
+      return { score: finalS, max: q.max, fb };
+    });
+    state.descLocked = true;
+    state.descResult = { score: total, max: maxT, details };
+    saveState();
+    awardXP("descriptiveQuiz", "آزمون تشریحی هوشمند");
+    renderDescriptiveQuiz(container);
+  });
+}
+
+function renderSemiQuiz(container) {
+  if (state.semiLocked && state.semiResult) {
+    container.innerHTML = `
+      <div class="glass" style="padding:22px;">
+        <h2 style="font-size:1.25rem; color:var(--emerald);">نتیجه آزمون نیمه‌تشریحی</h2>
+        <div class="callout-ok callout" style="margin-top:12px;">نمره کسب‌شده: <strong>${state.semiResult.score} از ${state.semiResult.max}</strong></div>
+      </div>
+    `;
+    return;
+  }
+
+  container.innerHTML = `
+    <div class="glass" style="padding:22px;">
+      <h2 style="font-size:1.25rem; color:var(--cyan); margin-bottom:14px;">آزمون نیمه‌تشریحی</h2>
+      <div style="display:grid; gap:14px;">
+        <div class="glass-soft" style="padding:14px;">
+          <label style="display:block; margin-bottom:6px;">۱. (جای خالی) کار کل انجام‌شده روی جسم برابر ............ انرژی جنبشی آن است.</label>
+          <input type="text" inputmode="text" id="sm-1" placeholder="پاسخ را بنویسید">
+        </div>
+        <div class="glass-soft" style="padding:14px;">
+          <label style="display:block; margin-bottom:6px;">۲. (پاسخ کوتاه) هنگام پایین آمدن جسم، علامت کار نیروی وزن مثبت است یا منفی؟</label>
+          <input type="text" inputmode="text" id="sm-2" placeholder="پاسخ را بنویسید">
+        </div>
+        <div class="glass-soft" style="padding:14px;">
+          <label style="display:block; margin-bottom:6px;">۳. (وصل‌کردنی) کدام عبارت درباره کار نیروی وزن صحیح است؟</label>
+          <select id="sm-3">
+            <option value="">انتخاب کنید...</option>
+            <option value="ok">مستقل از مسیر حرکت و برابر قرینه تغییر انرژی پتانسیل گرانشی است</option>
+            <option value="no1">به طول مسیر منحنی بستگی دارد</option>
+            <option value="no2">با تغییر مبدأ پتانسیل تغییر می‌کند</option>
+          </select>
+        </div>
+        <div class="glass-soft" style="padding:14px;">
+          <label style="display:block; margin-bottom:6px;">۴. (ترتیب مراحل حل مسئله با قضیه کار و انرژی جنبشی) ترتیب صحیح را انتخاب کنید:</label>
+          <select id="sm-4">
+            <option value="">انتخاب کنید...</option>
+            <option value="ok">۱) تعیین نیروهای مؤثر ۲) محاسبه کار کل W_t ۳) قرار دادن W_t = K₂ − K₁ و یافتن مجهول</option>
+            <option value="no1">۱) حذف نیروی اصطکاک ۲) مساوی قرار دادن نیرو با انرژی جنبشی</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn btn-emerald" id="btn-semi-fin" style="width:100%; margin-top:16px;">ثبت نهایی آزمون نیمه‌تشریحی (+${APP_CONFIG.xpValues.semiQuiz} XP)</button>
+    </div>
+  `;
+
+  document.getElementById("btn-semi-fin").addEventListener("click", () => {
+    let sc = 0;
+    if (matchConcept(normPersian(document.getElementById("sm-1").value), ["تغییر", "تغییرات", "اختلاف"])) sc += 1;
+    if (matchConcept(normPersian(document.getElementById("sm-2").value), ["مثبت"])) sc += 1;
+    if (document.getElementById("sm-3").value === "ok") sc += 1;
+    if (document.getElementById("sm-4").value === "ok") sc += 1;
+    state.semiLocked = true;
+    state.semiResult = { score: sc, max: 4 };
+    saveState();
+    awardXP("semiQuiz", "آزمون نیمه‌تشریحی");
+    renderSemiQuiz(container);
+  });
+}
+
+/* ==========================================================================
+   ۱۲. ماژول‌های ۱۰، ۱۱، ۱۲: پیشرفت، امور کلاس و ثبت گزارش به Supabase
+   ========================================================================== */
+function renderProgress(container) {
+  const { badges, achievements } = computeBadges();
+  const prog = getProgress();
+  container.innerHTML = `
+    <div class="glass" style="padding:22px;">
+      <h2 style="font-size:1.25rem; color:var(--cyan); margin-bottom:14px;">پیشرفت، دستاوردها و چالش روزانه</h2>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:12px; margin-bottom:16px;">
+        <div class="glass-soft" style="padding:14px;"><div style="font-size:0.78rem; color:var(--muted);">درصد یادگیری</div><strong style="font-size:1.2rem; color:var(--cyan);">${prog}%</strong></div>
+        <div class="glass-soft" style="padding:14px;"><div style="font-size:0.78rem; color:var(--muted);">مجموع XP / سطح</div><strong>${state.xp} XP (سطح ${getLevel()})</strong></div>
+        <div class="glass-soft" style="padding:14px;"><div style="font-size:0.78rem; color:var(--muted);">زمان مطالعه</div><strong>${fmtDur(state.studySeconds)}</strong></div>
+        <div class="glass-soft" style="padding:14px;"><div style="font-size:0.78rem; color:var(--muted);">زمان آزمون</div><strong>${fmtDur(state.examSeconds)}</strong></div>
+      </div>
+      <div class="glass-soft" style="padding:14px; margin-bottom:16px;">
+        <strong style="display:block; margin-bottom:8px;">نمودار رشد و تسلط بر بخش‌ها</strong>
+        <canvas id="prog-chart" style="width:100%; height:170px; display:block;"></canvas>
+      </div>
+      <div style="margin-bottom:14px;">
+        <strong style="display:block; margin-bottom:8px;">نشان‌ها (Badges) و دستاوردها (Achievements):</strong>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          ${badges.length ? badges.map(b => `<span class="tag-done">🏅 ${b}</span>`).join("") : `<span style="font-size:0.86rem; color:var(--muted);">با تکمیل بخش‌ها، نشان‌های شما ثبت می‌شود.</span>`}
+          ${achievements.map(a => `<span class="pill" style="color:#fbbf24;">★ ${a}</span>`).join("")}
+        </div>
+      </div>
+      <div class="callout">
+        <strong>چالش روزانه:</strong> جسمی به جرم <span class="math-inline">2 kg</span> به اندازه <span class="math-inline">5 m</span> پایین می‌آید (<span class="math-inline">g = 10 N/kg</span>). کار نیروی وزن چند ژول است؟
+        <div style="display:flex; gap:8px; margin-top:8px;">
+          <input type="text" inputmode="text" id="daily-in" placeholder="پاسخ را بنویسید">
+          <button class="btn btn-primary btn-sm" id="btn-daily">بررسی</button>
+        </div>
+        <div id="daily-out" style="font-size:0.84rem; margin-top:6px;"></div>
+      </div>
+    </div>
+  `;
+
+  const c = document.getElementById("prog-chart"), ctx = c.getContext("2d");
+  c.width = c.clientWidth; c.height = 170;
+  const bars = [
+    { lbl: "آموزش", v: state.awarded.lessons ? 100 : 0 },
+    { lbl: "خلاصه", v: state.awarded.summary ? 100 : 0 },
+    { lbl: "آزمایشگاه", v: state.awarded.lab ? 100 : 0 },
+    { lbl: "تستی", v: state.testResult ? state.testResult.percent : 0 },
+    { lbl: "تشریحی", v: state.descResult ? Math.round((state.descResult.score / state.descResult.max) * 100) : 0 },
+    { lbl: "نیمه‌تشریحی", v: state.semiResult ? Math.round((state.semiResult.score / state.semiResult.max) * 100) : 0 }
+  ];
+  const bw = Math.min(48, (c.width - 40) / bars.length - 12);
+  bars.forEach((b, i) => {
+    const x = 24 + i * ((c.width - 48) / bars.length);
+    const bh = (b.v / 100) * 115;
+    ctx.fillStyle = "rgba(34, 211, 238, 0.78)";
+    ctx.fillRect(x, 135 - bh, bw, bh);
+    ctx.fillStyle = "#e2e8f0"; ctx.font = "11px Tahoma";
+    ctx.fillText(`${b.v}%`, x + 4, 130 - bh);
+    ctx.fillStyle = "#94a3b8";
+    ctx.fillText(b.lbl, x, 155);
+  });
+
+  document.getElementById("btn-daily").addEventListener("click", () => {
+    const v = normPersian(document.getElementById("daily-in").value);
+    const out = document.getElementById("daily-out");
+    if (v.includes("100")) {
+      state.dailyDone = true; saveState();
+      out.innerHTML = `<span style="color:#34d399;">پاسخ صحیح است (W_mg = +mgh = +100 J).</span>`;
+      playSfx(740, 0.08);
+    } else {
+      out.innerHTML = `<span style="color:#fbbf24;">نادرست است؛ هنگام پایین آمدن W_mg = +mgΔh = +100 J.</span>`;
+    }
+  });
+}
+
+function renderClassInfo(container) {
+  container.innerHTML = `
+    <div class="glass" style="padding:22px; display:grid; gap:18px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <h2 style="font-size:1.25rem; color:var(--cyan);">امور کلاس (تکالیف، فایل‌ها و اطلاعیه‌ها)</h2>
+        <button class="btn btn-emerald btn-sm" id="btn-hw-ok" ${state.awarded.classInfo ? "disabled" : ""}>
+          ${state.awarded.classInfo ? "مطالعه ثبت شد ✓" : `تأیید مطالعه (+${APP_CONFIG.xpValues.classInfo} XP)`}
+        </button>
+      </div>
+      <div>
+        <h3 style="font-size:1.02rem; margin-bottom:8px;">تکالیف جلسه</h3>
+        ${APP_CONFIG.homeworkList.map(h => `<div class="glass-soft" style="padding:12px; margin-bottom:8px;"><strong>${h.title}</strong><p style="font-size:0.86rem; color:#cbd5e1; margin-top:4px;">${h.desc}</p></div>`).join("")}
+      </div>
+      <div>
+        <h3 style="font-size:1.02rem; margin-bottom:8px;">فایل‌ها و منابع جلسه</h3>
+        ${APP_CONFIG.sessionFiles.map(f => `<div class="glass-soft" style="padding:12px; margin-bottom:8px;"><strong>📄 ${f.title}</strong><p style="font-size:0.84rem; color:var(--muted);">${f.desc}</p></div>`).join("")}
+      </div>
+      <div>
+        <h3 style="font-size:1.02rem; color:var(--amber); margin-bottom:8px;">اطلاعیه‌ها</h3>
+        ${APP_CONFIG.announcements.map(a => `<div class="callout-warn callout"><strong>${a.title}</strong> <span style="font-size:0.78rem; color:var(--muted);">(${a.date})</span><p style="font-size:0.86rem; margin-top:4px;">${a.body}</p></div>`).join("")}
+      </div>
+    </div>
+  `;
+  document.getElementById("btn-hw-ok").addEventListener("click", () => {
+    awardXP("classInfo", "امور کلاس و تکالیف");
+    const b = document.getElementById("btn-hw-ok");
+    b.disabled = true; b.textContent = "مطالعه ثبت شد ✓";
+  });
+}
+
+function buildDetailsString() {
+  const { badges, achievements } = computeBadges();
+  const nowIso = new Date().toISOString();
+  const tStr = state.testResult ? `${state.testResult.correct}/${state.testResult.total} (${state.testResult.percent}% - نمره ${state.testResult.score20}/20)` : "انجام نشده";
+  const dStr = state.descResult ? `${state.descResult.score}/${state.descResult.max}` : "انجام نشده";
+  const sStr = state.semiResult ? `${state.semiResult.score}/${state.semiResult.max}` : "انجام نشده";
+  return [
+    `زمان ورود: ${fmtFaTime(state.firstLoginAt)}`,
+    `زمان خروج: ${fmtFaTime(nowIso)}`,
+    `مدت حضور: ${fmtDur(state.studySeconds)}`,
+    `تعداد دفعات ورود: ${state.loginCount}`,
+    `آموزش‌ها و بخش‌های مشاهده‌شده: ${state.viewedSections.join("، ") || "ثبت نشده"}`,
+    `آزمایشگاه: ${state.awarded.lab ? "انجام شده" : "انجام نشده"}`,
+    `آزمون تستی: ${tStr}`,
+    `آزمون تشریحی: ${dStr}`,
+    `آزمون نیمه‌تشریحی: ${sStr}`,
+    `XP کل: ${state.xp} از ${TOTAL_MAX_XP}`,
+    `درصد پیشرفت: ${getProgress()}%`,
+    `تعداد Badge: ${badges.length}`,
+    `تعداد Achievement: ${achievements.length}`,
+    `زمان ثبت گزارش: ${fmtFaTime(nowIso)}`
+  ].join(" | ");
+}
+
+function renderReport(container) {
+  const { badges, achievements } = computeBadges();
+  const prog = getProgress();
+  container.innerHTML = `
+    <div class="glass" style="padding:24px;">
+      <h2 style="font-size:1.3rem; color:var(--cyan); margin-bottom:14px;">ثبت گزارش</h2>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(195px, 1fr)); gap:12px; margin-bottom:16px;">
+        <div class="glass-soft" style="padding:14px;"><div style="font-size:0.78rem; color:var(--muted);">نام دانش‌آموز</div><strong>${state.studentName} (${state.studentTrack})</strong></div>
+        <div class="glass-soft" style="padding:14px;"><div style="font-size:0.78rem; color:var(--muted);">مجموع XP</div><strong>${state.xp} از ${TOTAL_MAX_XP}</strong></div>
+        <div class="glass-soft" style="padding:14px;"><div style="font-size:0.78rem; color:var(--muted);">درصد پیشرفت</div><strong>${prog}%</strong></div>
+        <div class="glass-soft" style="padding:14px;"><div style="font-size:0.78rem; color:var(--muted);">زمان مطالعه و حضور</div><strong>${fmtDur(state.studySeconds)}</strong></div>
+        <div class="glass-soft" style="padding:14px;"><div style="font-size:0.78rem; color:var(--muted);">نشان و دستاورد</div><strong>${badges.length} Badge | ${achievements.length} Achievement</strong></div>
+      </div>
+      <div class="glass-soft" style="padding:14px; margin-bottom:16px; font-size:0.88rem;">
+        <div><strong>بخش‌های مشاهده‌شده:</strong> ${state.viewedSections.join("، ") || "ثبت نشده"}</div>
+        <div style="margin-top:6px;"><strong>آزمون تستی:</strong> ${state.testResult ? `${state.testResult.correct}/${state.testResult.total} (${state.testResult.percent}%)` : "انجام نشده"}</div>
+        <div style="margin-top:6px;"><strong>آزمون تشریحی:</strong> ${state.descResult ? `${state.descResult.score}/${state.descResult.max}` : "انجام نشده"}</div>
+        <div style="margin-top:6px;"><strong>آزمون نیمه‌تشریحی:</strong> ${state.semiResult ? `${state.semiResult.score}/${state.semiResult.max}` : "انجام نشده"}</div>
+      </div>
+      <div id="rep-status"></div>
+      <button class="btn btn-emerald" id="btn-send-rep" style="width:100%; font-size:1.05rem; padding:15px;" ${state.reportSent ? "disabled" : ""}>
+        ${state.reportSent ? "گزارش نهایی ثبت و ارسال شده است ✓" : "ثبت و ارسال گزارش"}
+      </button>
+      <div id="rep-fallback" style="display:none; margin-top:12px;">
+        <textarea id="rep-copy-txt" readonly style="min-height:80px; font-size:0.82rem;"></textarea>
+        <button class="btn btn-outline btn-sm" id="btn-copy-rep" style="margin-top:8px;">کپی گزارش پشتیبان</button>
+      </div>
+    </div>
+  `;
+
+  if (state.reportSent) {
+    document.getElementById("rep-status").innerHTML = `<div class="callout-ok callout">گزارش شما در تاریخ ${fmtFaTime(state.reportSentAt)} با موفقیت در سامانه ثبت شده است.</div>`;
+    return;
+  }
+
+  document.getElementById("btn-send-rep").addEventListener("click", async () => {
+    const btn = document.getElementById("btn-send-rep");
+    const st = document.getElementById("rep-status");
+    btn.disabled = true; btn.textContent = "در حال ارسال گزارش...";
+    const detailsText = buildDetailsString();
+    const payload = {
+      Student_name: `${state.studentName} (${state.studentTrack})`,
+      School_name: `${APP_CONFIG.grade} - ${APP_CONFIG.schoolName}`,
+      Subject: APP_CONFIG.subject,
+      Score: parseFloat(state.xp.toFixed(2)),
+      Total_score: parseInt(TOTAL_MAX_XP, 10),
+      Details: detailsText
+    };
+    try {
+      const res = await fetch(`${APP_CONFIG.supabaseUrl}/rest/v1/Students`, {
+        method: "POST",
+        headers: {
+          "apikey": APP_CONFIG.supabaseKey,
+          "Authorization": `Bearer ${APP_CONFIG.supabaseKey}`,
+          "Content-Type": "application/json",
+          "Prefer": "return=minimal"
+        },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) throw new Error(`کد خطا ${res.status}`);
+      state.reportSent = true;
+      state.reportSentAt = new Date().toISOString();
+      saveState();
+      btn.textContent = "گزارش نهایی ثبت و ارسال شده است ✓";
+      st.innerHTML = `<div class="callout-ok callout">گزارش عملکرد شما با موفقیت در پایگاه داده ثبت شد.</div>`;
+      toast("گزارش نهایی با موفقیت ارسال شد.", "#10b981");
+    } catch (err) {
+      btn.disabled = false; btn.textContent = "ثبت و ارسال گزارش";
+      st.innerHTML = `<div class="callout-err callout">خطا در ارسال گزارش (${err.message}). اتصال اینترنت را بررسی کرده و مجدداً تلاش کنید یا گزارش پشتیبان را کپی نمایید.</div>`;
+      document.getElementById("rep-fallback").style.display = "block";
+      document.getElementById("rep-copy-txt").value = `${payload.Student_name} | ${payload.School_name} | ${payload.Subject} | امتیاز: ${payload.Score}/${payload.Total_score} | ${payload.Details}`;
+    }
+  });
+
+  document.getElementById("btn-copy-rep").addEventListener("click", () => {
+    const ta = document.getElementById("rep-copy-txt");
+    ta.select();
+    document.execCommand("copy");
+    toast("گزارش پشتیبان کپی شد.", "#22d3ee");
+  });
+}
+
+/* ==========================================================================
+   راه‌اندازی اولیه سامانه پس از بارگذاری کامل صفحه
+   ========================================================================== */
+window.onload = function () {
+  startParticleBackground();
+  bindSecretTrigger("secret-lock-emblem");
+  bindSecretTrigger("secret-footer-ver");
+  initLockScreen();
+};
+</script>
+</body>
+</html>
+```
