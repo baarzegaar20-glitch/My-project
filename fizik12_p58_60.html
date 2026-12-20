@@ -1,0 +1,2126 @@
+```html
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<title>سامانه آموزشی فیزیک ۳ | دبیرستان رستمانی طبل</title>
+<style>
+  :root {
+    --bg-main: #070b14;
+    --bg-elev: #0d1425;
+    --card: rgba(13, 20, 37, 0.82);
+    --soft: rgba(15, 23, 42, 0.58);
+    --border: rgba(148, 163, 184, 0.18);
+    --cyan: #38bdf8;
+    --violet: #a78bfa;
+    --emerald: #34d399;
+    --amber: #fbbf24;
+    --rose: #fb7185;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --r-lg: 20px;
+    --r-md: 14px;
+    --r-sm: 10px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    width: 100%;
+    min-height: 100vh;
+    background: var(--bg-main);
+    color: var(--text);
+    font-family: 'Vazirmatn', 'IRANSans', 'Segoe UI', Tahoma, Arial, sans-serif;
+    line-height: 1.8;
+    overflow-x: hidden;
+    scroll-behavior: smooth;
+  }
+
+  #bg-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .app-shell { position: relative; z-index: 2; min-height: 100vh; width: 100%; }
+
+  .glass {
+    background: var(--card);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.42), 0 0 24px rgba(56, 189, 248, 0.08);
+  }
+  .glass-soft {
+    background: var(--soft);
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    border-radius: var(--r-md);
+  }
+
+  /* دکمه‌ها */
+  .btn {
+    position: relative;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 20px;
+    border-radius: var(--r-md);
+    border: 1px solid transparent;
+    font-family: inherit;
+    font-size: 0.94rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.16s, filter 0.2s, box-shadow 0.2s, border-color 0.2s;
+    color: #fff;
+    user-select: none;
+    min-height: 46px;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; filter: grayscale(0.4); }
+  .btn-primary {
+    background: linear-gradient(135deg, #0284c7, #7c3aed);
+    box-shadow: 0 6px 20px rgba(2, 132, 199, 0.32);
+  }
+  .btn-primary:hover:not(:disabled) { filter: brightness(1.08); box-shadow: 0 8px 26px rgba(124, 58, 237, 0.42); }
+  .btn-emerald {
+    background: linear-gradient(135deg, #059669, #10b981);
+    box-shadow: 0 6px 20px rgba(16, 185, 129, 0.28);
+  }
+  .btn-emerald:hover:not(:disabled) { filter: brightness(1.08); }
+  .btn-danger { background: linear-gradient(135deg, #e11d48, #be123c); }
+  .btn-outline {
+    background: rgba(30, 41, 59, 0.74);
+    border-color: rgba(148, 163, 184, 0.3);
+    color: var(--text);
+  }
+  .btn-outline:hover:not(:disabled) { border-color: var(--cyan); color: var(--cyan); }
+  .btn-sm { padding: 8px 14px; font-size: 0.84rem; min-height: 38px; }
+
+  /* ورودی‌ها: کیبورد کامل متن و عدد */
+  input[type="text"], textarea, select {
+    width: 100%;
+    background: rgba(7, 11, 20, 0.92);
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    border-radius: var(--r-sm);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 0.95rem;
+    padding: 12px 14px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  input[type="text"]:focus, textarea:focus, select:focus {
+    border-color: var(--cyan);
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16);
+  }
+  textarea { min-height: 112px; resize: vertical; line-height: 1.8; }
+
+  /* تایپوگرافی استاندارد ریاضی */
+  .math-expr {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 5px;
+    direction: ltr;
+    unicode-bidi: isolate;
+    font-family: 'Cambria Math', 'Times New Roman', Georgia, serif;
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: #e0f2fe;
+    background: rgba(56, 189, 248, 0.1);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    padding: 8px 16px;
+    border-radius: 12px;
+    margin: 8px 4px;
+  }
+  .math-in {
+    display: inline-flex;
+    align-items: center;
+    direction: ltr;
+    unicode-bidi: isolate;
+    font-family: 'Cambria Math', 'Times New Roman', Georgia, serif;
+    font-weight: 600;
+    color: #7dd3fc;
+    padding: 0 3px;
+  }
+  .frac {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    vertical-align: middle;
+    margin: 0 3px;
+    line-height: 1.12;
+  }
+  .frac .num { border-bottom: 1.5px solid currentColor; padding: 0 5px 2px; font-size: 0.9em; }
+  .frac .den { padding: 2px 5px 0; font-size: 0.9em; }
+  .math-expr sub, .math-in sub { font-size: 0.72em; vertical-align: sub; }
+  .math-expr sup, .math-in sup { font-size: 0.72em; vertical-align: super; }
+
+  /* صفحه قفل */
+  #lock-screen {
+    min-height: 100vh;
+    overflow-y: auto;
+    padding: 24px 16px 56px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .lock-wrap { width: 100%; max-width: 750px; margin: auto; display: flex; flex-direction: column; gap: 18px; }
+  .lock-icon-btn {
+    width: 86px; height: 86px; margin: 0 auto 12px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(56, 189, 248, 0.22), rgba(13, 20, 37, 0.95));
+    border: 2px solid rgba(56, 189, 248, 0.45);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; box-shadow: 0 0 28px rgba(56, 189, 248, 0.2);
+    transition: transform 0.15s;
+  }
+  .lock-icon-btn:active { transform: scale(0.92); }
+  .cd-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; direction: ltr; margin: 16px 0; }
+  .cd-cell {
+    background: rgba(7, 11, 20, 0.84);
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    border-radius: 14px;
+    padding: 14px 6px;
+    text-align: center;
+  }
+  .cd-val { font-size: 1.85rem; font-weight: 800; color: var(--cyan); font-variant-numeric: tabular-nums; }
+  .cd-lbl { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+
+  /* صفحه ورود */
+  #login-screen {
+    min-height: 100vh;
+    padding: 24px 16px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+  .login-card { width: 100%; max-width: 490px; padding: 28px 24px; }
+
+  /* داشبورد */
+  #dashboard-screen { display: none; min-height: 100vh; padding-bottom: 48px; }
+  .topbar {
+    position: sticky; top: 0; z-index: 30;
+    background: rgba(7, 11, 20, 0.9);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px;
+  }
+  .topbar-inner {
+    max-width: 1260px; margin: 0 auto;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 12px; border-radius: 999px;
+    font-size: 0.82rem; font-weight: 600;
+    background: rgba(30, 41, 59, 0.82);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+  }
+  .container { max-width: 1260px; margin: 0 auto; padding: 20px 16px; }
+
+  .modules-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 16px;
+    margin-top: 18px;
+  }
+  .module-card {
+    padding: 20px;
+    cursor: pointer;
+    display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+    transition: transform 0.22s, border-color 0.22s, box-shadow 0.22s;
+  }
+  .module-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(56, 189, 248, 0.52);
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.48), 0 0 22px rgba(56, 189, 248, 0.16);
+  }
+  .mod-icon {
+    width: 48px; height: 48px; border-radius: 14px;
+    display: flex; align-items: center; justify-content: center; font-size: 1.45rem;
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.25);
+  }
+  .tag-done {
+    font-size: 0.76rem; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+    background: rgba(52, 211, 153, 0.16); color: var(--emerald); border: 1px solid rgba(52, 211, 153, 0.35);
+  }
+  .tag-xp {
+    font-size: 0.76rem; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+    background: rgba(148, 163, 184, 0.14); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.26);
+  }
+
+  #module-view { display: none; animation: fadeIn 0.26s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+  .tab-btn {
+    padding: 9px 15px; border-radius: 12px;
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    background: rgba(15, 23, 42, 0.74);
+    color: var(--muted); font-family: inherit; font-size: 0.86rem; font-weight: 600;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .tab-btn.active {
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.26), rgba(167, 139, 250, 0.26));
+    color: #fff; border-color: var(--cyan);
+  }
+
+  .callout {
+    padding: 14px 16px; border-radius: 12px; margin: 12px 0;
+    border-right: 4px solid var(--cyan); background: rgba(56, 189, 248, 0.08);
+  }
+  .callout-ok { border-right-color: var(--emerald); background: rgba(52, 211, 153, 0.08); }
+  .callout-warn { border-right-color: var(--amber); background: rgba(251, 191, 36, 0.08); }
+  .callout-err { border-right-color: var(--rose); background: rgba(251, 113, 133, 0.08); }
+
+  .table-wrap { overflow-x: auto; margin: 12px 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.89rem; min-width: 520px; }
+  th, td { padding: 11px 12px; border: 1px solid rgba(148, 163, 184, 0.2); text-align: right; }
+  th { background: rgba(56, 189, 248, 0.14); color: #e0f2fe; }
+  tr:nth-child(even) td { background: rgba(15, 23, 42, 0.45); }
+
+  /* فلش‌کارت سه‌بعدی */
+  .flip-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(235px, 1fr)); gap: 14px; }
+  .flip-card { perspective: 1000px; height: 192px; cursor: pointer; }
+  .flip-inner { position: relative; width: 100%; height: 100%; transition: transform 0.6s; transform-style: preserve-3d; }
+  .flip-card.flipped .flip-inner { transform: rotateY(180deg); }
+  .flip-front, .flip-back {
+    position: absolute; inset: 0; backface-visibility: hidden; border-radius: 16px; padding: 16px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+    border: 1px solid rgba(56, 189, 248, 0.28);
+  }
+  .flip-front { background: linear-gradient(145deg, rgba(13, 20, 37, 0.95), rgba(30, 41, 59, 0.86)); }
+  .flip-back { background: linear-gradient(145deg, rgba(14, 116, 144, 0.36), rgba(46, 16, 101, 0.92)); transform: rotateY(180deg); }
+
+  /* آزمایشگاه */
+  .lab-box {
+    width: 100%; border-radius: 16px; overflow: hidden;
+    border: 1px solid rgba(56, 189, 248, 0.32); background: #060a14;
+  }
+  canvas.lab-canvas { display: block; width: 100%; height: 350px; }
+  .sliders { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 12px; margin-top: 14px; }
+  .slider-card {
+    background: rgba(15, 23, 42, 0.72); border: 1px solid rgba(148, 163, 184, 0.18);
+    border-radius: 12px; padding: 12px;
+  }
+  input[type="range"] { width: 100%; accent-color: var(--cyan); margin-top: 8px; }
+
+  /* گزینه‌های آزمون */
+  .quiz-opt {
+    display: flex; align-items: center; gap: 10px; padding: 12px 14px;
+    border-radius: 12px; border: 1px solid rgba(148, 163, 184, 0.22);
+    background: rgba(15, 23, 42, 0.65); cursor: pointer; margin-bottom: 9px; transition: all 0.2s;
+  }
+  .quiz-opt:hover { border-color: var(--cyan); }
+  .quiz-opt.selected { border-color: var(--cyan); background: rgba(56, 189, 248, 0.16); }
+
+  .progress-bar { width: 100%; height: 10px; background: rgba(30, 41, 59, 0.9); border-radius: 999px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--cyan), var(--violet)); border-radius: 999px; transition: width 0.5s ease; }
+
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(2, 6, 23, 0.84); backdrop-filter: blur(8px);
+    z-index: 100; display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box { width: 100%; max-width: 440px; padding: 24px; }
+
+  #toast-wrap {
+    position: fixed; bottom: 20px; left: 20px; z-index: 120;
+    display: flex; flex-direction: column; gap: 8px; max-width: 340px;
+  }
+  .toast {
+    background: rgba(13, 20, 37, 0.96); border: 1px solid var(--cyan); color: #fff;
+    padding: 12px 16px; border-radius: 12px; font-size: 0.86rem;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45); animation: fadeIn 0.22s ease;
+  }
+
+  @media (max-width: 640px) {
+    .cd-val { font-size: 1.4rem; }
+    .topbar-inner { justify-content: center; }
+    canvas.lab-canvas { height: 290px; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+
+<div class="app-shell">
+
+  <!-- ==================== ۱. صفحه قفل زمانی ==================== -->
+  <section id="lock-screen">
+    <div class="lock-wrap">
+      <div class="glass" style="padding:28px 22px; text-align:center;">
+        <div id="secret-lock-icon" class="lock-icon-btn" aria-label="وضعیت قفل سامانه">
+          <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+        </div>
+        <h1 style="font-size:1.4rem; font-weight:800;">سامانه رسمی آموزش و ارزشیابی</h1>
+        <p id="lock-school-grade" style="color:var(--cyan); font-weight:600; margin-top:6px; font-size:0.96rem;"></p>
+        <p id="lock-subject" style="color:#e2e8f0; font-size:0.92rem; margin-top:4px;"></p>
+        <p id="lock-teacher" style="color:var(--muted); font-size:0.88rem; margin-top:4px;"></p>
+
+        <div class="callout" style="text-align:right; margin-top:16px;">
+          <strong>وضعیت دسترسی:</strong> دسترسی به بخش‌های سامانه تا فرا رسیدن زمان مقرر غیرفعال است. پس از پایان شمارش معکوس، سامانه به‌صورت خودکار و دائمی باز خواهد شد.
+        </div>
+
+        <div class="cd-grid">
+          <div class="cd-cell"><div class="cd-val" id="cd-d">00</div><div class="cd-lbl">روز</div></div>
+          <div class="cd-cell"><div class="cd-val" id="cd-h">00</div><div class="cd-lbl">ساعت</div></div>
+          <div class="cd-cell"><div class="cd-val" id="cd-m">00</div><div class="cd-lbl">دقیقه</div></div>
+          <div class="cd-cell"><div class="cd-val" id="cd-s">00</div><div class="cd-lbl">ثانیه</div></div>
+        </div>
+        <div id="lock-schedule-lbl" style="font-size:0.86rem; color:var(--muted); margin-bottom:14px;"></div>
+
+        <button class="btn btn-primary" id="btn-enter-login" style="display:none; width:100%;">ورود به صفحه ثبت مشخصات</button>
+      </div>
+
+      <!-- راهنمای رسمی کار با سامانه -->
+      <div class="glass" style="padding:24px 22px;">
+        <h2 style="font-size:1.1rem; color:var(--cyan); margin-bottom:12px;">راهنمای کار با سامانه، سیستم امتیازدهی (XP) و ارسال گزارش نهایی</h2>
+        <ol style="padding-right:20px; display:flex; flex-direction:column; gap:10px; font-size:0.9rem; color:#e2e8f0;">
+          <li><strong>ورود به سامانه:</strong> پس از باز شدن سامانه، نام و نام خانوادگی کامل خود را وارد نمایید. زمان ورود، تعداد دفعات ورود و مدت حضور شما به‌صورت خودکار ثبت می‌گردد.</li>
+          <li><strong>سیستم امتیازدهی یک‌باره (XP):</strong> هر بخش دارای امتیاز مشخص است (ورود ۵ XP، آموزش ۲۰ XP، خلاصه ۱۰ XP، نکات و تله‌ها ۱۰ XP، آزمایشگاه مجازی ۳۰ XP، آزمون تستی ۵۰ XP، آزمون تشریحی ۵۰ XP، آزمون نیمه‌تشریحی ۳۰ XP، تکالیف ۱۰ XP). هر فعالیت فقط یک‌بار امتیازدهی می‌شود و تازه‌سازی صفحه (Refresh) باعث افزایش امتیاز نخواهد شد.</li>
+          <li><strong>قوانین آزمون‌ها:</strong> آزمون‌های تستی، تشریحی هوشمند و نیمه‌تشریحی با کیبورد کامل متن و عدد طراحی شده‌اند و پس از ثبت نهایی قفل می‌شوند. تکرار آزمون صرفاً با تأیید دبیر امکان‌پذیر است.</li>
+          <li><strong>ثبت و ارسال گزارش نهایی:</strong> در پایان جلسه، حتماً وارد بخش «ثبت گزارش» شده و دکمه «ثبت و ارسال گزارش» را انتخاب نمایید تا حضور و عملکرد شما به‌صورت رسمی در سامانه دبیر ثبت شود. ارسال گزارش نهایی فقط یک‌بار امکان‌پذیر است.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== ۲. صفحه ورود ==================== -->
+  <section id="login-screen">
+    <div class="glass login-card">
+      <div style="text-align:center; margin-bottom:20px;">
+        <div style="font-size:2rem; margin-bottom:6px;">〰️</div>
+        <h1 style="font-size:1.32rem; font-weight:800;">ثبت مشخصات و ورود به سامانه</h1>
+        <p id="login-teacher-lbl" style="color:var(--muted); font-size:0.88rem; margin-top:4px;"></p>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:14px;">
+        <div>
+          <label style="display:block; font-size:0.86rem; margin-bottom:6px;">نام و نام خانوادگی (اجباری):</label>
+          <input type="text" inputmode="text" id="login-name" placeholder="مثال: علی محمدی" autocomplete="name">
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div>
+            <label style="display:block; font-size:0.8rem; margin-bottom:4px; color:var(--muted);">مدرسه:</label>
+            <input type="text" id="login-school" readonly style="opacity:0.78; cursor:not-allowed;">
+          </div>
+          <div>
+            <label style="display:block; font-size:0.8rem; margin-bottom:4px; color:var(--muted);">پایه:</label>
+            <input type="text" id="login-grade" readonly style="opacity:0.78; cursor:not-allowed;">
+          </div>
+        </div>
+        <div>
+          <label style="display:block; font-size:0.8rem; margin-bottom:4px; color:var(--muted);">درس:</label>
+          <input type="text" id="login-subject" readonly style="opacity:0.78; cursor:not-allowed;">
+        </div>
+        <div id="login-err" style="color:var(--rose); font-size:0.84rem; display:none;"></div>
+        <button class="btn btn-primary" id="btn-login" style="width:100%; margin-top:4px;">ورود به داشبورد</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== ۳. داشبورد اصلی ==================== -->
+  <section id="dashboard-screen">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <span style="font-size:1.35rem;">〰️</span>
+          <div>
+            <div style="font-weight:800; font-size:0.95rem;" id="hdr-subject">فیزیک ۳</div>
+            <div style="font-size:0.78rem; color:var(--muted);" id="hdr-student"></div>
+          </div>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+          <span class="pill" style="color:var(--cyan);">⚡ <span id="hdr-xp">0</span> XP</span>
+          <span class="pill" style="color:var(--violet);">سطح <span id="hdr-lvl">1</span></span>
+          <span class="pill" style="color:var(--emerald);">پیشرفت: <span id="hdr-prog">0</span>%</span>
+          <span class="pill" style="color:var(--amber);">⏱ <span id="hdr-time">00:00</span></span>
+          <button class="btn btn-outline btn-sm" id="btn-sound" title="تنظیم صدا">🔊</button>
+          <button class="btn btn-outline btn-sm" id="btn-home" style="display:none;">بازگشت به داشبورد</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <div id="dash-home">
+        <div class="glass" style="padding:20px 22px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px;">
+          <div>
+            <h2 style="font-size:1.18rem; font-weight:800;">داشبورد آموزشی و ارزشیابی</h2>
+            <p id="dash-meta" style="font-size:0.86rem; color:var(--muted); margin-top:4px;"></p>
+          </div>
+          <div style="min-width:220px; flex:1; max-width:340px;">
+            <div style="display:flex; justify-content:space-between; font-size:0.82rem; margin-bottom:6px;">
+              <span>میزان پیشرفت کلی</span>
+              <span id="dash-prog-lbl" style="color:var(--cyan); font-weight:700;">0%</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" id="dash-prog-fill" style="width:0%"></div></div>
+          </div>
+        </div>
+
+        <div class="modules-grid" id="modules-grid"></div>
+
+        <footer style="margin-top:36px; text-align:center; font-size:0.8rem; color:var(--muted); padding:14px;">
+          <span id="footer-school"></span> | <span id="secret-footer-ver" style="cursor:default; user-select:none;">v2.4</span>
+        </footer>
+      </div>
+
+      <div id="module-view"></div>
+    </main>
+  </section>
+
+</div>
+
+<!-- ==================== مودال مخفی مدیریت دبیر ==================== -->
+<div class="modal-backdrop" id="teacher-modal">
+  <div class="glass modal-box">
+    <h3 style="font-size:1.1rem; color:var(--cyan); margin-bottom:12px;">پنل مدیریت دبیر</h3>
+    <div id="pin-step">
+      <p style="font-size:0.86rem; color:var(--muted); margin-bottom:10px;">رمز مدیریتی را وارد نمایید:</p>
+      <input type="text" inputmode="text" id="pin-input" placeholder="رمز دبیر" autocomplete="off">
+      <div id="pin-err" style="color:var(--rose); font-size:0.82rem; margin-top:6px; display:none;">رمز واردشده صحیح نیست.</div>
+      <div style="display:flex; gap:10px; margin-top:14px;">
+        <button class="btn btn-primary" style="flex:1" id="btn-pin-ok">تأیید</button>
+        <button class="btn btn-outline" id="btn-pin-cancel">انصراف</button>
+      </div>
+    </div>
+    <div id="admin-step" style="display:none; flex-direction:column; gap:10px;">
+      <button class="btn btn-emerald" id="adm-bypass">۱. باز کردن فوری قفل زمانی</button>
+      <button class="btn btn-outline" id="adm-relock">۲. بازگردانی قفل زمانی</button>
+      <button class="btn btn-outline" id="adm-unlock-exams">۳. باز کردن مجدد قفل آزمون‌ها</button>
+      <button class="btn btn-outline" id="adm-unlock-report">۴. باز کردن مجدد قفل ارسال گزارش</button>
+      <button class="btn btn-danger" id="adm-reset-all">۵. پاک‌سازی کامل داده‌های محلی</button>
+      <button class="btn btn-outline" id="adm-close" style="margin-top:4px;">بستن</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast-wrap"></div>
+
+<script>
+/* ==========================================================================
+   ۱. تنظیمات متمرکز سامانه (APP_CONFIG)
+   دبیر صرفاً با تغییر مقادیر زیر می‌تواند نسخه جدید برای هر کلاس تولید کند.
+   ========================================================================== */
+const APP_CONFIG = {
+  schoolName: "دبیرستان رستمانی طبل",
+  grade: "دوازدهم تجربی",
+  subject: "فیزیک ۳ — حرکت هماهنگ ساده، انرژی، میرایی و تشدید",
+  teacherName: "برزگری",
+  startDate: "1405/09/30",
+  startTime: "10:45",
+  startISO: "2026-12-21T10:45:00+03:30",
+  startDisplayFa: "دوشنبه ۳۰ آذر ۱۴۰۵ — ساعت ۱۰:۴۵ صبح",
+  endDate: "",
+  endTime: "",
+  teacherPin: "9162",
+  supabaseUrl: "https://tpwdrzwfzdbmwqlblntu.supabase.co",
+  supabaseKey: "sb_publishable_ASPIzP1XV1iSweCV43Oy9Q_PCkz5htN",
+  supabaseTable: "Students",
+  sessionLink: "",
+  files: [
+    { title: "جزوه جمع‌بندی حرکت هماهنگ ساده و انرژی نوسانگر", desc: "شامل معادله مکان-زمان، روابط انرژی و نمودارهای کلیدی" },
+    { title: "یادداشت‌های تکمیلی نوسان میرا و پدیده تشدید", desc: "بررسی کاربردها و خطرات تشدید در سامانه‌های فیزیکی" }
+  ],
+  homework: [
+    { title: "تکلیف ۱: تحلیل نمودار انرژی در آزمایشگاه مجازی", desc: "در آزمایشگاه اول، با دو برابر کردن دامنه (A) تغییر انرژی مکانیکی کل (E) را بررسی و در دفتر یادداشت نمایید." },
+    { title: "تکلیف ۲: بررسی شرط تشدید در آونگ‌های هم‌طول", desc: "در آزمایشگاه دوم، بسامد نیروی واداشته (f) را برابر بسامد طبیعی (f₀) تنظیم کرده و اثر میرایی بر قله تشدید را تحلیل کنید." },
+    { title: "تکلیف ۳: تکمیل آزمون‌ها و ارسال گزارش نهایی", desc: "آزمون‌های تستی، تشریحی و نیمه‌تشریحی را تکمیل کرده و گزارش نهایی را در بخش ثبت گزارش ارسال نمایید." }
+  ],
+  announcements: [
+    { date: "۱۴۰۵/۰۹/۳۰", title: "ثبت رسمی حضور و فعالیت", body: "ثبت حضور و نمره فعالیت شما صرفاً پس از تکمیل بخش‌های فعال و انتخاب دکمه «ثبت و ارسال گزارش» در بخش ثبت گزارش انجام می‌شود." },
+    { date: "۱۴۰۵/۰۹/۳۰", title: "نکات پاسخ‌گویی تشریحی", body: "در آزمون تشریحی، ذکر دقیق مفاهیم کلیدی، روابط استاندارد و یکاهای فیزیکی در نمره‌دهی موتور تصحیح هوشمند مؤثر است." }
+  ],
+  enabledModules: {
+    lessons: true,
+    summary: true,
+    descriptiveTips: true,
+    testTips: true,
+    traps: true,
+    lab: true,
+    mcqExam: true,
+    descriptiveExam: true,
+    semiExam: true,
+    progress: true,
+    homework: true,
+    announcements: true,
+    report: true
+  },
+  storagePrefix: "phys12_rostamani_shm_v1_",
+  xpValues: {
+    login: 5,
+    lessons: 20,
+    summary: 10,
+    tipsAndTraps: 10,
+    lab: 30,
+    mcqExam: 50,
+    descriptiveExam: 50,
+    semiExam: 30,
+    homework: 10
+  }
+};
+
+const TOTAL_MAX_XP = Object.values(APP_CONFIG.xpValues).reduce((a, b) => a + b, 0); // 215 XP
+const STATE_KEY = APP_CONFIG.storagePrefix + "state";
+
+/* ==========================================================================
+   ۲. وضعیت برنامه، LocalStorage، ضدتقلب و صدا (Web Audio API)
+   ========================================================================== */
+function defaultState() {
+  return {
+    bypassLock: false,
+    studentName: "",
+    firstLoginAt: "",
+    lastActiveAt: "",
+    loginCount: 0,
+    studySeconds: 0,
+    examSeconds: 0,
+    soundOn: true,
+    xp: 0,
+    awarded: {},
+    viewedSections: [],
+    lab1Interacted: false,
+    lab2Interacted: false,
+    mcqLocked: false,
+    mcqResult: null,
+    descLocked: false,
+    descResult: null,
+    semiLocked: false,
+    semiResult: null,
+    dailyDone: false,
+    reportSent: false,
+    reportSentAt: ""
+  };
+}
+
+let state = (() => {
+  try {
+    const raw = localStorage.getItem(STATE_KEY);
+    return raw ? Object.assign(defaultState(), JSON.parse(raw)) : defaultState();
+  } catch (e) {
+    return defaultState();
+  }
+})();
+
+function saveState() {
+  try {
+    state.lastActiveAt = new Date().toISOString();
+    localStorage.setItem(STATE_KEY, JSON.stringify(state));
+  } catch (e) {}
+  updateHeader();
+}
+
+let audioCtx = null;
+function playSfx(freq = 540, dur = 0.08, type = "sine") {
+  if (!state.soundOn) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    gain.gain.setValueAtTime(0.036, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + dur);
+  } catch (e) {}
+}
+
+function toast(msg, color = "#38bdf8") {
+  const w = document.getElementById("toast-wrap");
+  const el = document.createElement("div");
+  el.className = "toast";
+  el.style.borderColor = color;
+  el.textContent = msg;
+  w.appendChild(el);
+  playSfx(640, 0.08);
+  setTimeout(() => { el.style.opacity = "0"; setTimeout(() => el.remove(), 260); }, 3400);
+}
+
+function awardXP(key, label) {
+  if (state.awarded[key]) return false;
+  const val = APP_CONFIG.xpValues[key] || 0;
+  state.awarded[key] = true;
+  state.xp += val;
+  if (label && !state.viewedSections.includes(label)) state.viewedSections.push(label);
+  saveState();
+  toast(`+${val} XP برای «${label}» ثبت شد.`, "#34d399");
+  return true;
+}
+
+function markViewed(label) {
+  if (label && !state.viewedSections.includes(label)) {
+    state.viewedSections.push(label);
+    saveState();
+  }
+}
+
+function getProgress() { return Math.min(100, Math.round((state.xp / TOTAL_MAX_XP) * 100)); }
+function getLevel() { return Math.floor(state.xp / 40) + 1; }
+function fmtDur(sec) {
+  const m = Math.floor(sec / 60), s = sec % 60;
+  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+}
+function fmtFaTime(iso) {
+  if (!iso) return "ثبت نشده";
+  try { return new Date(iso).toLocaleString("fa-IR", { timeZone: "Asia/Tehran" }); }
+  catch (e) { return iso; }
+}
+function roundUpQuarter(val) { return Math.ceil(val * 4) / 4; }
+
+function computeBadges() {
+  const badges = [];
+  if (state.awarded.lessons) badges.push("کاوشگر نوسان");
+  if (state.awarded.summary) badges.push("متخصص انرژی");
+  if (state.awarded.lab) badges.push("آزمایشگر برتر");
+  if (state.awarded.tipsAndTraps) badges.push("تسلط بر تشدید");
+  if (state.awarded.mcqExam) badges.push("آزمونگر ممتاز");
+  if (state.awarded.descriptiveExam) badges.push("تحلیلگر تشریحی");
+  if (state.awarded.semiExam) badges.push("تکمیل نیمه‌تشریحی");
+
+  const achievements = [];
+  if (state.xp >= 50) achievements.push("کسب ۵۰ امتیاز اولیه");
+  if (state.xp >= 120) achievements.push("تسلط میانی بر حرکت نوسانی");
+  if (getProgress() >= 85) achievements.push("تکمیل پیشرفته جلسه");
+  if (state.mcqResult && state.mcqResult.percent >= 80) achievements.push("عملکرد ممتاز در آزمون تستی");
+  return { badges, achievements };
+}
+
+/* ==========================================================================
+   ۳. پس‌زمینه ذرات متحرک 60FPS روی Canvas
+   ========================================================================== */
+function startParticleBackground() {
+  const c = document.getElementById("bg-canvas");
+  const ctx = c.getContext("2d");
+  let w = 0, h = 0, pts = [];
+  function resize() {
+    w = c.width = window.innerWidth;
+    h = c.height = window.innerHeight;
+    const n = Math.min(50, Math.floor((w * h) / 26000));
+    pts = Array.from({ length: n }, () => ({
+      x: Math.random() * w, y: Math.random() * h,
+      vx: (Math.random() - 0.5) * 0.42, vy: (Math.random() - 0.5) * 0.42,
+      r: Math.random() * 1.9 + 1
+    }));
+  }
+  window.addEventListener("resize", resize);
+  resize();
+  function frame() {
+    ctx.clearRect(0, 0, w, h);
+    for (let i = 0; i < pts.length; i++) {
+      const p = pts[i];
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < 0 || p.x > w) p.vx *= -1;
+      if (p.y < 0 || p.y > h) p.vy *= -1;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(56, 189, 248, 0.4)"; ctx.fill();
+      for (let j = i + 1; j < pts.length; j++) {
+        const q = pts[j], dx = p.x - q.x, dy = p.y - q.y, d2 = dx * dx + dy * dy;
+        if (d2 < 14500) {
+          ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y);
+          ctx.strokeStyle = `rgba(167, 139, 250, ${0.14 * (1 - d2 / 14500)})`;
+          ctx.stroke();
+        }
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+
+/* ==========================================================================
+   ۴. قفل زمانی و پنل مخفی دبیر (رمز 9162)
+   ========================================================================== */
+function getUnlockTs() { return new Date(APP_CONFIG.startISO).getTime(); }
+function isUnlocked() { return state.bypassLock || Date.now() >= getUnlockTs(); }
+
+let lockTimer = null;
+function initLockScreen() {
+  document.getElementById("lock-school-grade").textContent = `${APP_CONFIG.schoolName} — پایه ${APP_CONFIG.grade}`;
+  document.getElementById("lock-subject").textContent = "درس: فیزیک ۳";
+  document.getElementById("lock-teacher").textContent = `دبیر: ${APP_CONFIG.teacherName}`;
+  document.getElementById("lock-schedule-lbl").textContent = `زمان فعال‌سازی: ${APP_CONFIG.startDisplayFa} (به وقت تهران)`;
+
+  const enterBtn = document.getElementById("btn-enter-login");
+  enterBtn.addEventListener("click", () => {
+    document.getElementById("lock-screen").style.display = "none";
+    if (state.studentName) openDashboard(); else openLogin();
+  });
+
+  function tick() {
+    if (isUnlocked()) {
+      clearInterval(lockTimer);
+      ["cd-d", "cd-h", "cd-m", "cd-s"].forEach(id => document.getElementById(id).textContent = "00");
+      enterBtn.style.display = "inline-flex";
+      if (state.studentName) {
+        document.getElementById("lock-screen").style.display = "none";
+        openDashboard();
+      }
+      return;
+    }
+    const diff = Math.max(0, getUnlockTs() - Date.now());
+    document.getElementById("cd-d").textContent = String(Math.floor(diff / 86400000)).padStart(2, "0");
+    document.getElementById("cd-h").textContent = String(Math.floor((diff % 86400000) / 3600000)).padStart(2, "0");
+    document.getElementById("cd-m").textContent = String(Math.floor((diff % 3600000) / 60000)).padStart(2, "0");
+    document.getElementById("cd-s").textContent = String(Math.floor((diff % 60000) / 1000)).padStart(2, "0");
+  }
+  tick();
+  lockTimer = setInterval(tick, 1000);
+}
+
+/* تریگر کاملاً مخفی: ۵ کلیک/لمس سریع در کمتر از ۲.۵ ثانیه */
+function bindSecretTrigger(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  let taps = [];
+  el.addEventListener("click", () => {
+    const now = Date.now();
+    taps = taps.filter(t => now - t < 2500);
+    taps.push(now);
+    if (taps.length >= 5) {
+      taps = [];
+      document.getElementById("pin-input").value = "";
+      document.getElementById("pin-err").style.display = "none";
+      document.getElementById("pin-step").style.display = "block";
+      document.getElementById("admin-step").style.display = "none";
+      document.getElementById("teacher-modal").classList.add("open");
+    }
+  });
+}
+
+function closeTeacherModal() { document.getElementById("teacher-modal").classList.remove("open"); }
+document.getElementById("btn-pin-cancel").addEventListener("click", closeTeacherModal);
+document.getElementById("adm-close").addEventListener("click", closeTeacherModal);
+document.getElementById("btn-pin-ok").addEventListener("click", () => {
+  const v = normDigits(document.getElementById("pin-input").value.trim());
+  if (v === APP_CONFIG.teacherPin) {
+    document.getElementById("pin-step").style.display = "none";
+    document.getElementById("admin-step").style.display = "flex";
+    playSfx(780, 0.1);
+  } else {
+    document.getElementById("pin-err").style.display = "block";
+    playSfx(220, 0.14, "sawtooth");
+  }
+});
+document.getElementById("adm-bypass").addEventListener("click", () => {
+  state.bypassLock = true; saveState(); closeTeacherModal();
+  document.getElementById("lock-screen").style.display = "none";
+  if (state.studentName) openDashboard(); else openLogin();
+  toast("قفل زمانی توسط دبیر باز شد.", "#34d399");
+});
+document.getElementById("adm-relock").addEventListener("click", () => {
+  state.bypassLock = false; saveState(); closeTeacherModal(); location.reload();
+});
+document.getElementById("adm-unlock-exams").addEventListener("click", () => {
+  state.mcqLocked = false; state.descLocked = false; state.semiLocked = false;
+  saveState(); closeTeacherModal();
+  toast("قفل آزمون‌ها بازگشایی شد.", "#fbbf24");
+});
+document.getElementById("adm-unlock-report").addEventListener("click", () => {
+  state.reportSent = false; saveState(); closeTeacherModal();
+  toast("قفل ارسال گزارش بازگشایی شد.", "#fbbf24");
+});
+document.getElementById("adm-reset-all").addEventListener("click", () => {
+  localStorage.removeItem(STATE_KEY); closeTeacherModal(); location.reload();
+});
+
+/* ==========================================================================
+   ۵. صفحه ورود و داشبورد
+   ========================================================================== */
+function openLogin() {
+  document.getElementById("lock-screen").style.display = "none";
+  document.getElementById("dashboard-screen").style.display = "none";
+  document.getElementById("login-screen").style.display = "flex";
+  document.getElementById("login-teacher-lbl").textContent = `دبیر: ${APP_CONFIG.teacherName}`;
+  document.getElementById("login-school").value = APP_CONFIG.schoolName;
+  document.getElementById("login-grade").value = APP_CONFIG.grade;
+  document.getElementById("login-subject").value = APP_CONFIG.subject;
+}
+
+document.getElementById("btn-login").addEventListener("click", () => {
+  const name = document.getElementById("login-name").value.trim();
+  const err = document.getElementById("login-err");
+  if (name.length < 3) {
+    err.textContent = "وارد کردن نام و نام خانوادگی کامل (حداقل ۳ حرف) الزامی است.";
+    err.style.display = "block";
+    return;
+  }
+  err.style.display = "none";
+  state.studentName = name;
+  if (!state.firstLoginAt) state.firstLoginAt = new Date().toISOString();
+  state.loginCount += 1;
+  saveState();
+  awardXP("login", "ورود به سامانه");
+  openDashboard();
+});
+
+let attendTimer = null;
+function openDashboard() {
+  document.getElementById("lock-screen").style.display = "none";
+  document.getElementById("login-screen").style.display = "none";
+  document.getElementById("dashboard-screen").style.display = "block";
+  document.getElementById("hdr-subject").textContent = APP_CONFIG.subject;
+  document.getElementById("hdr-student").textContent = `${state.studentName} | ${APP_CONFIG.schoolName}`;
+  document.getElementById("dash-meta").textContent = `پایه ${APP_CONFIG.grade} | دبیر: ${APP_CONFIG.teacherName}`;
+  document.getElementById("footer-school").textContent = `${APP_CONFIG.schoolName} — ${APP_CONFIG.subject}`;
+  renderModulesGrid();
+  updateHeader();
+  if (!attendTimer) {
+    attendTimer = setInterval(() => {
+      state.studySeconds += 1;
+      document.getElementById("hdr-time").textContent = fmtDur(state.studySeconds);
+      if (state.studySeconds % 15 === 0) saveState();
+    }, 1000);
+  }
+}
+
+function updateHeader() {
+  const el = document.getElementById("hdr-xp");
+  if (!el) return;
+  const p = getProgress();
+  el.textContent = state.xp;
+  document.getElementById("hdr-lvl").textContent = getLevel();
+  document.getElementById("hdr-prog").textContent = p;
+  document.getElementById("hdr-time").textContent = fmtDur(state.studySeconds);
+  const pl = document.getElementById("dash-prog-lbl");
+  if (pl) { pl.textContent = `${p}%`; document.getElementById("dash-prog-fill").style.width = `${p}%`; }
+}
+
+document.getElementById("btn-sound").addEventListener("click", () => {
+  state.soundOn = !state.soundOn;
+  document.getElementById("btn-sound").textContent = state.soundOn ? "🔊" : "🔇";
+  saveState();
+});
+
+document.getElementById("btn-home").addEventListener("click", () => {
+  stopLabLoop();
+  document.getElementById("module-view").style.display = "none";
+  document.getElementById("dash-home").style.display = "block";
+  document.getElementById("btn-home").style.display = "none";
+  renderModulesGrid();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+
+const MODULES = [
+  { key: "lessons", icon: "📘", title: "آموزش جامع", xpKey: "lessons" },
+  { key: "summary", icon: "🧠", title: "خلاصه هوشمند", xpKey: "summary" },
+  { key: "descriptiveTips", icon: "✍️", title: "نکات تشریحی", xpKey: "tipsAndTraps" },
+  { key: "testTips", icon: "⚡", title: "نکات تستی", xpKey: null },
+  { key: "traps", icon: "⚠️", title: "تله‌های طراح سؤال", xpKey: null },
+  { key: "lab", icon: "🔬", title: "آزمایشگاه مجازی", xpKey: "lab" },
+  { key: "mcqExam", icon: "📝", title: "آزمون تستی سه‌سطحی", xpKey: "mcqExam" },
+  { key: "descriptiveExam", icon: "📑", title: "آزمون تشریحی هوشمند", xpKey: "descriptiveExam" },
+  { key: "semiExam", icon: "🧩", title: "آزمون نیمه‌تشریحی", xpKey: "semiExam" },
+  { key: "progress", icon: "📈", title: "گزارش پیشرفت و دستاوردها", xpKey: null },
+  { key: "homework", icon: "📂", title: "تکالیف، فایل‌ها و اطلاعیه‌ها", xpKey: "homework" },
+  { key: "report", icon: "📊", title: "ثبت گزارش", xpKey: null }
+];
+
+function renderModulesGrid() {
+  const g = document.getElementById("modules-grid");
+  g.innerHTML = "";
+  MODULES.forEach(m => {
+    if (!APP_CONFIG.enabledModules[m.key]) return;
+    const done = m.xpKey ? !!state.awarded[m.xpKey] : (m.key === "report" ? state.reportSent : false);
+    const badgeHtml = done
+      ? `<span class="tag-done">تکمیل شده ✓</span>`
+      : (m.xpKey ? `<span class="tag-xp">+${APP_CONFIG.xpValues[m.xpKey]} XP</span>` : `<span class="tag-xp">ورود</span>`);
+    const card = document.createElement("div");
+    card.className = "glass module-card";
+    card.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+        <div class="mod-icon">${m.icon}</div>
+        ${badgeHtml}
+      </div>
+      <h3 style="font-size:1.02rem; font-weight:700;">${m.title}</h3>
+      <div style="font-size:0.82rem; color:var(--cyan); font-weight:600;">مشاهده بخش ←</div>
+    `;
+    card.addEventListener("click", () => { playSfx(520, 0.06); openModule(m.key); });
+    g.appendChild(card);
+  });
+}
+
+function openModule(key) {
+  document.getElementById("dash-home").style.display = "none";
+  const v = document.getElementById("module-view");
+  v.style.display = "block";
+  document.getElementById("btn-home").style.display = "inline-flex";
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  const map = {
+    lessons: renderLessons,
+    summary: renderSummary,
+    descriptiveTips: renderDescriptiveTips,
+    testTips: renderTestTips,
+    traps: renderTraps,
+    lab: renderLab,
+    mcqExam: renderMcqExam,
+    descriptiveExam: renderDescriptiveExam,
+    semiExam: renderSemiExam,
+    progress: renderProgress,
+    homework: renderHomework,
+    report: renderReport
+  };
+  if (map[key]) map[key](v);
+}
+
+/* ==========================================================================
+   ۶. ماژول ۱: آموزش جامع (۴ درس دقیق: SHM، انرژی، میرایی و تشدید)
+   ========================================================================== */
+function renderLessons(container) {
+  container.innerHTML = `
+    <div class="glass" style="padding:22px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+        <h2 style="font-size:1.28rem; color:var(--cyan);">آموزش جامع: حرکت هماهنگ ساده، انرژی، میرایی و تشدید</h2>
+        <button class="btn btn-emerald btn-sm" id="btn-done-lessons" ${state.awarded.lessons ? "disabled" : ""}>
+          ${state.awarded.lessons ? "مطالعه ثبت شد ✓" : `ثبت اتمام مطالعه (+${APP_CONFIG.xpValues.lessons} XP)`}
+        </button>
+      </div>
+      <div class="tabs" id="l-tabs">
+        <button class="tab-btn active" data-t="l1">درس ۱: معادله و نمودار SHM</button>
+        <button class="tab-btn" data-t="l2">درس ۲: انرژی در نوسان</button>
+        <button class="tab-btn" data-t="l3">درس ۳: نوسان‌های میرا</button>
+        <button class="tab-btn" data-t="l4">درس ۴: تشدید (رزونانس)</button>
+      </div>
+      <div id="l-body"></div>
+    </div>
+  `;
+
+  const lessons = {
+    l1: `
+      <h3 style="color:#e0f2fe; margin-bottom:8px;">معادله، نمودار و تحلیل حرکت هماهنگ ساده</h3>
+      <p>در حرکت هماهنگ ساده، مکان نوسانگر بر حسب زمان به‌صورت کسینوسی (یا سینوسی) تغییر می‌کند:</p>
+      <div style="text-align:center;">
+        <div class="math-expr">x = A cos(&omega;t)</div>
+        <div class="math-expr">&omega; = <span class="frac"><span class="num">2&pi;</span><span class="den">T</span></span> = 2&pi;f &nbsp;|&nbsp; T = <span class="frac"><span class="num">1</span><span class="den">f</span></span></div>
+        <div class="math-expr">F = &minus;k x</div>
+      </div>
+      <div class="glass-soft" style="padding:12px; margin:12px 0; text-align:center;">
+        <svg viewBox="0 0 540 140" style="width:100%; max-width:520px; height:auto;">
+          <line x1="35" y1="70" x2="515" y2="70" stroke="#64748b" stroke-width="1.5"/>
+          <line x1="35" y1="15" x2="35" y2="125" stroke="#64748b" stroke-width="1.5"/>
+          <path d="M 35 25 C 95 25, 115 70, 155 70 C 195 70, 215 115, 275 115 C 335 115, 355 70, 395 70 C 435 70, 455 25, 515 25" fill="none" stroke="#38bdf8" stroke-width="3"/>
+          <text x="12" y="28" fill="#38bdf8" font-size="11">+A</text>
+          <text x="12" y="118" fill="#38bdf8" font-size="11">−A</text>
+          <text x="148" y="88" fill="#94a3b8" font-size="11">T/4</text>
+          <text x="266" y="132" fill="#94a3b8" font-size="11">T/2</text>
+          <text x="385" y="88" fill="#94a3b8" font-size="11">3T/4</text>
+          <text x="502" y="42" fill="#94a3b8" font-size="11">T</text>
+        </svg>
+        <div style="font-size:0.84rem; color:var(--muted);">نمودار مکان–زمان (<span class="math-in">x &minus; t</span>) حرکت هماهنگ ساده در یک دوره تناوب</div>
+      </div>
+      <div class="callout">
+        <strong>بررسی کیفی سرعت و شتاب در مسیر نوسان:</strong><br>
+        • در <strong>وضع تعادل (<span class="math-in">x = 0</span>)</strong>: تندی نوسانگر <strong>بیشینه</strong> است، اما نیروی بازگرداننده (<span class="math-in">F = &minus;kx</span>) و شتاب <strong>صفر</strong> هستند.<br>
+        • در <strong>نقاط بازگشت (<span class="math-in">x = &plusmn;A</span>)</strong>: سرعت نوسانگر <strong>صفر</strong> است، اما اندازه نیروی بازگرداننده و شتاب <strong>بیشینه</strong> است.<br>
+        • جهت نیروی بازگرداننده و شتاب همواره به سوی وضع تعادل است.
+      </div>
+      <div class="callout-ok callout">
+        <strong>مثال حل‌شده:</strong> معادله مکان-زمان نوسانگری در SI برابر <span class="math-in">x = 0.06 cos(10&pi;t)</span> است. دامنه، بسامد و دوره تناوب را بیابید.<br>
+        <strong>حل:</strong> <span class="math-in">A = 0.06 m = 6 cm</span> | <span class="math-in">&omega; = 10&pi; = 2&pi;f</span> ← <span class="math-in">f = 5 Hz</span> و <span class="math-in">T = 1/5 = 0.2 s</span>.
+      </div>
+      <div class="glass-soft" style="padding:14px; margin-top:10px;">
+        <strong>تمرین فوری:</strong> اگر <span class="math-in">x = 0.1 cos(4&pi;t)</span> باشد، دوره تناوب <span class="math-in">T</span> چند ثانیه است؟
+        <div style="display:flex; gap:8px; margin-top:8px;">
+          <input type="text" inputmode="text" id="qex-1" placeholder="پاسخ را بنویسید (مثال: 0.5 ثانیه)">
+          <button class="btn btn-primary btn-sm" onclick="checkQuick('qex-1','0.5','qex-1-out','T = 2π / ω = 2π / 4π = 0.5 s')">بررسی</button>
+        </div>
+        <div id="qex-1-out" style="font-size:0.86rem; margin-top:6px;"></div>
+      </div>
+    `,
+    l2: `
+      <h3 style="color:#e0f2fe; margin-bottom:8px;">انرژی در حرکت هماهنگ ساده</h3>
+      <p>در یک نوسانگر جرم-فنر بدون اصطکاک، انرژی جنبشی (<span class="math-in">K</span>) و انرژی پتانسیل کشسانی (<span class="math-in">U</span>) به‌طور پیوسته به یکدیگر تبدیل می‌شوند و مجموع آن‌ها (انرژی مکانیکی کل <span class="math-in">E</span>) ثابت می‌ماند:</p>
+      <div style="text-align:center;">
+        <div class="math-expr">K = <span class="frac"><span class="num">1</span><span class="den">2</span></span> m v<sup>2</sup> &nbsp;|&nbsp; U = <span class="frac"><span class="num">1</span><span class="den">2</span></span> k x<sup>2</sup></div>
+        <div class="math-expr">E = K + U = <span class="frac"><span class="num">1</span><span class="den">2</span></span> k A<sup>2</sup> = ثابت</div>
+      </div>
+      <div class="glass-soft" style="padding:12px; margin:12px 0; text-align:center;">
+        <svg viewBox="0 0 520 150" style="width:100%; max-width:480px; height:auto;">
+          <line x1="60" y1="125" x2="460" y2="125" stroke="#64748b" stroke-width="1.5"/>
+          <line x1="260" y1="15" x2="260" y2="125" stroke="#64748b" stroke-width="1.5"/>
+          <line x1="100" y1="30" x2="420" y2="30" stroke="#fbbf24" stroke-width="2.5" stroke-dasharray="6,4"/>
+          <path d="M 100 30 Q 260 220 420 30" fill="none" stroke="#a78bfa" stroke-width="3"/>
+          <path d="M 100 125 Q 260 -65 420 125" fill="none" stroke="#38bdf8" stroke-width="3"/>
+          <text x="428" y="34" fill="#fbbf24" font-size="12">E (ثابت)</text>
+          <text x="108" y="52" fill="#a78bfa" font-size="12">U</text>
+          <text x="272" y="48" fill="#38bdf8" font-size="12">K</text>
+          <text x="92" y="142" fill="#94a3b8" font-size="11">−A</text>
+          <text x="256" y="142" fill="#94a3b8" font-size="11">0</text>
+          <text x="412" y="142" fill="#94a3b8" font-size="11">+A</text>
+        </svg>
+        <div style="font-size:0.84rem; color:var(--muted);">نمودار انرژی‌های <span class="math-in">K</span>، <span class="math-in">U</span> و <span class="math-in">E</span> بر حسب مکان <span class="math-in">x</span></div>
+      </div>
+      <div class="callout-ok callout">
+        <strong>مثال حل‌شده:</strong> نوسانگری با <span class="math-in">k = 200 N/m</span> و دامنه <span class="math-in">A = 0.1 m</span> نوسان می‌کند. انرژی مکانیکی کل و مقدار <span class="math-in">U</span> و <span class="math-in">K</span> را در <span class="math-in">x = A/2</span> بیابید.<br>
+        <strong>حل:</strong> <span class="math-in">E = ½ &times; 200 &times; (0.1)<sup>2</sup> = 1 J</span>. در <span class="math-in">x = A/2</span> داریم <span class="math-in">U = (1/2)<sup>2</sup> E = 0.25 J</span> و <span class="math-in">K = E &minus; U = 0.75 J</span>. همچنین اگر دامنه ۲ برابر شود، انرژی مکانیکی کل ۴ برابر می‌شود (<span class="math-in">E &prop; A<sup>2</sup></span>).
+      </div>
+    `,
+    l3: `
+      <h3 style="color:#e0f2fe; margin-bottom:8px;">نوسان‌های میرا (میرایی)</h3>
+      <p>در سامانه‌های واقعی، به دلیل وجود نیروهای اتلافی مانند <strong>اصطکاک</strong> و <strong>مقاومت هوا</strong>، انرژی مکانیکی نوسانگر به‌تدریج به <strong>انرژی درونی (گرما)</strong> تبدیل می‌شود. در نتیجه، <strong>دامنه نوسان با گذشت زمان به‌تدریج کاهش می‌یابد</strong> تا سرانجام حرکت متوقف شود.</p>
+      <div class="glass-soft" style="padding:12px; margin:12px 0; text-align:center;">
+        <svg viewBox="0 0 540 135" style="width:100%; max-width:520px; height:auto;">
+          <line x1="30" y1="68" x2="510" y2="68" stroke="#64748b" stroke-width="1.5"/>
+          <path d="M 30 18 Q 220 38 500 62" fill="none" stroke="#fb7185" stroke-width="1.5" stroke-dasharray="5,5"/>
+          <path d="M 30 118 Q 220 98 500 74" fill="none" stroke="#fb7185" stroke-width="1.5" stroke-dasharray="5,5"/>
+          <path d="M 30 18 Q 60 18 75 68 Q 90 112 120 112 Q 150 112 165 68 Q 180 32 210 32 Q 240 32 255 68 Q 270 98 300 98 Q 330 98 345 68 Q 360 48 390 48 Q 420 48 435 68 Q 450 82 480 82" fill="none" stroke="#38bdf8" stroke-width="2.5"/>
+          <text x="360" y="26" fill="#fb7185" font-size="11">منحنی پوش کاهشی دامنه</text>
+        </svg>
+      </div>
+      <div class="callout">
+        <strong>کاربردهای میرایی در زندگی و مهندسی:</strong><br>
+        • <strong>کمک‌فنر خودروها:</strong> از بین بردن سریع نوسان‌های آزاردهنده پس از عبور از دست‌اندازها.<br>
+        • <strong>میراگرهای لرزه‌ای در ساختمان‌ها:</strong> جذب انرژی زلزله و کاهش دامنه نوسان سازه.
+      </div>
+    `,
+    l4: `
+      <h3 style="color:#e0f2fe; margin-bottom:8px;">پدیده تشدید (رزونانس)</h3>
+      <p>هر سامانه نوسانی در صورت رها شدن به‌طور آزادانه با بسامد مشخصی به نام <strong>بسامد طبیعی (<span class="math-in">f<sub>0</sub></span>)</strong> نوسان می‌کند. اگر نیروی دوره‌ای خارجی با بسامد <span class="math-in">f</span> به آن وارد شود (نوسان واداشته)، هرگاه بسامد نیروی واداشته با بسامد طبیعی سامانه برابر شود:</p>
+      <div style="text-align:center;">
+        <div class="math-expr">شرط تشدید: f = f<sub>0</sub></div>
+      </div>
+      <p>در این حالت، انتقال انرژی از چشمه به نوسانگر <strong>بیشینه</strong> شده و دامنه نوسان به‌شدت افزایش می‌یابد.</p>
+      <div class="glass-soft" style="padding:12px; margin:12px 0; text-align:center;">
+        <svg viewBox="0 0 520 140" style="width:100%; max-width:480px; height:auto;">
+          <line x1="40" y1="22" x2="480" y2="22" stroke="#94a3b8" stroke-width="2.5"/>
+          <line x1="110" y1="22" x2="110" y2="105" stroke="#38bdf8" stroke-width="2"/>
+          <circle cx="110" cy="105" r="11" fill="#38bdf8"/>
+          <text x="98" y="132" fill="#38bdf8" font-size="11">A (محرک)</text>
+          <line x1="210" y1="22" x2="210" y2="68" stroke="#64748b" stroke-width="2"/>
+          <circle cx="210" cy="68" r="9" fill="#64748b"/>
+          <text x="205" y="92" fill="#94a3b8" font-size="11">B</text>
+          <line x1="310" y1="22" x2="310" y2="105" stroke="#34d399" stroke-width="2"/>
+          <circle cx="310" cy="105" r="11" fill="#34d399"/>
+          <text x="285" y="132" fill="#34d399" font-size="11">C (هم‌طول ← تشدید)</text>
+          <line x1="410" y1="22" x2="410" y2="82" stroke="#64748b" stroke-width="2"/>
+          <circle cx="410" cy="82" r="9" fill="#64748b"/>
+          <text x="405" y="106" fill="#94a3b8" font-size="11">D</text>
+        </svg>
+        <div style="font-size:0.84rem; color:var(--muted);">آزمایش آونگ‌های متصل به ریسمان افقی: آونگ هم‌طول (<span class="math-in">C</span>) به دلیل یکسان بودن <span class="math-in">f<sub>0</sub></span> به تشدید درمی‌آید.</div>
+      </div>
+      <div class="callout-warn callout">
+        <strong>کاربردها و خطرات واقعی تشدید:</strong><br>
+        • <strong>کاربردهای مفید:</strong> هل دادن تاب در زمان مناسب، تنظیم گیرنده رادیو و تلویزیون، تصویربرداری پزشکی <span class="math-in">MRI</span> و تقویت صدا در سازهای موسیقی.<br>
+        • <strong>خطرات مخرب:</strong> فروریختن پل تاکوما ناروز بر اثر باد، هم‌زمانی بسامد موج زلزله با بسامد طبیعی ساختمان‌ها و رژه منظم سربازان روی پل.
+      </div>
+    `
+  };
+
+  const body = document.getElementById("l-body");
+  body.innerHTML = lessons.l1;
+  document.querySelectorAll("#l-tabs .tab-btn").forEach(b => {
+    b.addEventListener("click", () => {
+      document.querySelectorAll("#l-tabs .tab-btn").forEach(x => x.classList.remove("active"));
+      b.classList.add("active");
+      body.innerHTML = lessons[b.dataset.t];
+      playSfx(500, 0.05);
+    });
+  });
+
+  document.getElementById("btn-done-lessons").addEventListener("click", () => {
+    awardXP("lessons", "آموزش جامع");
+    const btn = document.getElementById("btn-done-lessons");
+    btn.disabled = true; btn.textContent = "مطالعه ثبت شد ✓";
+  });
+}
+
+window.checkQuick = function (inId, exp, outId, explain) {
+  const v = normPersian(document.getElementById(inId).value);
+  const out = document.getElementById(outId);
+  if (v.includes(exp)) {
+    out.innerHTML = `<span style="color:var(--emerald);">پاسخ صحیح است. ${explain}</span>`;
+    playSfx(720, 0.08);
+  } else {
+    out.innerHTML = `<span style="color:var(--amber);">نیاز به بررسی دارد. راهنمایی: ${explain}</span>`;
+    playSfx(260, 0.1, "sawtooth");
+  }
+};
+
+/* ==========================================================================
+   ۷. ماژول ۲: خلاصه هوشمند (Mind Map + جدول نقاط کلیدی + ۱۰ فلش‌کارت)
+   ========================================================================== */
+function renderSummary(container) {
+  awardXP("summary", "خلاصه هوشمند");
+  const cards = [
+    { q: "معادله مکان-زمان حرکت هماهنگ ساده چیست؟", a: "x = A cos(ωt) که در آن ω = 2π/T = 2πf است." },
+    { q: "در وضع تعادل (x = 0) مقدار سرعت و شتاب چگونه است؟", a: "تندی بیشینه، اما نیروی بازگرداننده و شتاب صفر هستند." },
+    { q: "در نقاط بازگشت (x = ±A) مقدار سرعت و شتاب چگونه است؟", a: "سرعت صفر، اما اندازه نیرو و شتاب بیشینه است." },
+    { q: "رابطه انرژی مکانیکی کل در نوسانگر جرم-فنر؟", a: "E = K + U = ½ k A² (در نبود اصطکاک ثابت است)." },
+    { q: "اگر دامنه نوسان ۲ برابر شود، انرژی مکانیکی کل چند برابر می‌شود؟", a: "۴ برابر می‌شود؛ زیرا E با مجذور دامنه متناسب است (E ∝ A²)." },
+    { q: "در مکان x = ±A/2 چه کسری از انرژی مکانیکی پتانسیل و چه کسری جنبشی است؟", a: "U = ¼ E (۲۵٪) و K = ¾ E (۷۵٪)." },
+    { q: "علت کاهش تدریجی دامنه در نوسان میرا چیست؟", a: "نیروهای اتلافی (اصطکاک و مقاومت هوا) انرژی مکانیکی را به انرژی درونی تبدیل می‌کنند." },
+    { q: "شرط وقوع پدیده تشدید (رزونانس) چیست؟", a: "برابر شدن بسامد نیروی واداشته با بسامد طبیعی سامانه (f = f₀)." },
+    { q: "در آزمایش آونگ‌های متصل به ریسمان، کدام آونگ به تشدید درمی‌آید؟", a: "آونگی که دقیقاً هم‌طول آونگ محرک است (دارای بسامد طبیعی یکسان)." },
+    { q: "دو کاربرد مفید و دو خطر تشدید را نام ببرید.", a: "مفید: MRI و تنظیم رادیو. خطر: فروریختن پل تاکوما و تخریب ساختمان در زلزله." }
+  ];
+
+  container.innerHTML = `
+    <div class="glass" style="padding:22px;">
+      <h2 style="font-size:1.28rem; color:var(--cyan); margin-bottom:14px;">خلاصه هوشمند و مرور سریع</h2>
+      <div class="glass-soft" style="padding:12px; text-align:center; margin-bottom:18px;">
+        <svg viewBox="0 0 660 220" style="width:100%; max-width:640px; height:auto;">
+          <line x1="330" y1="110" x2="120" y2="45" stroke="#38bdf8" stroke-width="2"/>
+          <line x1="330" y1="110" x2="540" y2="45" stroke="#a78bfa" stroke-width="2"/>
+          <line x1="330" y1="110" x2="120" y2="175" stroke="#34d399" stroke-width="2"/>
+          <line x1="330" y1="110" x2="540" y2="175" stroke="#fbbf24" stroke-width="2"/>
+          <rect x="240" y="84" width="180" height="52" rx="14" fill="#0d1425" stroke="#38bdf8" stroke-width="2"/>
+          <text x="330" y="115" text-anchor="middle" fill="#f8fafc" font-size="14" font-weight="bold">حرکت نوسانی</text>
+          <rect x="18" y="20" width="204" height="48" rx="10" fill="#1e293b" stroke="#38bdf8"/>
+          <text x="120" y="49" text-anchor="middle" fill="#e0f2fe" font-size="12">معادله: x = A cos(ωt)</text>
+          <rect x="438" y="20" width="204" height="48" rx="10" fill="#1e293b" stroke="#a78bfa"/>
+          <text x="540" y="49" text-anchor="middle" fill="#f3e8ff" font-size="12">انرژی: E = K + U = ½kA²</text>
+          <rect x="18" y="150" width="204" height="48" rx="10" fill="#1e293b" stroke="#34d399"/>
+          <text x="120" y="179" text-anchor="middle" fill="#d1fae5" font-size="12">میرایی: کاهش دامنه (اتلاف)</text>
+          <rect x="438" y="150" width="204" height="48" rx="10" fill="#1e293b" stroke="#fbbf24"/>
+          <text x="540" y="179" text-anchor="middle" fill="#fef3c7" font-size="12">تشدید: f = f₀ ← دامنه بیشینه</text>
+        </svg>
+      </div>
+
+      <h3 style="font-size:1.02rem; margin:14px 0 8px;">جدول مقایسه نقاط کلیدی نوسانگر</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>مکان نوسانگر</th><th>تندی (<span class="math-in">v</span>)</th><th>نیرو و شتاب (<span class="math-in">F, a</span>)</th><th>انرژی جنبشی (<span class="math-in">K</span>)</th><th>انرژی پتانسیل (<span class="math-in">U</span>)</th></tr></thead>
+          <tbody>
+            <tr><td>وضع تعادل (<span class="math-in">x = 0</span>)</td><td>بیشینه</td><td>صفر</td><td>بیشینه (<span class="math-in">K = E</span>)</td><td>صفر (<span class="math-in">U = 0</span>)</td></tr>
+            <tr><td>نقاط بازگشت (<span class="math-in">x = &plusmn;A</span>)</td><td>صفر</td><td>بیشینه (به سوی تعادل)</td><td>صفر (<span class="math-in">K = 0</span>)</td><td>بیشینه (<span class="math-in">U = E</span>)</td></tr>
+            <tr><td>نصف دامنه (<span class="math-in">x = &plusmn;A/2</span>)</td><td>میانی</td><td>نصف بیشینه</td><td><span class="math-in">3/4 E</span></td><td><span class="math-in">1/4 E</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 style="font-size:1.02rem; margin:18px 0 10px;">۱۰ فلش‌کارت سه‌بعدی مرور</h3>
+      <div class="flip-grid">
+        ${cards.map(c => `
+          <div class="flip-card" onclick="this.classList.toggle('flipped'); playSfx(580,0.05);">
+            <div class="flip-inner">
+              <div class="flip-front"><strong style="font-size:0.9rem;">${c.q}</strong><span style="font-size:0.74rem; color:var(--cyan); margin-top:10px;">لمس برای مشاهده پاسخ</span></div>
+              <div class="flip-back"><span style="font-size:0.88rem;">${c.a}</span></div>
+            </div>
+          </div>
+        `).join("")}
+      </div>
+    </div>
+  `;
+}
+
+/* ==========================================================================
+   ۸. ماژول‌های ۳، ۴، ۵: نکات تشریحی، نکات تستی، تله‌های طراح سؤال
+   ========================================================================== */
+function renderDescriptiveTips(container) {
+  awardXP("tipsAndTraps", "نکات تشریحی، تستی و تله‌ها");
+  container.innerHTML = `
+    <div class="glass" style="padding:22px;">
+      <h2 style="font-size:1.25rem; color:var(--cyan); margin-bottom:12px;">نکات تشریحی و اصول کسب نمره کامل</h2>
+      <div class="callout-ok callout">
+        <strong>کلمات کلیدی مورد انتظار مصحح:</strong><br>
+        «بسامد نیروی واداشته برابر بسامد طبیعی»، «نیروی اتلافی و تبدیل انرژی مکانیکی به انرژی درونی»، «نقاط بازگشت و وضع تعادل»، «پایستگی انرژی مکانیکی».
+      </div>
+      <div style="display:grid; gap:12px; margin-top:12px;">
+        <div class="glass-soft" style="padding:14px;">
+          <strong>نمونه ۱ (۱ نمره):</strong> چرا هنگام عبور سربازان از روی یک پل معلق، به آن‌ها دستور داده می‌شود رژه منظم را بشکنند؟<br>
+          <span style="font-size:0.88rem; color:#cbd5e1;"><strong>پاسخ استاندارد:</strong> زیرا اگر بسامد گام‌های منظم سربازان با بسامد طبیعی پل برابر شود، پدیده تشدید رخ داده و دامنه نوسان پل به‌شدت افزایش می‌یابد که می‌تواند باعث تخریب پل شود.</span>
+        </div>
+        <div class="glass-soft" style="padding:14px;">
+          <strong>نمونه ۲ (۱ نمره):</strong> در نوسان میرا، چرا دامنه نوسان با گذشت زمان کاهش می‌یابد؟<br>
+          <span style="font-size:0.88rem; color:#cbd5e1;"><strong>پاسخ استاندارد:</strong> به دلیل وجود نیروهای اتلافی مانند اصطکاک و مقاومت هوا، انرژی مکانیکی نوسانگر به‌تدریج به انرژی درونی (گرما) تبدیل شده و در نتیجه دامنه کاهش می‌یابد.</span>
+        </div>
+        <div class="glass-soft" style="padding:14px;">
+          <strong>نمونه ۳ (۱.۵ نمره):</strong> نوسانگر جرم-فنری با ثابت <span class="math-in">k = 400 N/m</span> و دامنه <span class="math-in">5 cm</span> نوسان می‌کند. انرژی مکانیکی کل آن چقدر است؟<br>
+          <span style="font-size:0.88rem; color:#cbd5e1;"><strong>پاسخ استاندارد:</strong> تبدیل واحد <span class="math-in">A = 0.05 m</span> (۰.۵ نمره) ← <span class="math-in">E = ½ k A<sup>2</sup> = 0.5 &times; 400 &times; 0.0025 = 0.5 J</span> (۱ نمره).</span>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderTestTips(container) {
+  markViewed("نکات تستی");
+  container.innerHTML = `
+    <div class="glass" style="padding:22px;">
+      <h2 style="font-size:1.25rem; color:var(--cyan); margin-bottom:12px;">تکنیک‌های سرعت و حل تست</h2>
+      <div style="display:grid; gap:12px;">
+        <div class="glass-soft" style="padding:14px;">
+          <strong style="color:var(--cyan);">۱. نسبت طلایی انرژی بر حسب مکان:</strong>
+          <div style="text-align:center;">
+            <div class="math-expr"><span class="frac"><span class="num">U</span><span class="den">E</span></span> = (<span class="frac"><span class="num">x</span><span class="den">A</span></span>)<sup>2</sup> &nbsp;|&nbsp; <span class="frac"><span class="num">K</span><span class="den">E</span></span> = 1 &minus; (<span class="frac"><span class="num">x</span><span class="den">A</span></span>)<sup>2</sup></div>
+          </div>
+          <p style="font-size:0.88rem;">مثال: در <span class="math-in">x = 0.6 A</span> فوراً داریم <span class="math-in">U/E = 0.36</span> (۳۶٪) و <span class="math-in">K/E = 0.64</span> (۶۴٪).</p>
+        </div>
+        <div class="glass-soft" style="padding:14px;">
+          <strong style="color:var(--violet);">۲. مسافت پیموده‌شده در یک دوره تناوب:</strong>
+          <p style="font-size:0.88rem; margin-top:4px;">در هر دوره تناوب کامل (<span class="math-in">T</span>)، نوسانگر مسافت <span class="math-in">4A</span> را طی می‌کند (و در هر <span class="math-in">T/4</span> از وضع تعادل تا نقطه بازگشت، مسافت <span class="math-in">A</span> را طی می‌کند).</p>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderTraps(container) {
+  markViewed("تله‌های طراح سؤال");
+  const traps = [
+    { t: "تله ۱: اشتباه گرفتن بسامد (f) با بسامد زاویه‌ای (ω)", d: "در معادله x = A cos(10πt)، عدد 10π برابر ω است نه f؛ بسامد برابر 5 Hz است.", f: "همیشه ضریب t را بر 2π تقسیم کنید تا f به دست آید." },
+    { t: "تله ۲: خطی فرض کردن رابطه انرژی با دامنه", d: "تصور اینکه با ۲ برابر شدن دامنه، انرژی مکانیکی ۲ برابر می‌شود.", f: "E = ½ k A² با مجذور دامنه متناسب است؛ پس ۲ برابر شدن A انرژی را ۴ برابر می‌کند." },
+    { t: "تله ۳: اشتباه گرفتن صفر بودن شتاب با صفر بودن سرعت", d: "در نقاط بازگشت (x = ±A) سرعت صفر است اما شتاب بیشینه است؛ در x = 0 برعکس.", f: "شتاب همواره هم‌فاز با مکان است (هرجا |x| بیشینه باشد |a| بیشینه است)." },
+    { t: "تله ۴: اشتباه گرفتن مسافت پیموده‌شده (4A) با جابه‌جایی (صفر) در یک دوره", d: "در یک دوره کامل نوسانگر به نقطه اول برمی‌گردد؛ پس جابه‌جایی صفر ولی مسافت 4A است.", f: "به واژه «مسافت» در برابر «جابه‌جایی» دقت کنید." },
+    { t: "تله ۵: شرط دقیق تشدید", d: "افزایش نیروی خارجی بدون هم‌بسآمدی (f ≠ f₀) لزوماً تشدید ایجاد نمی‌کند.", f: "شرط اصلی تشدید برابر بودن بسامد نیروی واداشته با بسامد طبیعی است (f = f₀)." },
+    { t: "تله ۶: فراموش کردن تبدیل سانتی‌متر به متر در محاسبه انرژی", d: "قرار دادن دامنه بر حسب cm در فرمول E = ½ k A².", f: "همواره پیش از جایگذاری، دامنه را به متر (m) تبدیل کنید." }
+  ];
+  container.innerHTML = `
+    <div class="glass" style="padding:22px;">
+      <h2 style="font-size:1.25rem; color:var(--amber); margin-bottom:14px;">۶ تله پرتکرار طراحان سؤال</h2>
+      <div style="display:grid; gap:12px;">
+        ${traps.map(x => `
+          <div class="callout-warn callout">
+            <strong>${x.t}</strong>
+            <p style="font-size:0.89rem; margin:6px 0;">${x.d}</p>
+            <div style="font-size:0.85rem; color:var(--emerald);"><strong>روش جلوگیری:</strong> ${x.f}</div>
+          </div>
+        `).join("")}
+      </div>
+    </div>
+  `;
+}
+
+/* ==========================================================================
+   ۹. ماژول ۶: آزمایشگاه مجازی دوگانه 60FPS روی Canvas
+   ========================================================================== */
+let labLoopId = null;
+function stopLabLoop() { if (labLoopId) { cancelAnimationFrame(labLoopId); labLoopId = null; } }
+
+function checkLabReward() {
+  if (state.lab1Interacted && state.lab2Interacted) {
+    awardXP("lab", "آزمایشگاه مجازی");
+  }
+}
+
+function renderLab(container) {
+  stopLabLoop();
+  container.innerHTML = `
+    <div class="glass" style="padding:22px;">
+      <h2 style="font-size:1.25rem; color:var(--cyan); margin-bottom:12px;">آزمایشگاه مجازی نوسان، انرژی و تشدید (60FPS)</h2>
+      <div class="tabs" id="lab-tabs">
+        <button class="tab-btn active" data-l="lab1">آزمایشگاه ۱: جرم-فنر، انرژی و میرایی</button>
+        <button class="tab-btn" data-l="lab2">آزمایشگاه ۲: تشدید و آونگ‌های هم‌طول</button>
+      </div>
+      <div id="lab-mount"></div>
+    </div>
+  `;
+
+  function mountLab1() {
+    stopLabLoop();
+    state.lab1Interacted = true; checkLabReward();
+    const m = document.getElementById("lab-mount");
+    m.innerHTML = `
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+        <button class="btn btn-primary btn-sm" id="l1-play">توقف / ادامه</button>
+        <button class="btn btn-outline btn-sm" id="l1-reset">بازنشانی</button>
+        <button class="btn btn-outline btn-sm" id="p-ideal">نوسان ایده‌آل</button>
+        <button class="btn btn-outline btn-sm" id="p-damp">نوسان میرا</button>
+        <button class="btn btn-outline btn-sm" id="p-2a">دامنه دو برابر</button>
+      </div>
+      <div class="lab-box"><canvas id="c-lab1" class="lab-canvas"></canvas></div>
+      <div class="sliders">
+        <div class="slider-card"><label>دامنه (A): <strong id="v-a">10</strong> cm</label><input type="range" id="s-a" min="4" max="20" step="1" value="10"></div>
+        <div class="slider-card"><label>ثابت فنر (k): <strong id="v-k">40</strong> N/m</label><input type="range" id="s-k" min="10" max="100" step="5" value="40"></div>
+        <div class="slider-card"><label>جرم (m): <strong id="v-m">2</strong> kg</label><input type="range" id="s-m" min="0.5" max="5" step="0.5" value="2"></div>
+        <div class="slider-card"><label>ضریب میرایی (b): <strong id="v-b">0.00</strong></label><input type="range" id="s-b" min="0" max="0.8" step="0.05" value="0"></div>
+      </div>
+      <div id="l1-out" class="callout" style="margin-top:12px; font-size:0.87rem;"></div>
+    `;
+
+    let running = true, x = 0.1, v = 0, trace = [];
+    function resetSim() {
+      x = +document.getElementById("s-a").value / 100;
+      v = 0; trace = [];
+    }
+    document.getElementById("l1-play").addEventListener("click", () => { running = !running; });
+    document.getElementById("l1-reset").addEventListener("click", resetSim);
+    document.getElementById("p-ideal").addEventListener("click", () => { document.getElementById("s-b").value = 0; resetSim(); });
+    document.getElementById("p-damp").addEventListener("click", () => { document.getElementById("s-b").value = 0.35; resetSim(); });
+    document.getElementById("p-2a").addEventListener("click", () => {
+      document.getElementById("s-a").value = Math.min(20, +document.getElementById("s-a").value * 2);
+      resetSim();
+    });
+    document.getElementById("s-a").addEventListener("input", resetSim);
+
+    const c = document.getElementById("c-lab1"), ctx = c.getContext("2d");
+    c.width = c.clientWidth; c.height = c.clientHeight;
+
+    function draw() {
+      const A = +document.getElementById("s-a").value / 100;
+      const k = +document.getElementById("s-k").value;
+      const mass = +document.getElementById("s-m").value;
+      const b = +document.getElementById("s-b").value;
+      document.getElementById("v-a").textContent = Math.round(A * 100);
+      document.getElementById("v-k").textContent = k;
+      document.getElementById("v-m").textContent = mass;
+      document.getElementById("v-b").textContent = b.toFixed(2);
+
+      const dt = 0.016;
+      const a = (-k * x - b * v) / mass;
+      if (running) {
+        v += a * dt;
+        x += v * dt;
+        trace.push(x);
+        if (trace.length > 180) trace.shift();
+      }
+      const K = 0.5 * mass * v * v;
+      const U = 0.5 * k * x * x;
+      const E = K + U;
+      const E0 = 0.5 * k * A * A;
+      const T = 2 * Math.PI * Math.sqrt(mass / k);
+      const f = 1 / T;
+
+      document.getElementById("l1-out").innerHTML =
+        `<span class="math-in">x=${(x*100).toFixed(1)}cm</span> | <span class="math-in">v=${v.toFixed(2)}m/s</span> | <span class="math-in">a=${a.toFixed(1)}m/s²</span> | ` +
+        `<span class="math-in">K=${K.toFixed(2)}J</span> | <span class="math-in">U=${U.toFixed(2)}J</span> | <span class="math-in">E=${E.toFixed(2)}J</span> | <span class="math-in">T=${T.toFixed(2)}s</span> (<span class="math-in">f=${f.toFixed(2)}Hz</span>)`;
+
+      const W = c.width, H = c.height;
+      ctx.clearRect(0, 0, W, H);
+
+      // بخش بالا: نوسانگر جرم-فنر
+      const cy = H * 0.25, eqX = W * 0.34, scale = (W * 0.22) / 0.2;
+      const bx = eqX + x * scale;
+      ctx.strokeStyle = "#475569"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(22, cy - 30); ctx.lineTo(22, cy + 30); ctx.stroke();
+
+      // رسم فنر زیگزاگی
+      ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(22, cy);
+      const coils = 12, span = bx - 22 - 22;
+      for (let i = 1; i <= coils; i++) {
+        const sx = 22 + (i / coils) * span;
+        const sy = cy + (i % 2 === 0 ? -12 : 12);
+        ctx.lineTo(sx, i === coils ? cy : sy);
+      }
+      ctx.stroke();
+
+      // جرم
+      ctx.fillStyle = "#1e293b"; ctx.fillRect(bx - 22, cy - 22, 44, 44);
+      ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 2; ctx.strokeRect(bx - 22, cy - 22, 44, 44);
+      ctx.fillStyle = "#f8fafc"; ctx.font = "11px Tahoma"; ctx.fillText(`${mass}kg`, bx - 14, cy + 4);
+
+      // بردار سرعت (آبی) و نیروی بازگرداننده (بنفش)
+      ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(bx, cy - 28); ctx.lineTo(bx + v * 35, cy - 28); ctx.stroke();
+      ctx.strokeStyle = "#f472b6"; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(bx, cy + 30); ctx.lineTo(bx - x * 180, cy + 30); ctx.stroke();
+
+      // بخش پایین چپ: نمودار اسیلوسکوپ x(t)
+      const ox = 24, oy = H * 0.72, ow = W * 0.56;
+      ctx.strokeStyle = "#475569"; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ox + ow, oy); ctx.stroke();
+      ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 2;
+      ctx.beginPath();
+      trace.forEach((val, idx) => {
+        const tx = ox + (idx / 180) * ow;
+        const ty = oy - (val / 0.22) * 58;
+        if (idx === 0) ctx.moveTo(tx, ty); else ctx.lineTo(tx, ty);
+      });
+      ctx.stroke();
+
+      // بخش راست: میله‌های زنده انرژی K, U, E
+      const gx = W * 0.68, gy = H - 30, maxH = H * 0.65;
+      const bars = [
+        { l: "K", v: K, col: "#38bdf8" },
+        { l: "U", v: U, col: "#a78bfa" },
+        { l: "E", v: E, col: "#fbbf24" }
+      ];
+      bars.forEach((br, i) => {
+        const x0 = gx + i * 48;
+        const bh = Math.min(maxH, (br.v / Math.max(0.05, E0)) * maxH);
+        ctx.fillStyle = br.col;
+        ctx.fillRect(x0, gy - bh, 28, bh);
+        ctx.fillStyle = "#e2e8f0"; ctx.fillText(br.l, x0 + 8, gy + 16);
+      });
+
+      labLoopId = requestAnimationFrame(draw);
+    }
+    labLoopId = requestAnimationFrame(draw);
+  }
+
+  function mountLab2() {
+    stopLabLoop();
+    state.lab2Interacted = true; checkLabReward();
+    const m = document.getElementById("lab-mount");
+    m.innerHTML = `
+      <div class="lab-box"><canvas id="c-lab2" class="lab-canvas"></canvas></div>
+      <div class="sliders">
+        <div class="slider-card"><label>بسامد نیروی واداشته (f): <strong id="v2-f">1.00</strong> Hz</label><input type="range" id="s2-f" min="0.4" max="1.8" step="0.02" value="1.00"></div>
+        <div class="slider-card"><label>بسامد طبیعی (f₀): <strong id="v2-f0">1.00</strong> Hz</label><input type="range" id="s2-f0" min="0.6" max="1.5" step="0.05" value="1.00"></div>
+        <div class="slider-card"><label>میرایی (b): <strong id="v2-b">0.15</strong></label><input type="range" id="s2-b" min="0.08" max="0.5" step="0.02" value="0.15"></div>
+      </div>
+      <div id="l2-out" class="callout" style="margin-top:12px; font-size:0.88rem;"></div>
+    `;
+
+    const c = document.getElementById("c-lab2"), ctx = c.getContext("2d");
+    c.width = c.clientWidth; c.height = c.clientHeight;
+    let t = 0;
+
+    function ampAt(f, f0, b) {
+      const denom = Math.sqrt(Math.pow(f0 * f0 - f * f, 2) + Math.pow(b * f, 2));
+      return Math.min(1, 0.14 / Math.max(0.08, denom));
+    }
+
+    function draw2() {
+      const f = +document.getElementById("s2-f").value;
+      const f0 = +document.getElementById("s2-f0").value;
+      const b = +document.getElementById("s2-b").value;
+      document.getElementById("v2-f").textContent = f.toFixed(2);
+      document.getElementById("v2-f0").textContent = f0.toFixed(2);
+      document.getElementById("v2-b").textContent = b.toFixed(2);
+
+      const isRes = Math.abs(f - f0) < 0.08;
+      document.getElementById("l2-out").innerHTML = isRes
+        ? `<strong style="color:#34d399;">وضعیت تشدید (رزونانس) فعال است!</strong> چون <span class="math-in">f &approx; f<sub>0</sub></span> است، انتقال انرژی بیشینه و دامنه آونگ هم‌طول (<span class="math-in">C</span>) در اوج قرار دارد.`
+        : `بسامد واداشته (<span class="math-in">${f.toFixed(2)} Hz</span>) با بسامد طبیعی (<span class="math-in">${f0.toFixed(2)} Hz</span>) متفاوت است؛ برای مشاهده تشدید، <span class="math-in">f</span> را به <span class="math-in">f<sub>0</sub></span> نزدیک کنید.`;
+
+      const W = c.width, H = c.height;
+      ctx.clearRect(0, 0, W, H);
+      t += 0.05;
+
+      // بخش بالا: ۴ آونگ متصل به ریسمان افقی
+      const topY = 24;
+      ctx.strokeStyle = isRes ? "#34d399" : "#64748b"; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(30, topY); ctx.lineTo(W - 30, topY); ctx.stroke();
+
+      const pends = [
+        { lbl: "A (محرک)", len: 92, fNat: f0, isDriver: true },
+        { lbl: "B", len: 58, fNat: f0 * 1.4 },
+        { lbl: "C (هم‌طول)", len: 92, fNat: f0, isMatch: true },
+        { lbl: "D", len: 72, fNat: f0 * 0.72 }
+      ];
+      pends.forEach((p, i) => {
+        const px = (W * (i + 1)) / 5;
+        const resp = p.isDriver ? 0.55 : ampAt(f, p.fNat, b) * 0.85;
+        const ang = resp * Math.sin(2 * Math.PI * f * t * 0.35);
+        const bx = px + Math.sin(ang) * p.len;
+        const by = topY + Math.cos(ang) * p.len;
+        ctx.strokeStyle = p.isMatch && isRes ? "#34d399" : "#38bdf8"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(px, topY); ctx.lineTo(bx, by); ctx.stroke();
+        ctx.beginPath(); ctx.arc(bx, by, 10, 0, Math.PI * 2);
+        ctx.fillStyle = p.isMatch && isRes ? "#34d399" : (p.isDriver ? "#38bdf8" : "#94a3b8");
+        ctx.fill();
+        ctx.fillStyle = "#e2e8f0"; ctx.font = "11px Tahoma";
+        ctx.fillText(p.lbl, px - 24, topY + 118);
+      });
+
+      // بخش پایین: منحنی تشدید A(f)
+      const gx = 36, gy = H - 24, gw = W - 72, gh = H * 0.36;
+      ctx.strokeStyle = "#64748b"; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(gx, gy - gh); ctx.lineTo(gx, gy); ctx.lineTo(gx + gw, gy); ctx.stroke();
+      ctx.fillStyle = "#94a3b8"; ctx.fillText("منحنی تشدید A(f)", gx + 8, gy - gh + 12);
+
+      ctx.strokeStyle = "#a78bfa"; ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      for (let i = 0; i <= 70; i++) {
+        const fv = 0.4 + (i / 70) * 1.4;
+        const av = ampAt(fv, f0, b);
+        const x = gx + (i / 70) * gw;
+        const y = gy - av * (gh - 12);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      // نقطه کار زنده
+      const curX = gx + ((f - 0.4) / 1.4) * gw;
+      const curY = gy - ampAt(f, f0, b) * (gh - 12);
+      ctx.beginPath(); ctx.arc(curX, curY, isRes ? 7 : 5, 0, Math.PI * 2);
+      ctx.fillStyle = isRes ? "#34d399" : "#fbbf24"; ctx.fill();
+
+      labLoopId = requestAnimationFrame(draw2);
+    }
+    labLoopId = requestAnimationFrame(draw2);
+  }
+
+  mountLab1();
+  document.querySelectorAll("#lab-tabs .tab-btn").forEach(b => {
+    b.addEventListener("click", () => {
+      document.querySelectorAll("#lab-tabs .tab-btn").forEach(x => x.classList.remove("active"));
+      b.classList.add("active");
+      if (b.dataset.l === "lab1") mountLab1(); else mountLab2();
+    });
+  });
+}
+
+/* ==========================================================================
+   ۱۰. ماژول ۷: آزمون تستی سه‌سطحی (۱۵ سؤال، نمودار عملکرد، قفل ضدتقلب)
+   ========================================================================== */
+const MCQ_BANK = [
+  // آسان (۵)
+  { lvl: "آسان", q: "در حرکت هماهنگ ساده، در وضع تعادل (x = 0) کدام کمیت بیشینه است؟", opts: ["تندی و انرژی جنبشی", "انرژی پتانسیل کشسانی", "اندازه شتاب", "نیروی بازگرداننده"], ans: 0, exp: "در x = 0 تندی و K بیشینه و نیروی بازگرداننده و شتاب صفرند." },
+  { lvl: "آسان", q: "در نقاط بازگشت (x = ±A) حرکت هماهنگ ساده، سرعت و انرژی پتانسیل چگونه است؟", opts: ["سرعت صفر و پتانسیل بیشینه", "هر دو صفر", "هر دو بیشینه", "سرعت بیشینه و پتانسیل صفر"], ans: 0, exp: "در نقاط بازگشت نوسانگر لحظه‌ای متوقف می‌شود و کل انرژی به پتانسیل کشسانی تبدیل شده است." },
+  { lvl: "آسان", q: "علت کاهش تدریجی دامنه در نوسان‌های میرا چیست؟", opts: ["وجود نیروهای اتلافی و تبدیل انرژی مکانیکی به انرژی درونی", "افزایش ثابت فنر", "کاهش جرم نوسانگر", "وقوع پدیده تشدید"], ans: 0, exp: "اصطکاک و مقاومت هوا انرژی مکانیکی را به گرما تبدیل کرده و دامنه را کاهش می‌دهند." },
+  { lvl: "آسان", q: "شرط وقوع پدیده تشدید (رزونانس) چیست؟", opts: ["برابر شدن بسامد نیروی واداشته با بسامد طبیعی (f = f₀)", "صفر شدن بسامد نیروی واداشته", "حذف کامل فنر", "دو برابر شدن جرم"], ans: 0, exp: "در f = f₀ انتقال انرژی بیشینه شده و دامنه به‌شدت افزایش می‌یابد." },
+  { lvl: "آسان", q: "کدام مورد از کاربردهای مفید میرایی در مهندسی است؟", opts: ["کمک‌فنر خودروها", "فروریختن پل تاکوما", "تنظیم گیرنده رادیو", "رژه منظم روی پل"], ans: 0, exp: "کمک‌فنر خودروها برای میرا کردن سریع نوسان‌های آزاردهنده طراحی شده است." },
+  // متوسط (۵)
+  { lvl: "متوسط", q: "معادله مکان-زمان نوسانگری در SI برابر x = 0.08 cos(10πt) است. بسامد (f) و دوره تناوب (T) کدام است؟", opts: ["f = 5 Hz و T = 0.2 s", "f = 10 Hz و T = 0.1 s", "f = 2.5 Hz و T = 0.4 s", "f = 20 Hz و T = 0.05 s"], ans: 0, exp: "ω = 2πf = 10π ← f = 5 Hz و T = 1/5 = 0.2 s." },
+  { lvl: "متوسط", q: "اگر دامنه یک نوسانگر جرم-فنر دو برابر شود، انرژی مکانیکی کل آن چند برابر می‌شود؟", opts: ["۴ برابر", "۲ برابر", "۸ برابر", "ثابت می‌ماند"], ans: 0, exp: "E = ½ k A² با مجذور دامنه متناسب است (2² = 4)." },
+  { lvl: "متوسط", q: "در حرکت هماهنگ ساده، در مکان x = A/2 نسبت انرژی پتانسیل به انرژی مکانیکی کل (U/E) چقدر است؟", opts: ["1/4", "1/2", "3/4", "1"], ans: 0, exp: "U/E = (x/A)² = (1/2)² = 1/4." },
+  { lvl: "متوسط", q: "در آزمایش آونگ‌های متصل به ریسمان افقی، اگر آونگ A را به نوسان درآوریم، کدام آونگ با بیشترین دامنه نوسان می‌کند؟", opts: ["آونگی که هم‌طول آونگ A باشد", "بلندترین آونگ", "کوتاه‌ترین آونگ", "آونگی که جرم بیشتری دارد"], ans: 0, exp: "آونگ هم‌طول دارای بسامد طبیعی یکسان با آونگ محرک بوده و دچار تشدید می‌شود." },
+  { lvl: "متوسط", q: "نوسانگری با دامنه 5 cm در مدت یک دوره تناوب کامل چه مسافتی را طی می‌کند؟", opts: ["20 cm", "10 cm", "5 cm", "0 cm"], ans: 0, exp: "مسافت پیموده‌شده در یک دوره کامل برابر 4A = 4 × 5 = 20 cm است." },
+  // سخت (۵)
+  { lvl: "سخت", q: "در حرکت هماهنگ ساده با انرژی مکانیکی کل 2 J، در مکان x = A/2 انرژی جنبشی (K) چقدر است؟", opts: ["1.5 J", "0.5 J", "1 J", "0.25 J"], ans: 0, exp: "در x = A/2 داریم K = ¾ E = 0.75 × 2 = 1.5 J." },
+  { lvl: "سخت", q: "نوسانگر جرم-فنری با ثابت فنر k = 200 N/m و دامنه 10 cm نوسان می‌کند. انرژی مکانیکی کل آن چند ژول است؟", opts: ["1 J", "2 J", "10 J", "0.5 J"], ans: 0, exp: "A = 0.1 m ← E = ½ × 200 × (0.1)² = 1 J." },
+  { lvl: "سخت", q: "در کدام مکان، انرژی جنبشی و انرژی پتانسیل کشسانی نوسانگر با هم برابرند (K = U)؟", opts: ["x = ±(√2 / 2) A", "x = ±A/2", "x = 0", "x = ±A/4"], ans: 0, exp: "U/E = ½ ← (x/A)² = ½ ← x = ±(√2/2)A." },
+  { lvl: "سخت", q: "اگر در یک نوسانگر ساده، در فاصله x = 0.6 A از وضع تعادل باشیم، نسبت انرژی جنبشی به انرژی پتانسیل (K/U) کدام است؟", opts: ["16/9", "9/16", "3/2", "4/3"], ans: 0, exp: "U/E = 0.36 و K/E = 0.64 ← K/U = 64/36 = 16/9." },
+  { lvl: "سخت", q: "در یک نوسانگر با معادله x = A cos(ωt)، جهت نیروی بازگرداننده و جهت سرعت در ربع اول دوره (0 < t < T/4) چگونه است؟", opts: ["هر دو به سمت وضع تعادل (هم‌جهت)", "خلاف جهت هم", "نیرو صفر است", "سرعت صفر است"], ans: 0, exp: "در ربع اول، جسم از +A به سوی 0 حرکت می‌کند و نیروی بازگرداننده نیز به سوی 0 است؛ پس هم‌جهت‌اند." }
+];
+
+function renderMcqExam(container) {
+  if (state.mcqLocked && state.mcqResult) {
+    const r = state.mcqResult;
+    container.innerHTML = `
+      <div class="glass" style="padding:22px;">
+        <h2 style="font-size:1.25rem; color:var(--emerald);">نتیجه ثبت‌شده آزمون تستی</h2>
+        <div class="callout-ok callout" style="margin-top:12px;">
+          پاسخ صحیح: <strong>${r.correct} از ${r.total}</strong> | درصد: <strong>${r.percent}%</strong> | زمان: <strong>${fmtDur(r.duration)}</strong>
+        </div>
+        <div class="glass-soft" style="padding:12px; margin:12px 0;">
+          <canvas id="mcq-chart" style="width:100%; height:140px; display:block;"></canvas>
+        </div>
+        <div style="margin-top:14px; display:grid; gap:10px;">
+          ${r.items.map((it, i) => `
+            <div class="glass-soft" style="padding:12px;">
+              <strong>${i + 1}. (${it.lvl}) ${it.q}</strong><br>
+              <span style="font-size:0.86rem; color:${it.isRight ? "#34d399" : "#fb7185"};">
+                وضعیت: ${it.isRight ? "صحیح ✓" : "نادرست ✗"} | پاسخ صحیح: ${it.correctText}
+              </span>
+              <div style="font-size:0.84rem; color:var(--muted); margin-top:4px;">${it.exp}</div>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+    `;
+    const c = document.getElementById("mcq-chart"), ctx = c.getContext("2d");
+    c.width = c.clientWidth; c.height = 140;
+    ["آسان", "متوسط", "سخت"].forEach((lv, i) => {
+      const sub = r.items.filter(x => x.lvl === lv);
+      const pct = sub.length ? Math.round((sub.filter(x => x.isRight).length / sub.length) * 100) : 0;
+      const x = 40 + i * ((c.width - 80) / 3);
+      const bh = (pct / 100) * 85;
+      ctx.fillStyle = ["#34d399", "#38bdf8", "#a78bfa"][i];
+      ctx.fillRect(x, 108 - bh, 46, bh);
+      ctx.fillStyle = "#f1f5f9"; ctx.font = "12px Tahoma";
+      ctx.fillText(`${pct}%`, x + 10, 102 - bh);
+      ctx.fillStyle = "#94a3b8"; ctx.fillText(lv, x + 8, 128);
+    });
+    return;
+  }
+
+  const pool = MCQ_BANK.map(item => ({
+    ...item,
+    opts: item.opts.map((t, i) => ({ t, ok: i === item.ans })).sort(() => Math.random() - 0.5),
+    chosen: -1
+  })).sort(() => Math.random() - 0.5);
+
+  const startTs = Date.now();
+  let rem = 900;
+  container.innerHTML = `
+    <div class="glass" style="padding:22px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+        <h2 style="font-size:1.25rem; color:var(--cyan);">آزمون تستی سه‌سطحی (۱۵ سؤال)</h2>
+        <span class="pill" style="color:var(--amber);">زمان باقی‌مانده: <strong id="mcq-cd">15:00</strong></span>
+      </div>
+      <div id="mcq-list"></div>
+      <button class="btn btn-emerald" id="btn-mcq-fin" style="width:100%; margin-top:12px;">ثبت نهایی آزمون تستی (+${APP_CONFIG.xpValues.mcqExam} XP)</button>
+    </div>
+  `;
+
+  const list = document.getElementById("mcq-list");
+  pool.forEach((q, qi) => {
+    const box = document.createElement("div");
+    box.className = "glass-soft";
+    box.style.cssText = "padding:14px; margin-bottom:12px;";
+    box.innerHTML = `
+      <div style="margin-bottom:8px;"><span class="tag-xp" style="margin-left:8px;">${q.lvl}</span><strong>${qi + 1}. ${q.q}</strong></div>
+      ${q.opts.map((o, oi) => `<div class="quiz-opt" data-q="${qi}" data-o="${oi}">${o.t}</div>`).join("")}
+    `;
+    list.appendChild(box);
+  });
+
+  list.addEventListener("click", e => {
+    const el = e.target.closest(".quiz-opt");
+    if (!el) return;
+    const qi = +el.dataset.q, oi = +el.dataset.o;
+    pool[qi].chosen = oi;
+    list.querySelectorAll(`.quiz-opt[data-q="${qi}"]`).forEach(x => x.classList.remove("selected"));
+    el.classList.add("selected");
+    playSfx(520, 0.04);
+  });
+
+  const timer = setInterval(() => {
+    rem -= 1;
+    const cd = document.getElementById("mcq-cd");
+    if (!cd) { clearInterval(timer); return; }
+    cd.textContent = fmtDur(Math.max(0, rem));
+    if (rem <= 0) { clearInterval(timer); finishMcq(); }
+  }, 1000);
+
+  function finishMcq() {
+    clearInterval(timer);
+    let correct = 0;
+    const items = pool.map(q => {
+      const isRight = q.chosen >= 0 && q.opts[q.chosen].ok;
+      if (isRight) correct += 1;
+      return { lvl: q.lvl, q: q.q, isRight, correctText: q.opts.find(o => o.ok).t, exp: q.exp };
+    });
+    const duration = Math.round((Date.now() - startTs) / 1000);
+    state.examSeconds += duration;
+    state.mcqLocked = true;
+    state.mcqResult = { correct, total: pool.length, percent: Math.round((correct / pool.length) * 100), duration, items };
+    saveState();
+    awardXP("mcqExam", "آزمون تستی سه‌سطحی");
+    renderMcqExam(container);
+  }
+  document.getElementById("btn-mcq-fin").addEventListener("click", finishMcq);
+}
+
+/* ==========================================================================
+   ۱۱. ماژول‌های ۸ و ۹: موتور تصحیح هوشمند تشریحی و آزمون نیمه‌تشریحی
+   ========================================================================== */
+function normDigits(s) {
+  const fa = "۰۱۲۳۴۵۶۷۸۹", ar = "٠١٢٣٤٥٦٧٨٩";
+  return String(s || "").replace(/[۰-۹]/g, d => fa.indexOf(d)).replace(/[٠-٩]/g, d => ar.indexOf(d));
+}
+function normPersian(s) {
+  return normDigits(s).replace(/ي/g, "ی").replace(/ك/g, "ک").replace(/‌/g, " ")
+    .replace(/[،؛؟.,!()\-_/\\]/g, " ").replace(/\s+/g, " ").trim().toLowerCase();
+}
+function lev(a, b) {
+  if (a === b) return 0;
+  if (!a.length) return b.length;
+  if (!b.length) return a.length;
+  const dp = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+  for (let j = 0; j <= b.length; j++) dp[0][j] = j;
+  for (let i = 1; i <= a.length; i++) {
+    for (let j = 1; j <= b.length; j++) {
+      dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+  }
+  return dp[a.length][b.length];
+}
+function matchConcept(normText, syns) {
+  const words = normText.split(" ");
+  for (const raw of syns) {
+    const s = normPersian(raw);
+    if (normText.includes(s)) return true;
+    if (!s.includes(" ") && s.length >= 4) {
+      for (const w of words) {
+        if (Math.abs(w.length - s.length) <= 1 && lev(w, s) <= 1) return true;
+      }
+    }
+  }
+  return false;
+}
+
+const DESC_BANK = [
+  {
+    id: "d1", max: 2,
+    q: "در حرکت هماهنگ ساده، وضعیت سرعت و شتاب نوسانگر را در وضع تعادل (x = 0) و در نقاط بازگشت (x = ±A) مقایسه کنید.",
+    model: "در وضع تعادل (x = 0) تندی بیشینه و شتاب صفر است؛ در نقاط بازگشت (x = ±A) سرعت صفر و اندازه شتاب بیشینه است.",
+    criteria: [
+      { lbl: "بیشینه بودن سرعت و صفر بودن شتاب در وضع تعادل", w: 1, syns: ["تندی بیشینه", "سرعت بیشینه", "شتاب صفر", "وضع تعادل"] },
+      { lbl: "صفر بودن سرعت و بیشینه بودن شتاب در نقاط بازگشت", w: 1, syns: ["سرعت صفر", "شتاب بیشینه", "نقاط بازگشت", "نقطه بازگشت"] }
+    ]
+  },
+  {
+    id: "d2", max: 2,
+    q: "نوسانگر جرم-فنری با ثابت k = 200 N/m و دامنه 10 cm نوسان می‌کند. انرژی مکانیکی کل (E) و انرژی پتانسیل آن در x = A/2 را محاسبه کنید.",
+    model: "A = 0.1 m → E = ½ × 200 × 0.01 = 1 J. در x = A/2 داریم U = ¼ E = 0.25 J.",
+    criteria: [
+      { lbl: "محاسبه انرژی مکانیکی کل E = 1 J", w: 1, syns: ["1 ژول", "1j", "e=1", "1"] },
+      { lbl: "محاسبه انرژی پتانسیل U = 0.25 J", w: 1, syns: ["0.25", "1/4", "یک چهارم", "0/25"] }
+    ]
+  },
+  {
+    id: "d3", max: 2,
+    q: "نوسان میرا را تعریف کنید و توضیح دهید چرا دامنه آن با گذشت زمان کاهش می‌یابد؟",
+    model: "در نوسان میرا به دلیل نیروهای اتلافی مانند اصطکاک و مقاومت هوا، انرژی مکانیکی به انرژی درونی تبدیل شده و دامنه به تدریج کاهش می‌یابد.",
+    criteria: [
+      { lbl: "اشاره به نیروهای اتلافی (اصطکاک/مقاومت هوا) و تبدیل به انرژی درونی", w: 1, syns: ["اصطکاک", "مقاومت هوا", "اتلافی", "انرژی درونی", "گرما"] },
+      { lbl: "کاهش تدریجی دامنه با گذشت زمان", w: 1, syns: ["کاهش دامنه", "دامنه کم", "دامنه کاهش"] }
+    ]
+  },
+  {
+    id: "d4", max: 2,
+    q: "پدیده تشدید (رزونانس) چگونه رخ می‌دهد و چرا در آزمایش آونگ‌های متصل به ریسمان افقی، تنها آونگ هم‌طول با دامنه زیاد نوسان می‌کند؟",
+    model: "وقتی بسامد نیروی واداشته با بسامد طبیعی برابر شود (f = f₀) تشدید رخ می‌دهد؛ آونگ هم‌طول بسامد طبیعی یکسان دارد و بیشترین انرژی را دریافت می‌کند.",
+    criteria: [
+      { lbl: "شرط تشدید: برابری بسامد نیروی واداشته با بسامد طبیعی", w: 1, syns: ["بسامد طبیعی", "بسامد واداشته", "f=f0", "برابر شود"] },
+      { lbl: "یکسان بودن بسامد طبیعی آونگ هم‌طول و افزایش دامنه", w: 1, syns: ["هم طول", "هم‌طول", "انتقال انرژی بیشینه", "دامنه زیاد", "افزایش دامنه"] }
+    ]
+  },
+  {
+    id: "d5", max: 2,
+    q: "یک کاربرد مفید و یک خطر مخرب پدیده تشدید را در زندگی واقعی نام ببرید.",
+    model: "کاربرد مفید: تصویربرداری MRI یا تنظیم رادیو. خطر مخرب: فروریختن پل تاکوما ناروز یا تخریب ساختمان در زلزله.",
+    criteria: [
+      { lbl: "ذکر کاربرد مفید (MRI، رادیو، تاب، ساز موسیقی)", w: 1, syns: ["mri", "رادیو", "تلویزیون", "تاب", "ساز", "موسیقی"] },
+      { lbl: "ذکر خطر مخرب (پل تاکوما، زلزله، رژه سربازان)", w: 1, syns: ["تاکوما", "پل", "زلزله", "سرباز", "ساختمان"] }
+    ]
+  }
+];
+
+function renderDescriptiveExam(container) {
+  if (state.descLocked && state.descResult) {
+    const r = state.descResult;
+    container.innerHTML = `
+      <div class="glass" style="padding:22px;">
+        <h2 style="font-size:1.25rem; color:var(--emerald);">نتیجه آزمون تشریحی هوشمند</h2>
+        <div class="callout-ok callout" style="margin-top:12px;">نمره کسب‌شده: <strong>${r.score} از ${r.max}</strong></div>
+        <div style="display:grid; gap:10px; margin-top:12px;">
+          ${r.details.map((d, i) => `
+            <div class="glass-soft" style="padding:14px;">
+              <strong>سؤال ${i + 1}: ${d.score} از ${d.max}</strong>
+              <p style="font-size:0.86rem; color:#cbd5e1; margin-top:6px;">${d.fb}</p>
+              <p style="font-size:0.82rem; color:var(--cyan); margin-top:4px;">پاسخ نمونه: ${d.model}</p>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  container.innerHTML = `
+    <div class="glass" style="padding:22px;">
+      <h2 style="font-size:1.25rem; color:var(--cyan); margin-bottom:10px;">آزمون تشریحی هوشمند (۵ سؤال)</h2>
+      <p style="font-size:0.86rem; color:var(--muted); margin-bottom:14px;">پاسخ خود را با کیبورد کامل (متن فارسی، فرمول و عدد) بنویسید. موتور تصحیح هوشمند مفاهیم و مراحل صحیح را به‌صورت جزئی نمره‌دهی می‌کند.</p>
+      ${DESC_BANK.map((q, i) => `
+        <div class="glass-soft" style="padding:14px; margin-bottom:12px;">
+          <label style="display:block; font-weight:700; margin-bottom:8px;">${i + 1}. ${q.q} (${q.max} نمره)</label>
+          <textarea id="ans-${q.id}" inputmode="text" placeholder="پاسخ تشریحی خود را اینجا بنویسید..."></textarea>
+        </div>
+      `).join("")}
+      <button class="btn btn-emerald" id="btn-desc-fin" style="width:100%;">ثبت و تصحیح هوشمند (+${APP_CONFIG.xpValues.descriptiveExam} XP)</button>
+    </div>
+  `;
+
+  document.getElementById("btn-desc-fin").addEventListener("click", () => {
+    let total = 0, maxT = 0;
+    const details = DESC_BANK.map(q => {
+      const norm = normPersian(document.getElementById(`ans-${q.id}`).value);
+      let s = 0, hit = [], miss = [];
+      q.criteria.forEach(c => {
+        if (matchConcept(norm, c.syns)) { s += c.w; hit.push(c.lbl); }
+        else miss.push(c.lbl);
+      });
+      const finalS = Math.min(q.max, roundUpQuarter(s));
+      total += finalS; maxT += q.max;
+      const fb = (hit.length ? `مفاهیم صحیح: ${hit.join("، ")}. ` : "") +
+                 (miss.length ? `پیشنهاد تکمیل: به «${miss.join("» و «")}» اشاره نمایید.` : "پاسخ کامل و استاندارد است.");
+      return { score: finalS, max: q.max, fb, model: q.model };
+    });
+    state.descLocked = true;
+    state.descResult = { score: total, max: maxT, details };
+    saveState();
+    awardXP("descriptiveExam", "آزمون تشریحی هوشمند");
+    renderDescriptiveExam(container);
+  });
+}
+
+function renderSemiExam(container) {
+  if (state.semiLocked && state.semiResult) {
+    container.innerHTML = `
+      <div class="glass" style="padding:22px;">
+        <h2 style="font-size:1.25rem; color:var(--emerald);">نتیجه آزمون نیمه‌تشریحی</h2>
+        <div class="callout-ok callout" style="margin-top:12px;">نمره کسب‌شده: <strong>${state.semiResult.score} از ${state.semiResult.max}</strong></div>
+      </div>
+    `;
+    return;
+  }
+
+  container.innerHTML = `
+    <div class="glass" style="padding:22px;">
+      <h2 style="font-size:1.25rem; color:var(--cyan); margin-bottom:14px;">آزمون نیمه‌تشریحی</h2>
+      <div style="display:grid; gap:14px;">
+        <div class="glass-soft" style="padding:14px;">
+          <label style="display:block; margin-bottom:6px;">۱. (جای خالی) در حرکت هماهنگ ساده بدون اصطکاک، مجموع انرژی جنبشی و پتانسیل کشسانی ............ می‌ماند.</label>
+          <input type="text" inputmode="text" id="sm-1" placeholder="پاسخ را بنویسید">
+        </div>
+        <div class="glass-soft" style="padding:14px;">
+          <label style="display:block; margin-bottom:6px;">۲. (جای خالی) جهت نیروی بازگرداننده و شتاب در حرکت هماهنگ ساده همواره به سوی ............ است.</label>
+          <input type="text" inputmode="text" id="sm-2" placeholder="پاسخ را بنویسید">
+        </div>
+        <div class="glass-soft" style="padding:14px;">
+          <label style="display:block; margin-bottom:6px;">۳. (پاسخ کوتاه) اگر دامنه نوسان ۳ برابر شود، انرژی مکانیکی کل چند برابر می‌شود؟</label>
+          <input type="text" inputmode="text" id="sm-3" placeholder="پاسخ را بنویسید">
+        </div>
+        <div class="glass-soft" style="padding:14px;">
+          <label style="display:block; margin-bottom:6px;">۴. (پاسخ کوتاه) نام وسیله‌ای که در خودروها برای میرا کردن نوسان‌ها به کار می‌رود چیست؟</label>
+          <input type="text" inputmode="text" id="sm-4" placeholder="پاسخ را بنویسید">
+        </div>
+        <div class="glass-soft" style="padding:14px;">
+          <label style="display:block; margin-bottom:6px;">۵. (وصل‌کردنی) کدام عبارت دقیقاً با «پدیده تشدید» مطابقت دارد؟</label>
+          <select id="sm-5">
+            <option value="">انتخاب کنید...</option>
+            <option value="ok">برابری بسامد نیروی واداشته با بسامد طبیعی و افزایش شدید دامنه</option>
+            <option value="no1">کاهش تدریجی دامنه بر اثر اصطکاک</option>
+            <option value="no2">صفر شدن انرژی مکانیکی در وضع تعادل</option>
+          </select>
+        </div>
+        <div class="glass-soft" style="padding:14px;">
+          <label style="display:block; margin-bottom:6px;">۶. (ترتیب مراحل تبدیل انرژی از نقطه بازگشت +A تا وضع تعادل 0) ترتیب صحیح را انتخاب کنید:</label>
+          <select id="sm-6">
+            <option value="">انتخاب کنید...</option>
+            <option value="ok">۱) بیشینه بودن U و صفر بودن K در +A → ۲) کاهش U و افزایش K در مسیر → ۳) بیشینه بودن K و صفر بودن U در x = 0</option>
+            <option value="no1">۱) بیشینه بودن K در +A → ۲) صفر شدن کل انرژی در x = 0</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn btn-emerald" id="btn-semi-fin" style="width:100%; margin-top:16px;">ثبت نهایی آزمون نیمه‌تشریحی (+${APP_CONFIG.xpValues.semiExam} XP)</button>
+    </div>
+  `;
+
+  document.getElementById("btn-semi-fin").addEventListener("click", () => {
+    let sc = 0;
+    if (matchConcept(normPersian(document.getElementById("sm-1").value), ["ثابت", "پایسته"])) sc += 1;
+    if (matchConcept(normPersian(document.getElementById("sm-2").value), ["وضع تعادل", "مرکز", "نقطه تعادل"])) sc += 1;
+    if (matchConcept(normPersian(document.getElementById("sm-3").value), ["9", "نه"])) sc += 1;
+    if (matchConcept(normPersian(document.getElementById("sm-4").value), ["کمک فنر", "کمک‌فنر", "میراگر"])) sc += 1;
+    if (document.getElementById("sm-5").value === "ok") sc += 1;
+    if (document.getElementById("sm-6").value === "ok") sc += 1;
+    state.semiLocked = true;
+    state.semiResult = { score: sc, max: 6 };
+    saveState();
+    awardXP("semiExam", "آزمون نیمه‌تشریحی");
+    renderSemiExam(container);
+  });
+}
+
+/* ==========================================================================
+   ۱۲. ماژول‌های ۱۰، ۱۱، ۱۲: پیشرفت، تکالیف و ثبت گزارش در Supabase
+   ========================================================================== */
+function renderProgress(container) {
+  const { badges, achievements } = computeBadges();
+  const prog = getProgress();
+  container.innerHTML = `
+    <div class="glass" style="padding:22px;">
+      <h2 style="font-size:1.25rem; color:var(--cyan); margin-bottom:14px;">گزارش پیشرفت و دستاوردها</h2>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:12px; margin-bottom:16px;">
+        <div class="glass-soft" style="padding:14px;"><div style="font-size:0.78rem; color:var(--muted);">درصد پیشرفت</div><strong style="font-size:1.2rem; color:var(--cyan);">${prog}%</strong></div>
+        <div class="glass-soft" style="padding:14px;"><div style="font-size:0.78rem; color:var(--muted);">مجموع XP / سطح</div><strong>${state.xp} XP (سطح ${getLevel()})</strong></div>
+        <div class="glass-soft" style="padding:14px;"><div style="font-size:0.78rem; color:var(--muted);">زمان مطالعه</div><strong>${fmtDur(state.studySeconds)}</strong></div>
+        <div class="glass-soft" style="padding:14px;"><div style="font-size:0.78rem; color:var(--muted);">زمان آزمون</div><strong>${fmtDur(state.examSeconds)}</strong></div>
+      </div>
+      <div class="glass-soft" style="padding:14px; margin-bottom:16px;">
+        <strong style="display:block; margin-bottom:8px;">نمودار تسلط بر مباحث جلسه</strong>
+        <canvas id="prog-chart" style="width:100%; height:170px; display:block;"></canvas>
+      </div>
+      <div style="margin-bottom:14px;">
+        <strong style="display:block; margin-bottom:8px;">نشان‌ها (Badges) و دستاوردها:</strong>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          ${badges.length ? badges.map(b => `<span class="tag-done">🏅 ${b}</span>`).join("") : `<span style="font-size:0.86rem; color:var(--muted);">با تکمیل بخش‌ها نشان‌های شما ثبت می‌شود.</span>`}
+          ${achievements.map(a => `<span class="pill" style="color:var(--amber);">★ ${a}</span>`).join("")}
+        </div>
+      </div>
+      <div class="callout">
+        <strong>چالش روزانه:</strong> در مکان <span class="math-in">x = 0.5 A</span> چند درصد انرژی مکانیکی نوسانگر از نوع انرژی جنبشی (<span class="math-in">K</span>) است؟
+        <div style="display:flex; gap:8px; margin-top:8px;">
+          <input type="text" inputmode="text" id="daily-in" placeholder="پاسخ را بنویسید">
+          <button class="btn btn-primary btn-sm" id="btn-daily">بررسی</button>
+        </div>
+        <div id="daily-out" style="font-size:0.84rem; margin-top:6px;"></div>
+      </div>
+    </div>
+  `;
+
+  const c = document.getElementById("prog-chart"), ctx = c.getContext("2d");
+  c.width = c.clientWidth; c.height = 170;
+  const bars = [
+    { lbl: "آموزش", v: state.awarded.lessons ? 100 : 0 },
+    { lbl: "خلاصه", v: state.awarded.summary ? 100 : 0 },
+    { lbl: "آزمایشگاه", v: state.awarded.lab ? 100 : 0 },
+    { lbl: "تستی", v: state.mcqResult ? state.mcqResult.percent : 0 },
+    { lbl: "تشریحی", v: state.descResult ? Math.round((state.descResult.score / state.descResult.max) * 100) : 0 },
+    { lbl: "نیمه‌تشریحی", v: state.semiResult ? Math.round((state.semiResult.score / state.semiResult.max) * 100) : 0 }
+  ];
+  const bw = Math.min(48, (c.width - 40) / bars.length - 12);
+  bars.forEach((b, i) => {
+    const x = 24 + i * ((c.width - 48) / bars.length);
+    const bh = (b.v / 100) * 115;
+    ctx.fillStyle = "rgba(56, 189, 248, 0.78)";
+    ctx.fillRect(x, 135 - bh, bw, bh);
+    ctx.fillStyle = "#e2e8f0"; ctx.font = "11px Tahoma";
+    ctx.fillText(`${b.v}%`, x + 4, 130 - bh);
+    ctx.fillStyle = "#94a3b8";
+    ctx.fillText(b.lbl, x, 155);
+  });
+
+  document.getElementById("btn-daily").addEventListener("click", () => {
+    const v = normPersian(document.getElementById("daily-in").value);
+    const out = document.getElementById("daily-out");
+    if (v.includes("75") || v.includes("هفتاد و پنج")) {
+      state.dailyDone = true; saveState();
+      out.innerHTML = `<span style="color:var(--emerald);">پاسخ صحیح است (U = 25% و K = 75%).</span>`;
+      playSfx(740, 0.08);
+    } else {
+      out.innerHTML = `<span style="color:var(--amber);">نادرست است؛ در x = 0.5 A داریم U = 25% و K = 75%.</span>`;
+    }
+  });
+}
+
+function renderHomework(container) {
+  container.innerHTML = `
+    <div class="glass" style="padding:22px; display:grid; gap:18px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <h2 style="font-size:1.25rem; color:var(--cyan);">تکالیف، فایل‌ها و اطلاعیه‌ها</h2>
+        <button class="btn btn-emerald btn-sm" id="btn-hw-ok" ${state.awarded.homework ? "disabled" : ""}>
+          ${state.awarded.homework ? "مطالعه ثبت شد ✓" : `تأیید مطالعه (+${APP_CONFIG.xpValues.homework} XP)`}
+        </button>
+      </div>
+      <div>
+        <h3 style="font-size:1.02rem; margin-bottom:8px;">تکالیف جلسه</h3>
+        ${APP_CONFIG.homework.map(h => `<div class="glass-soft" style="padding:12px; margin-bottom:8px;"><strong>${h.title}</strong><p style="font-size:0.86rem; color:#cbd5e1; margin-top:4px;">${h.desc}</p></div>`).join("")}
+      </div>
+      <div>
+        <h3 style="font-size:1.02rem; margin-bottom:8px;">فایل‌ها و یادداشت‌های جلسه</h3>
+        ${APP_CONFIG.files.map(f => `<div class="glass-soft" style="padding:12px; margin-bottom:8px;"><strong>📄 ${f.title}</strong><p style="font-size:0.84rem; color:var(--muted);">${f.desc}</p></div>`).join("")}
+      </div>
+      <div>
+        <h3 style="font-size:1.02rem; color:var(--amber); margin-bottom:8px;">اطلاعیه‌های کلاس</h3>
+        ${APP_CONFIG.announcements.map(a => `<div class="callout-warn callout"><strong>${a.title}</strong> <span style="font-size:0.78rem; color:var(--muted);">(${a.date})</span><p style="font-size:0.86rem; margin-top:4px;">${a.body}</p></div>`).join("")}
+      </div>
+    </div>
+  `;
+  document.getElementById("btn-hw-ok").addEventListener("click", () => {
+    awardXP("homework", "تکالیف و اطلاعیه‌ها");
+    const b = document.getElementById("btn-hw-ok");
+    b.disabled = true; b.textContent = "مطالعه ثبت شد ✓";
+  });
+}
+
+function buildDetailsString() {
+  const { badges, achievements } = computeBadges();
+  const nowIso = new Date().toISOString();
+  const mcq = state.mcqResult ? `${state.mcqResult.correct}/${state.mcqResult.total} (${state.mcqResult.percent}%)` : "انجام نشده";
+  const desc = state.descResult ? `${state.descResult.score}/${state.descResult.max} (${state.descResult.details.map((d, i) => `س${i + 1}:${d.score}`).join("،")})` : "انجام نشده";
+  const semi = state.semiResult ? `${state.semiResult.score}/${state.semiResult.max}` : "انجام نشده";
+  return [
+    `زمان ورود: ${fmtFaTime(state.firstLoginAt)}`,
+    `زمان خروج: ${fmtFaTime(nowIso)}`,
+    `مدت حضور: ${fmtDur(state.studySeconds)}`,
+    `تعداد دفعات ورود: ${state.loginCount}`,
+    `آموزش‌ها و بخش‌های مشاهده‌شده: ${state.viewedSections.join("، ") || "ثبت نشده"}`,
+    `آزمایشگاه مجازی: ${state.awarded.lab ? "انجام شده" : "انجام نشده"}`,
+    `آزمون تستی: ${mcq}`,
+    `آزمون تشریحی: ${desc}`,
+    `آزمون نیمه‌تشریحی: ${semi}`,
+    `XP کل: ${state.xp} از ${TOTAL_MAX_XP}`,
+    `درصد پیشرفت: ${getProgress()}%`,
+    `تعداد Badge: ${badges.length}`,
+    `تعداد Achievement: ${achievements.length}`,
+    `زمان ثبت گزارش: ${fmtFaTime(nowIso)}`
+  ].join(" | ");
+}
+
+function renderReport(container) {
+  const { badges, achievements } = computeBadges();
+  const prog = getProgress();
+  container.innerHTML = `
+    <div class="glass" style="padding:24px;">
+      <h2 style="font-size:1.3rem; color:var(--cyan); margin-bottom:14px;">ثبت گزارش</h2>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(195px, 1fr)); gap:12px; margin-bottom:16px;">
+        <div class="glass-soft" style="padding:14px;"><div style="font-size:0.78rem; color:var(--muted);">نام دانش‌آموز</div><strong>${state.studentName}</strong></div>
+        <div class="glass-soft" style="padding:14px;"><div style="font-size:0.78rem; color:var(--muted);">مجموع XP و سطح</div><strong>${state.xp} از ${TOTAL_MAX_XP} (سطح ${getLevel()})</strong></div>
+        <div class="glass-soft" style="padding:14px;"><div style="font-size:0.78rem; color:var(--muted);">درصد پیشرفت</div><strong>${prog}%</strong></div>
+        <div class="glass-soft" style="padding:14px;"><div style="font-size:0.78rem; color:var(--muted);">زمان مطالعه و حضور</div><strong>${fmtDur(state.studySeconds)}</strong></div>
+        <div class="glass-soft" style="padding:14px;"><div style="font-size:0.78rem; color:var(--muted);">نشان و دستاورد</div><strong>${badges.length} Badge | ${achievements.length} Achievement</strong></div>
+      </div>
+      <div class="glass-soft" style="padding:14px; margin-bottom:16px; font-size:0.88rem;">
+        <div><strong>بخش‌های مشاهده‌شده:</strong> ${state.viewedSections.join("، ") || "ثبت نشده"}</div>
+        <div style="margin-top:6px;"><strong>آزمون تستی:</strong> ${state.mcqResult ? `${state.mcqResult.correct}/${state.mcqResult.total} (${state.mcqResult.percent}%)` : "انجام نشده"}</div>
+        <div style="margin-top:6px;"><strong>آزمون تشریحی:</strong> ${state.descResult ? `${state.descResult.score}/${state.descResult.max}` : "انجام نشده"}</div>
+        <div style="margin-top:6px;"><strong>آزمون نیمه‌تشریحی:</strong> ${state.semiResult ? `${state.semiResult.score}/${state.semiResult.max}` : "انجام نشده"}</div>
+      </div>
+      <div id="rep-status"></div>
+      <button class="btn btn-emerald" id="btn-send-rep" style="width:100%; font-size:1.05rem; padding:15px;" ${state.reportSent ? "disabled" : ""}>
+        ${state.reportSent ? "گزارش نهایی ثبت و ارسال شده است ✓" : "ثبت و ارسال گزارش"}
+      </button>
+      <div id="rep-fallback" style="display:none; margin-top:12px;">
+        <textarea id="rep-copy-txt" readonly style="min-height:80px; font-size:0.82rem;"></textarea>
+        <button class="btn btn-outline btn-sm" id="btn-copy-rep" style="margin-top:8px;">کپی متن گزارش (پشتیبان)</button>
+      </div>
+    </div>
+  `;
+
+  if (state.reportSent) {
+    document.getElementById("rep-status").innerHTML = `<div class="callout-ok callout">گزارش شما در تاریخ ${fmtFaTime(state.reportSentAt)} با موفقیت ثبت شده است.</div>`;
+    return;
+  }
+
+  document.getElementById("btn-send-rep").addEventListener("click", async () => {
+    const btn = document.getElementById("btn-send-rep");
+    const st = document.getElementById("rep-status");
+    btn.disabled = true; btn.textContent = "در حال ارسال گزارش...";
+    const detailsText = buildDetailsString();
+    const payload = {
+      Student_name: state.studentName,
+      School_name: `${APP_CONFIG.grade} - ${APP_CONFIG.schoolName}`,
+      Subject: APP_CONFIG.subject,
+      Score: parseFloat(state.xp.toFixed(2)),
+      Total_score: parseInt(TOTAL_MAX_XP, 10),
+      Details: detailsText
+    };
+    try {
+      const res = await fetch(`${APP_CONFIG.supabaseUrl}/rest/v1/${APP_CONFIG.supabaseTable}`, {
+        method: "POST",
+        headers: {
+          "apikey": APP_CONFIG.supabaseKey,
+          "Authorization": `Bearer ${APP_CONFIG.supabaseKey}`,
+          "Content-Type": "application/json",
+          "Prefer": "return=minimal"
+        },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) throw new Error(`کد خطا ${res.status}`);
+      state.reportSent = true;
+      state.reportSentAt = new Date().toISOString();
+      saveState();
+      btn.textContent = "گزارش نهایی ثبت و ارسال شده است ✓";
+      st.innerHTML = `<div class="callout-ok callout">گزارش عملکرد شما با موفقیت در پایگاه داده ثبت شد.</div>`;
+      toast("گزارش نهایی با موفقیت ارسال شد.", "#34d399");
+    } catch (err) {
+      btn.disabled = false; btn.textContent = "ثبت و ارسال گزارش";
+      st.innerHTML = `<div class="callout-err callout">خطا در ارسال گزارش (${err.message}). اتصال اینترنت را بررسی کرده و مجدداً تلاش کنید یا متن گزارش پشتیبان را کپی نمایید.</div>`;
+      document.getElementById("rep-fallback").style.display = "block";
+      document.getElementById("rep-copy-txt").value = `${payload.Student_name} | ${payload.School_name} | ${payload.Subject} | امتیاز: ${payload.Score}/${payload.Total_score} | ${payload.Details}`;
+    }
+  });
+
+  document.getElementById("btn-copy-rep").addEventListener("click", () => {
+    const ta = document.getElementById("rep-copy-txt");
+    ta.select();
+    document.execCommand("copy");
+    toast("متن گزارش کپی شد.", "#38bdf8");
+  });
+}
+
+/* ==========================================================================
+   راه‌اندازی اولیه سامانه پس از بارگذاری کامل
+   ========================================================================== */
+window.onload = function () {
+  startParticleBackground();
+  bindSecretTrigger("secret-lock-icon");
+  bindSecretTrigger("secret-footer-ver");
+  initLockScreen();
+};
+</script>
+</body>
+</html>
+```
