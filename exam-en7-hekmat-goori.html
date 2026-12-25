@@ -1,0 +1,3648 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>آزمون نوبت اول زبان انگلیسی هفتم | برزگری</title>
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & THEMING (Light / Dark + Glassmorphism)
+       ========================================================================== */
+    :root {
+      --font-fa: "Vazirmatn", "IRANSansX", "IRANSans", "Segoe UI", Tahoma, Arial, sans-serif;
+      --font-en: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+
+      --bg-gradient: linear-gradient(135deg, #eef2ff 0%, #e0f2fe 45%, #f0fdf4 100%);
+      --surface-glass: rgba(255, 255, 255, 0.78);
+      --surface-solid: #ffffff;
+      --surface-muted: rgba(241, 245, 249, 0.85);
+      --border-glass: rgba(255, 255, 255, 0.72);
+      --border-subtle: rgba(148, 163, 184, 0.28);
+
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: rgba(37, 99, 235, 0.12);
+      --accent: #0ea5e9;
+
+      --success: #16a34a;
+      --success-soft: rgba(22, 163, 74, 0.14);
+      --warning: #d97706;
+      --warning-soft: rgba(217, 119, 6, 0.15);
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.14);
+
+      --shadow-sm: 0 4px 14px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 12px 32px rgba(15, 23, 42, 0.09);
+      --shadow-lg: 0 20px 50px rgba(15, 23, 42, 0.14);
+
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --transition: 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    [data-theme="dark"] {
+      --bg-gradient: linear-gradient(135deg, #0b1120 0%, #0f172a 50%, #111827 100%);
+      --surface-glass: rgba(30, 41, 59, 0.76);
+      --surface-solid: #1e293b;
+      --surface-muted: rgba(15, 23, 42, 0.68);
+      --border-glass: rgba(148, 163, 184, 0.18);
+      --border-subtle: rgba(148, 163, 184, 0.22);
+
+      --text-primary: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+
+      --primary: #3b82f6;
+      --primary-hover: #60a5fa;
+      --primary-soft: rgba(59, 130, 246, 0.2);
+      --accent: #38bdf8;
+
+      --success: #22c55e;
+      --success-soft: rgba(34, 197, 94, 0.18);
+      --warning: #f59e0b;
+      --warning-soft: rgba(245, 158, 11, 0.18);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.18);
+
+      --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 22px 54px rgba(0, 0, 0, 0.5);
+    }
+
+    /* ==========================================================================
+       2. BASE & RESET
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
+    body {
+      font-family: var(--font-fa);
+      background: var(--bg-gradient);
+      background-attachment: fixed;
+      color: var(--text-primary);
+      min-height: 100vh;
+      line-height: 1.75;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      transition: background var(--transition), color var(--transition);
+    }
+
+    /* BiDi helpers for English content inside RTL interface */
+    .ltr {
+      direction: ltr;
+      text-align: left;
+      font-family: var(--font-en);
+      unicode-bidi: isolate;
+    }
+
+    .en-inline {
+      direction: ltr;
+      display: inline-block;
+      font-family: var(--font-en);
+      unicode-bidi: embed;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Scroll progress bar at very top */
+    #scroll-progress-track {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: rgba(148, 163, 184, 0.18);
+      z-index: 1000;
+      pointer-events: none;
+    }
+
+    #scroll-progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      transition: width 0.08s linear;
+      border-radius: 0 4px 4px 0;
+    }
+
+    /* ==========================================================================
+       3. GLASS CARDS & BUTTONS (with Ripple Effect)
+       ========================================================================== */
+    .glass {
+      background: var(--surface-glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-glass);
+      box-shadow: var(--shadow-md);
+      border-radius: var(--radius-lg);
+      transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+    }
+
+    .btn {
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.16s ease, background var(--transition), box-shadow var(--transition), opacity var(--transition);
+      user-select: none;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.52;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #ffffff;
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.28);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      box-shadow: 0 10px 26px rgba(37, 99, 235, 0.38);
+      transform: translateY(-1px);
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, #16a34a, #22c55e);
+      color: #ffffff;
+      box-shadow: 0 8px 20px rgba(22, 163, 74, 0.25);
+    }
+
+    .btn-danger {
+      background: linear-gradient(135deg, #dc2626, #ef4444);
+      color: #ffffff;
+    }
+
+    .btn-warning {
+      background: linear-gradient(135deg, #d97706, #f59e0b);
+      color: #ffffff;
+    }
+
+    .btn-ghost {
+      background: var(--surface-muted);
+      color: var(--text-primary);
+      border-color: var(--border-subtle);
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .btn-icon {
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      border-radius: 12px;
+    }
+
+    .ripple-circle {
+      position: absolute;
+      border-radius: 50%;
+      transform: scale(0);
+      animation: rippleAnim 0.55s ease-out;
+      background: rgba(255, 255, 255, 0.42);
+      pointer-events: none;
+    }
+
+    @keyframes rippleAnim {
+      to {
+        transform: scale(4);
+        opacity: 0;
+      }
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pulseDanger {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.42); }
+      50% { box-shadow: 0 0 0 8px rgba(220, 38, 38, 0); }
+    }
+
+    /* ==========================================================================
+       4. LOGIN SCREEN
+       ========================================================================== */
+    #login-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 14px 40px;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 660px;
+      padding: 28px 22px;
+      animation: fadeSlideUp 0.45s ease;
+    }
+
+    .login-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .official-emblem {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--primary);
+      font-weight: 800;
+      font-size: 0.92rem;
+    }
+
+    .login-header {
+      text-align: center;
+      padding-bottom: 18px;
+      border-bottom: 1px dashed var(--border-subtle);
+      margin-bottom: 20px;
+    }
+
+    .login-header .bismillah {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .login-header h1 {
+      font-size: 1.48rem;
+      font-weight: 900;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+    }
+
+    .login-header .topic-pill {
+      display: inline-block;
+      background: var(--primary-soft);
+      color: var(--primary);
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .meta-item {
+      background: var(--surface-muted);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .meta-label {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .meta-value {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    /* Secret tap target looks completely normal */
+    #secret-teacher-trigger {
+      cursor: default;
+      user-select: none;
+    }
+
+    .schedule-banner {
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-bottom: 20px;
+      text-align: center;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .schedule-banner.waiting {
+      background: var(--warning-soft);
+      border-color: rgba(217, 119, 6, 0.35);
+      color: var(--warning);
+    }
+
+    .schedule-banner.closed {
+      background: var(--danger-soft);
+      border-color: rgba(220, 38, 38, 0.35);
+      color: var(--danger);
+    }
+
+    .schedule-banner.open {
+      background: var(--success-soft);
+      border-color: rgba(22, 163, 74, 0.35);
+      color: var(--success);
+    }
+
+    .countdown-digits {
+      font-family: var(--font-en);
+      font-size: 1.55rem;
+      font-weight: 900;
+      letter-spacing: 2px;
+      margin-top: 6px;
+      direction: ltr;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--text-primary);
+    }
+
+    .form-label .req {
+      color: var(--danger);
+      margin-right: 3px;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border-subtle);
+      background: var(--surface-solid);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.96rem;
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px var(--primary-soft);
+    }
+
+    .form-error {
+      color: var(--danger);
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      min-height: 22px;
+    }
+
+    .login-guidelines {
+      margin-top: 18px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-muted);
+      font-size: 0.83rem;
+      color: var(--text-secondary);
+    }
+
+    .login-guidelines ul {
+      padding-right: 18px;
+      margin-top: 4px;
+    }
+
+    /* ==========================================================================
+       5. EXAM WORKSPACE (Sticky Header, Controls, Questions, Floating Nav)
+       ========================================================================== */
+    #exam-screen {
+      padding-bottom: 100px;
+    }
+
+    .exam-header {
+      position: sticky;
+      top: 4px;
+      z-index: 200;
+      margin: 10px auto 16px;
+      width: min(980px, calc(100% - 20px));
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+    }
+
+    .header-row-1 {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .student-chip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .student-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 0.95rem;
+      flex-shrink: 0;
+    }
+
+    .student-meta-text {
+      line-height: 1.35;
+    }
+
+    .student-meta-text strong {
+      font-size: 0.94rem;
+      display: block;
+    }
+
+    .student-meta-text span {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .timer-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-family: var(--font-en);
+      font-weight: 900;
+      font-size: 1rem;
+      direction: ltr;
+      transition: background var(--transition), color var(--transition);
+    }
+
+    .timer-pill.warning {
+      background: var(--warning-soft);
+      color: var(--warning);
+    }
+
+    .timer-pill.danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+      animation: pulseDanger 1.2s infinite;
+    }
+
+    .header-row-2 {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--border-subtle);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--success));
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    /* Toolbar: Search & Filters */
+    .exam-container {
+      width: min(980px, calc(100% - 20px));
+      margin: 0 auto;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      margin-bottom: 18px;
+      border-radius: var(--radius-md);
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1 1 220px;
+    }
+
+    .search-box svg {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 9px 38px 9px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-solid);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.88rem;
+    }
+
+    .search-box input:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .filter-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .filter-pill {
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-solid);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .filter-pill.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    /* Section Headers */
+    .section-divider {
+      margin: 26px 0 14px;
+      padding: 12px 18px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(90deg, var(--primary-soft), transparent);
+      border-right: 4px solid var(--primary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .section-divider h2 {
+      font-size: 1.08rem;
+      font-weight: 900;
+      color: var(--text-primary);
+    }
+
+    .section-divider span {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--surface-solid);
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    /* Question Cards */
+    .question-card {
+      padding: 20px 18px;
+      margin-bottom: 16px;
+      position: relative;
+      scroll-margin-top: 155px;
+      animation: fadeSlideUp 0.35s ease;
+    }
+
+    .question-card.answered {
+      border-color: rgba(22, 163, 74, 0.36);
+    }
+
+    .question-card.flagged {
+      border-color: rgba(217, 119, 6, 0.55);
+    }
+
+    .q-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .q-badges {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .q-num {
+      background: var(--primary);
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 0.86rem;
+      padding: 4px 11px;
+      border-radius: 999px;
+    }
+
+    .q-tag {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--surface-muted);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .q-points {
+      font-size: 0.8rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .q-diff-easy { color: var(--success); }
+    .q-diff-medium { color: var(--warning); }
+    .q-diff-hard { color: var(--danger); }
+
+    .flag-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-solid);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .flag-btn.active {
+      background: var(--warning-soft);
+      border-color: var(--warning);
+      color: var(--warning);
+    }
+
+    .q-instruction {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 14px;
+    }
+
+    /* Word Bank Box */
+    .word-bank {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-muted);
+      border: 1.5px dashed var(--primary);
+      justify-content: center;
+    }
+
+    .word-chip {
+      font-family: var(--font-en);
+      font-weight: 700;
+      font-size: 0.92rem;
+      padding: 5px 13px;
+      border-radius: 999px;
+      background: var(--surface-solid);
+      border: 1px solid var(--border-subtle);
+      color: var(--primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Reading Passage Box */
+    .reading-passage {
+      background: var(--surface-muted);
+      border: 1px solid var(--border-subtle);
+      border-left: 4px solid var(--primary);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      font-size: 1.03rem;
+      line-height: 1.95;
+      color: var(--text-primary);
+    }
+
+    .reading-passage-title {
+      font-weight: 800;
+      font-size: 0.92rem;
+      color: var(--primary);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* Sub-items inside a question */
+    .sub-item {
+      padding: 13px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-muted);
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 10px;
+    }
+
+    .sub-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .sub-prompt {
+      font-size: 0.98rem;
+      margin-bottom: 10px;
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .sub-hint {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* MCQ & T/F Option Grids */
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 9px;
+    }
+
+    .option-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border-subtle);
+      background: var(--surface-solid);
+      cursor: pointer;
+      transition: var(--transition);
+      user-select: none;
+    }
+
+    .option-card:hover {
+      border-color: var(--primary);
+      transform: translateY(-1px);
+    }
+
+    .option-card input[type="radio"] {
+      accent-color: var(--primary);
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+    }
+
+    .option-card.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      font-weight: 700;
+    }
+
+    /* Inline English Inputs & Selects */
+    .en-input {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border-subtle);
+      background: var(--surface-solid);
+      color: var(--text-primary);
+      font-family: var(--font-en);
+      font-size: 0.98rem;
+      direction: ltr;
+      text-align: left;
+      transition: var(--transition);
+    }
+
+    .en-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+
+    .inline-input {
+      display: inline-block;
+      width: 155px;
+      max-width: 100%;
+      padding: 5px 10px;
+      margin: 2px 5px;
+      vertical-align: middle;
+    }
+
+    .en-select {
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border-subtle);
+      background: var(--surface-solid);
+      color: var(--text-primary);
+      font-family: var(--font-en);
+      font-size: 0.95rem;
+      direction: ltr;
+      cursor: pointer;
+    }
+
+    .en-select:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    /* Spelling mask */
+    .spelling-pattern {
+      font-family: var(--font-en);
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: 3px;
+      color: var(--primary);
+      background: var(--surface-solid);
+      padding: 4px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      display: inline-block;
+    }
+
+    /* Matching layout */
+    .matching-row {
+      display: grid;
+      grid-template-columns: 1fr minmax(180px, 280px);
+      gap: 10px;
+      align-items: center;
+    }
+
+    .matching-pool {
+      background: var(--surface-solid);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      font-size: 0.92rem;
+    }
+
+    /* Scramble interactive builder */
+    .scramble-answer-zone {
+      min-height: 52px;
+      padding: 10px;
+      border-radius: var(--radius-sm);
+      border: 1.5px dashed var(--primary);
+      background: var(--surface-solid);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      align-items: center;
+      margin-bottom: 10px;
+      direction: ltr;
+    }
+
+    .scramble-placeholder {
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      font-family: var(--font-fa);
+      direction: rtl;
+      width: 100%;
+      text-align: center;
+    }
+
+    .scramble-bank {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      direction: ltr;
+      margin-bottom: 8px;
+    }
+
+    .scramble-tile {
+      padding: 6px 13px;
+      border-radius: 9px;
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-solid);
+      color: var(--text-primary);
+      font-family: var(--font-en);
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.14s ease, background var(--transition), opacity var(--transition);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .scramble-tile:hover:not(:disabled) {
+      border-color: var(--primary);
+      transform: translateY(-2px);
+    }
+
+    .scramble-tile.used {
+      opacity: 0.32;
+      pointer-events: none;
+    }
+
+    .scramble-tile.in-answer {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    /* Feedback block shown after submission */
+    .feedback-box {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      border: 1px solid transparent;
+    }
+
+    .feedback-box.correct {
+      background: var(--success-soft);
+      border-color: rgba(22, 163, 74, 0.35);
+    }
+
+    .feedback-box.partial {
+      background: var(--warning-soft);
+      border-color: rgba(217, 119, 6, 0.38);
+    }
+
+    .feedback-box.wrong {
+      background: var(--danger-soft);
+      border-color: rgba(220, 38, 38, 0.35);
+    }
+
+    .feedback-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 800;
+      margin-bottom: 4px;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    /* Submit Footer Card */
+    .submit-section {
+      margin-top: 26px;
+      padding: 24px 20px;
+      text-align: center;
+    }
+
+    .submit-section h3 {
+      margin-bottom: 8px;
+      font-size: 1.15rem;
+    }
+
+    .submit-section p {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      margin-bottom: 18px;
+    }
+
+    /* ==========================================================================
+       6. FLOATING QUESTION NAVIGATOR
+       ========================================================================== */
+    .nav-fab {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      z-index: 350;
+      width: 54px;
+      height: 54px;
+      border-radius: 18px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .nav-drawer {
+      position: fixed;
+      bottom: 84px;
+      left: 20px;
+      z-index: 360;
+      width: min(320px, calc(100vw - 40px));
+      padding: 16px;
+      transform-origin: bottom left;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+
+    .nav-drawer.closed {
+      opacity: 0;
+      transform: scale(0.92) translateY(14px);
+      pointer-events: none;
+    }
+
+    .nav-drawer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-weight: 800;
+      font-size: 0.92rem;
+    }
+
+    .nav-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+
+    .nav-item {
+      height: 38px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-subtle);
+      background: var(--surface-solid);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.85rem;
+      cursor: pointer;
+      position: relative;
+      transition: var(--transition);
+    }
+
+    .nav-item:hover {
+      border-color: var(--primary);
+    }
+
+    .nav-item.answered {
+      background: var(--success-soft);
+      border-color: var(--success);
+      color: var(--success);
+    }
+
+    .nav-item.flagged::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--warning);
+    }
+
+    .nav-item.current {
+      box-shadow: 0 0 0 2.5px var(--primary);
+    }
+
+    .nav-legend {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .legend-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      margin-left: 4px;
+    }
+
+    /* ==========================================================================
+       7. RESULT DASHBOARD
+       ========================================================================== */
+    #result-dashboard {
+      margin-bottom: 22px;
+      padding: 24px 20px;
+      animation: fadeSlideUp 0.45s ease;
+    }
+
+    .result-hero {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding-bottom: 18px;
+      border-bottom: 1px dashed var(--border-subtle);
+      margin-bottom: 18px;
+    }
+
+    .score-ring {
+      width: 118px;
+      height: 118px;
+      border-radius: 50%;
+      background: conic-gradient(var(--primary) calc(var(--pct, 0) * 1%), var(--border-subtle) 0);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .score-ring-inner {
+      width: 94px;
+      height: 94px;
+      border-radius: 50%;
+      background: var(--surface-solid);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.2;
+    }
+
+    .score-ring-inner .big-score {
+      font-family: var(--font-en);
+      font-size: 1.55rem;
+      font-weight: 900;
+      color: var(--primary);
+    }
+
+    .score-ring-inner small {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .result-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .stat-card {
+      background: var(--surface-muted);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      text-align: center;
+    }
+
+    .stat-card strong {
+      display: block;
+      font-size: 1.25rem;
+      font-weight: 900;
+    }
+
+    .stat-card span {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .sync-status-box {
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .sync-status-box.ok { background: var(--success-soft); color: var(--success); border-color: rgba(22, 163, 74, 0.35); }
+    .sync-status-box.err { background: var(--danger-soft); color: var(--danger); border-color: rgba(220, 38, 38, 0.35); }
+    .sync-status-box.pending { background: var(--primary-soft); color: var(--primary); }
+
+    /* ==========================================================================
+       8. MODALS (Confirm Submit + Hidden Teacher Panel)
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.62);
+      backdrop-filter: blur(6px);
+      z-index: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      animation: fadeSlideUp 0.2s ease;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 520px;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 24px 20px;
+      background: var(--surface-solid);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .modal-title {
+      font-size: 1.15rem;
+      font-weight: 900;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 20px;
+      flex-wrap: wrap;
+    }
+
+    .teacher-actions-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 9px;
+      margin: 14px 0;
+    }
+
+    .json-viewer {
+      direction: ltr;
+      text-align: left;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.76rem;
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      max-height: 210px;
+      overflow: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* Toast notifications */
+    #toast-container {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 950;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: min(340px, calc(100vw - 40px));
+    }
+
+    .toast {
+      padding: 11px 16px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-solid);
+      color: var(--text-primary);
+      border-right: 4px solid var(--primary);
+      box-shadow: var(--shadow-lg);
+      font-size: 0.86rem;
+      font-weight: 700;
+      animation: fadeSlideUp 0.25s ease;
+    }
+
+    .toast.success { border-right-color: var(--success); }
+    .toast.warning { border-right-color: var(--warning); }
+    .toast.danger { border-right-color: var(--danger); }
+
+    /* ==========================================================================
+       9. RESPONSIVE (Mobile First enhancements)
+       ========================================================================== */
+    @media (max-width: 640px) {
+      .meta-grid { grid-template-columns: 1fr; }
+      .matching-row { grid-template-columns: 1fr; }
+      .login-card { padding: 20px 15px; }
+      .question-card { padding: 16px 13px; }
+      .exam-header { padding: 10px 12px; }
+      .inline-input { width: 130px; }
+      .result-hero { justify-content: center; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Scroll Progress Bar -->
+  <div id="scroll-progress-track" aria-hidden="true">
+    <div id="scroll-progress-bar"></div>
+  </div>
+
+  <!-- Toast Notifications -->
+  <div id="toast-container" aria-live="polite"></div>
+
+  <!-- ======================================================================
+       SCREEN 1: OFFICIAL LOGIN SCREEN
+       ====================================================================== -->
+  <main id="login-screen">
+    <section class="glass login-card" aria-label="صفحه ورود به آزمون">
+      <div class="login-top-bar">
+        <div class="official-emblem">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+            <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+          </svg>
+          <span>سامانه هوشمند ارزشیابی</span>
+        </div>
+        <button type="button" class="btn btn-ghost btn-icon theme-toggle-btn" title="تغییر حالت شب و روز" aria-label="تغییر تم">
+          <svg class="icon-sun hidden" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg class="icon-moon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+      </div>
+
+      <header class="login-header">
+        <div class="bismillah">به نام خداوند جان و خرد</div>
+        <h1 id="ui-exam-title">آزمون زبان انگلیسی</h1>
+        <span class="topic-pill" id="ui-exam-topic"></span>
+      </header>
+
+      <div class="meta-grid">
+        <div class="meta-item">
+          <span class="meta-label">دبیر</span>
+          <span class="meta-value" id="secret-teacher-trigger"></span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">نام درس</span>
+          <span class="meta-value" id="ui-meta-subject"></span>
+        </div>
+        <div class="meta-item" id="ui-meta-school-wrap">
+          <span class="meta-label">نام مدرسه</span>
+          <span class="meta-value" id="ui-meta-school"></span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">تاریخ آزمون</span>
+          <span class="meta-value" id="ui-meta-date"></span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">ساعت برگزاری</span>
+          <span class="meta-value" id="ui-meta-time"></span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">مدت آزمون و بارم کل</span>
+          <span class="meta-value" id="ui-meta-duration"></span>
+        </div>
+      </div>
+
+      <div id="schedule-banner" class="schedule-banner open" role="status">
+        <div id="schedule-status-text">آزمون آماده برگزاری است.</div>
+        <div id="schedule-countdown" class="countdown-digits hidden"></div>
+      </div>
+
+      <form id="login-form" novalidate>
+        <div class="form-group" id="student-name-container">
+          <label class="form-label" for="input-student-name">
+            نام و نام خانوادگی دانش‌آموز <span class="req">*</span>
+          </label>
+          <input
+            type="text"
+            id="input-student-name"
+            class="form-control"
+            placeholder="مثلاً: علی محمدی"
+            autocomplete="name"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="input-student-grade">
+            پایه تحصیلی <span class="req">*</span>
+          </label>
+          <select id="input-student-grade" class="form-control" required>
+            <option value="">-- انتخاب پایه تحصیلی --</option>
+            <option value="هفتم">هفتم</option>
+            <option value="هشتم">هشتم</option>
+            <option value="نهم">نهم</option>
+          </select>
+        </div>
+
+        <div id="login-error" class="form-error" role="alert"></div>
+
+        <button type="submit" id="btn-start-exam" class="btn btn-primary" style="width: 100%; padding: 14px;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          <span>شروع آزمون</span>
+        </button>
+      </form>
+
+      <div class="login-guidelines">
+        <strong>نکات مهم پیش از شروع:</strong>
+        <ul>
+          <li>پاسخ‌های شما به‌صورت خودکار ذخیره می‌شوند؛ در صورت بسته‌شدن اتفاقی صفحه، ادامه آزمون حفظ خواهد شد.</li>
+          <li>در سؤالات نوشتاری، به املا و ساختار جمله دقت کنید؛ سیستم تصحیح هوشمند پاسخ‌های معادل صحیح را می‌پذیرد.</li>
+          <li>پس از کلیک روی «ثبت نهایی آزمون»، امکان ویرایش پاسخ‌ها وجود نخواهد داشت.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <!-- ======================================================================
+       SCREEN 2: EXAM WORKSPACE (Single Scrollable Page)
+       ====================================================================== -->
+  <div id="exam-screen" class="hidden">
+    <!-- Sticky Header -->
+    <header class="glass exam-header">
+      <div class="header-row-1">
+        <div class="student-chip">
+          <div class="student-avatar" id="ui-avatar">د</div>
+          <div class="student-meta-text">
+            <strong id="ui-student-display">دانش‌آموز</strong>
+            <span id="ui-exam-subdisplay">زبان انگلیسی | برزگری</span>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <div id="timer-pill" class="timer-pill" title="زمان باقی‌مانده" aria-live="off">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <span id="timer-display">60:00</span>
+          </div>
+          <button type="button" class="btn btn-ghost btn-icon theme-toggle-btn" title="تغییر تم" aria-label="تغییر تم">
+            <svg class="icon-sun hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="header-row-2">
+        <div class="progress-meta">
+          <span id="ui-progress-text">پیشرفت: ۰ از ۱۴ سؤال (۰٪)</span>
+          <span id="ui-current-q">سؤال جاری: ۱</span>
+          <span id="ui-scroll-pct">اسکرول: ۰٪</span>
+        </div>
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-bar-aria">
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+      </div>
+    </header>
+
+    <div class="exam-container">
+      <!-- Result Dashboard (Visible only after submission) -->
+      <section id="result-dashboard" class="glass hidden" aria-label="کارنامه آزمون"></section>
+
+      <!-- Search & Filter Toolbar -->
+      <div class="glass toolbar" role="search">
+        <div class="search-box">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="search" id="question-search" placeholder="جستجو در متن سؤالات یا مباحث..." aria-label="جستجو بین سؤالات" />
+        </div>
+        <div class="filter-pills" role="group" aria-label="فیلتر سؤالات">
+          <button type="button" class="filter-pill active" data-filter="all">همه سؤالات</button>
+          <button type="button" class="filter-pill" data-filter="unanswered">پاسخ‌نداده</button>
+          <button type="button" class="filter-pill" data-filter="flagged">نشان‌دار شده</button>
+        </div>
+      </div>
+
+      <!-- Questions Mount Point -->
+      <div id="questions-list"></div>
+
+      <!-- Empty Filter State -->
+      <div id="empty-filter-state" class="glass hidden" style="padding: 30px; text-align: center; color: var(--text-muted);">
+        موردی مطابق فیلتر یا جستجوی شما یافت نشد.
+      </div>
+
+      <!-- Final Submit Card -->
+      <section id="submit-section" class="glass submit-section">
+        <h3>پایان آزمون و ثبت نهایی</h3>
+        <p id="submit-summary-hint">پیش از ثبت نهایی، می‌توانید سؤالات پاسخ‌نداده یا نشان‌دار را مرور کنید.</p>
+        <button type="button" id="btn-open-submit-modal" class="btn btn-success" style="min-width: 240px; padding: 13px 26px;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          <span>ثبت نهایی آزمون و مشاهده کارنامه</span>
+        </button>
+      </section>
+    </div>
+
+    <!-- Floating Quick Navigator -->
+    <button type="button" id="nav-fab" class="btn btn-primary nav-fab" title="ناوبری سریع سؤالات" aria-label="باز کردن پنل ناوبری سؤالات">
+      <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+    </button>
+
+    <aside id="nav-drawer" class="glass nav-drawer closed" aria-label="پنل ناوبری سریع سؤالات">
+      <div class="nav-drawer-header">
+        <span>ناوبری سریع سؤالات</span>
+        <button type="button" id="nav-close-btn" class="btn btn-ghost btn-icon" style="width: 30px; height: 30px;" aria-label="بستن">✕</button>
+      </div>
+      <div id="nav-grid" class="nav-grid"></div>
+      <div class="nav-legend">
+        <span><i class="legend-dot" style="background: var(--success);"></i>پاسخ داده شده</span>
+        <span><i class="legend-dot" style="background: var(--border-subtle);"></i>بی‌پاسخ</span>
+        <span><i class="legend-dot" style="background: var(--warning);"></i>نشان‌دار</span>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ======================================================================
+       MODAL 1: CONFIRM FINAL SUBMISSION
+       ====================================================================== -->
+  <div id="confirm-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
+    <div class="modal-box">
+      <div class="modal-title" id="confirm-modal-title">
+        <span>تأیید ثبت نهایی آزمون</span>
+      </div>
+      <p id="confirm-modal-body" style="color: var(--text-secondary); font-size: 0.94rem;"></p>
+      <div class="modal-actions">
+        <button type="button" id="btn-cancel-submit" class="btn btn-ghost">بازگشت به سؤالات</button>
+        <button type="button" id="btn-confirm-submit" class="btn btn-success">بله، ثبت نهایی شود</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL 2: HIDDEN TEACHER CONTROL PANEL (PIN: 9162)
+       ====================================================================== -->
+  <div id="teacher-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="teacher-modal-title">
+    <div class="modal-box">
+      <div class="modal-title" id="teacher-modal-title">
+        <span>پنل مدیریت دبیر</span>
+        <button type="button" id="btn-close-teacher" class="btn btn-ghost btn-icon" style="width: 32px; height: 32px;" aria-label="بستن">✕</button>
+      </div>
+
+      <!-- Auth Gate -->
+      <div id="teacher-auth-view">
+        <p style="font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 12px;">
+          برای دسترسی به ابزارهای مدیریت، رمز دبیر را وارد کنید:
+        </p>
+        <input type="password" id="teacher-pin-input" class="form-control ltr" style="text-align: center; letter-spacing: 6px; font-size: 1.2rem;" maxlength="8" placeholder="••••" autocomplete="off" />
+        <div id="teacher-pin-error" class="form-error" style="margin-top: 8px;"></div>
+        <div class="modal-actions">
+          <button type="button" id="btn-teacher-login" class="btn btn-primary" style="width: 100%;">ورود به پنل</button>
+        </div>
+      </div>
+
+      <!-- Unlocked Controls -->
+      <div id="teacher-controls-view" class="hidden">
+        <div class="form-group">
+          <label class="form-label" for="teacher-strictness-select">سطح سخت‌گیری تصحیح هوشمند:</label>
+          <select id="teacher-strictness-select" class="form-control">
+            <option value="lenient">منعطف (دست بالا – پیش‌فرض)</option>
+            <option value="standard">استاندارد</option>
+            <option value="strict">سخت‌گیرانه</option>
+          </select>
+        </div>
+
+        <div class="teacher-actions-grid">
+          <button type="button" id="t-btn-unlock-schedule" class="btn btn-primary">باز کردن قفل زمان‌بندی</button>
+          <button type="button" id="t-btn-unlock-exam" class="btn btn-warning">باز کردن قفل آزمون / شرکت مجدد</button>
+          <button type="button" id="t-btn-reset-timer" class="btn btn-ghost">ریست تایمر آزمون</button>
+          <button type="button" id="t-btn-reset-exam" class="btn btn-ghost">ریست کامل پاسخ‌ها</button>
+          <button type="button" id="t-btn-test-supabase" class="btn btn-success">تست اتصال Supabase</button>
+          <button type="button" id="t-btn-clear-storage" class="btn btn-danger">حذف کامل LocalStorage</button>
+        </div>
+
+        <div id="teacher-supabase-log" style="font-size: 0.82rem; font-weight: 700; margin-bottom: 10px;"></div>
+
+        <div style="margin-top: 12px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+            <strong style="font-size: 0.85rem;">اطلاعات ذخیره‌شده (LocalStorage):</strong>
+            <button type="button" id="t-btn-refresh-json" class="btn btn-ghost" style="padding: 4px 10px; font-size: 0.78rem;">بروزرسانی</button>
+          </div>
+          <pre id="teacher-json-viewer" class="json-viewer">{}</pre>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" id="t-btn-exit" class="btn btn-ghost">خروج از پنل</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      /* ========================================================================
+         1. CONFIGURATION (قابل ویرایش آسان توسط دبیر بدون تغییر منطق برنامه)
+         ======================================================================== */
+      const CONFIG = {
+        // اطلاعات ثابت و پیش‌فرض آزمون
+        subject: "زبان انگلیسی",
+        schoolName: "حکمت گوری", // در صورت نیاز قابل خالی گذاشتن ("") یا تغییر
+        teacherName: "برزگری",   // دقیقاً بدون عنوان اضافی
+        defaultGrade: "هفتم",
+        topic: "آزمون نوبت اول (درس‌های ۱، ۲ و ۳)",
+
+        // زمان‌بندی آزمون (اگر هر کدام خالی "" باشد، آزمون همیشه فعال خواهد بود)
+        // شنبه ۵ دی ۱۴۰۵ معادل 2026-12-26 ساعت ۰۹:۰۰ تا ۱۰:۰۰
+        examDate: "2026-12-26",        // فرمت میلادی YYYY-MM-DD برای محاسبه دقیق مرورگر
+        examDatePersian: "1405/10/05", // نمایش فارسی در صفحه ورود
+        startTime: "09:00",            // فرمت 24 ساعته HH:MM
+        endTime: "10:00",              // فرمت 24 ساعته HH:MM
+        durationMinutes: 60,           // مدت آزمون: دقیقاً ۱ ساعت (۶۰ دقیقه)
+
+        // اگر اسامی دانش‌آموزان را اینجا وارد کنید، فیلد نام به لیست انتخابی تبدیل می‌شود.
+        // اگر خالی [] باشد، دانش‌آموز نام و نام خانوادگی خود را تایپ می‌کند.
+        studentList: [],
+
+        // سطح سخت‌گیری تصحیح هوشمند: "lenient" (دست بالا) | "standard" (استاندارد) | "strict" (سخت)
+        gradingMode: "lenient",
+
+        // رمز ثابت پنل مخفی دبیر
+        teacherPin: "9162",
+
+        // کلید اختصاصی ذخیره در LocalStorage (مجزا از پایه‌های هشتم و نهم)
+        storageKey: "barzegari_en7_term1_hekmat_14051005",
+
+        // تنظیمات اتصال مستقیم به Supabase (جدول Students)
+        supabase: {
+          enabled: true,
+          url: "https://tpwdrzwfzdbmwqlblntu.supabase.co",
+          key: "sb_publishable_ASPIzP1XV1iSweCV43Oy9Q_PCkz5htN",
+          table: "Students"
+        }
+      };
+
+      /* ========================================================================
+         2. EXAM SECTIONS & QUESTIONS BANK (مجموع بارم دقیقاً ۲۰.۰۰ نمره)
+         طراحی شده بر اساس سؤالات استاندارد کتاب Prospect 1 (دروس ۱، ۲ و ۳ پایه هفتم)
+         ======================================================================== */
+      const EXAM_SECTIONS = [
+        { id: "sec-vocab", title: "بخش اول: واژگان، الفبا و املا (Vocabulary & Spelling)" },
+        { id: "sec-grammar", title: "بخش دوم: ساختارهای دستوری (Grammar)" },
+        { id: "sec-conv", title: "بخش سوم: مکالمه و تشخیص حروف (Conversation & Alphabet)" },
+        { id: "sec-reading", title: "بخش چهارم: درک مطلب و فرم عضویت (Reading & Library Card)" },
+        { id: "sec-writing", title: "بخش پنجم: تکمیل مکالمه و اطلاعات شخصی (Cloze & Personal Info)" }
+      ];
+
+      const QUESTIONS = [
+        // ---------- SECTION A: VOCABULARY & SPELLING (4.5) ----------
+        {
+          id: "q1",
+          sectionId: "sec-vocab",
+          type: "spelling",
+          category: "Spelling",
+          difficulty: "easy",
+          instruction: "با توجه به معنی فارسی، املای کامل کلمات زیر را بنویسید (یا حروف افتاده را وارد کنید):",
+          explanation: "کلمات کلیدی املایی دروس ۱ تا ۳ پایه هفتم: marker (ماژیک)، notebook (دفترچه)، ruler (خط‌کش)، library (کتابخانه).",
+          items: [
+            { id: "a", pattern: "m _ r k _ r", meaning: "ماژیک", points: 0.25, answers: ["marker"], missingOnly: ["ae", "a e", "a,e"] },
+            { id: "b", pattern: "n _ t _ b o o k", meaning: "دفترچه یادداشت", points: 0.25, answers: ["notebook"], missingOnly: ["oe", "o e", "o,e"] },
+            { id: "c", pattern: "r _ l _ r", meaning: "خط‌کش", points: 0.25, answers: ["ruler"], missingOnly: ["ue", "u e", "u,e"] },
+            { id: "d", pattern: "l _ b r _ r y", meaning: "کتابخانه", points: 0.25, answers: ["library"], missingOnly: ["ia", "i a", "i,a"] }
+          ]
+        },
+        {
+          id: "q2",
+          sectionId: "sec-vocab",
+          type: "fill",
+          category: "Vocabulary",
+          difficulty: "medium",
+          instruction: "جملات زیر را با کلمات داده‌شده کامل کنید (یک کلمه اضافی است):",
+          wordBank: ["last name", "classmate", "dictionary", "birthday", "teacher"],
+          explanation: "last name (نام خانوادگی)، classmate (هم‌کلاسی)، birthday (روز تولد)، dictionary (فرهنگ لغت A-Z).",
+          items: [
+            { id: "a", before: "1. My", after: "is Alipoor.", points: 0.5, answers: ["last name", "lastname", "surname", "family name"] },
+            { id: "b", before: "2. Let's talk to Parisa. She is our new", after: ".", points: 0.5, answers: ["classmate", "friend"] },
+            { id: "c", before: "3. When is your", after: "? — It's in Aban.", points: 0.5, answers: ["birthday"] },
+            { id: "d", before: "4. Look up the new English word in the", after: "(A-Z).", points: 0.5, answers: ["dictionary"] }
+          ]
+        },
+        {
+          id: "q3",
+          sectionId: "sec-vocab",
+          type: "mcq",
+          category: "Vocabulary & Spelling",
+          difficulty: "easy",
+          instruction: "گزینه صحیح را انتخاب کنید:",
+          explanation: "املای صحیح Teacher است (desk، chair و student غلط نوشته شده بودند). معنی خط‌کش Ruler است و هجی صحیح اسم Mobin به صورت m-o-b-i-n می‌باشد.",
+          items: [
+            {
+              id: "a",
+              prompt: "1. Which word is spelled correctly? (املای کدام کلمه درست است؟)",
+              points: 0.5,
+              options: ["dask", "Chaer", "Teacher", "Studente"],
+              correct: "Teacher"
+            },
+            {
+              id: "b",
+              prompt: "2. What is the English word for «خط‌کش»?",
+              points: 0.5,
+              options: ["book", "pen", "ruler", "bag"],
+              correct: "ruler"
+            },
+            {
+              id: "c",
+              prompt: "3. How do you spell \"Mobin\"? (اسم مبین چگونه هجی می‌شود؟)",
+              points: 0.5,
+              options: ["mi-b-i-n", "m-o-b-i-n", "mo-b-in", "m-ob-in"],
+              correct: "m-o-b-i-n"
+            }
+          ]
+        },
+
+        // ---------- SECTION B: GRAMMAR (5.0) ----------
+        {
+          id: "q4",
+          sectionId: "sec-grammar",
+          type: "dropdown",
+          category: "Grammar",
+          difficulty: "easy",
+          instruction: "در هر جمله گزینه دستوری صحیح را از منوی کشویی انتخاب کنید:",
+          explanation: "برای خانم‌ها از ضمیر She و عنوان Miss/Mrs. و برای آقایان از Mr. استفاده می‌شود. برای بیان ماه تولد نیز فعل مفرد is به کار می‌رود.",
+          items: [
+            { id: "a", before: "1. Let's talk to Parisa.", after: "is our new classmate.", options: ["He", "She", "It", "They"], correct: "She", points: 0.5 },
+            { id: "b", before: "2. Good morning,", after: "Abbasi. (خطاب به خانم معلم)", options: ["Mr.", "Miss", "He", "She"], correct: "Miss", points: 0.5 },
+            { id: "c", before: "3. My birthday", after: "in Bahman.", options: ["am", "is", "are", "do"], correct: "is", points: 0.5 }
+          ]
+        },
+        {
+          id: "q5",
+          sectionId: "sec-grammar",
+          type: "fill",
+          category: "Grammar",
+          difficulty: "medium",
+          instruction: "جاهای خالی را با کلمه مناسب (am / is / He / in) کامل کنید:",
+          explanation: "با My name از is، با ضمیر I از am، برای اشاره به آقا (Mr. Karimi) از He و پیش از نام ماه‌های سال (Aban) از حرف اضافه in استفاده می‌شود.",
+          items: [
+            { id: "a", before: "1. What is your name? — My name", after: "Mina.", points: 0.5, answers: ["is", "'s"] },
+            { id: "b", before: "2. How old are you? — I", after: "13 years old.", points: 0.5, answers: ["am", "'m"] },
+            { id: "c", before: "3. That man is Mr. Karimi.", after: "is our English teacher.", points: 0.5, answers: ["He"] },
+            { id: "d", before: "4. My birthday is", after: "Aban.", points: 0.5, answers: ["in"] }
+          ]
+        },
+        {
+          id: "q6",
+          sectionId: "sec-grammar",
+          type: "scramble",
+          category: "Grammar",
+          difficulty: "medium",
+          instruction: "با کلیک روی کلمات زیر، آن‌ها را مرتب کرده و جملات پرسشی صحیح بسازید:",
+          explanation: "پرسش نام کوچک: What's your first name? و پرسش سن: How old are you?",
+          items: [
+            {
+              id: "a",
+              words: ["your", "What's", "name", "first"],
+              points: 0.75,
+              answers: [
+                "What's your first name?",
+                "What's your first name",
+                "What is your first name?",
+                "What is your first name"
+              ],
+              keywords: ["what", "is", "your", "first", "name"]
+            },
+            {
+              id: "b",
+              words: ["old", "How", "you", "are"],
+              points: 0.75,
+              answers: [
+                "How old are you?",
+                "How old are you"
+              ],
+              keywords: ["how", "old", "are", "you"]
+            }
+          ]
+        },
+
+        // ---------- SECTION C: CONVERSATION & ALPHABET (3.5) ----------
+        {
+          id: "q7",
+          sectionId: "sec-conv",
+          type: "matching",
+          category: "Conversation",
+          difficulty: "easy",
+          instruction: "پاسخ مناسب هر پرسش را انتخاب کنید (یک گزینه اضافی است):",
+          explanation: "How are you today? ← Great, thanks. | How do you spell your first name? ← Javad, J-A-V-A-D. | Who is that man? ← He is my teacher, Mr. Amiri.",
+          pool: [
+            { key: "a", text: "He is my teacher, Mr. Amiri." },
+            { key: "b", text: "Javad, J-A-V-A-D." },
+            { key: "c", text: "Great, thanks." },
+            { key: "d", text: "I'm Amin." }
+          ],
+          items: [
+            { id: "a", prompt: "1. Hi. How are you today?", correct: "c", points: 0.5 },
+            { id: "b", prompt: "2. How do you spell your first name?", correct: "b", points: 0.5 },
+            { id: "c", prompt: "3. Who is that man?", correct: "a", points: 0.5 }
+          ]
+        },
+        {
+          id: "q8",
+          sectionId: "sec-conv",
+          type: "dialogue",
+          category: "Conversation",
+          difficulty: "medium",
+          instruction: "مکالمه زیر را با توجه به مشخصات مینا (Mina, 13 years old, 10 Aban) کامل کنید:",
+          explanation: "طبق کارت مشخصات، تولد مینا در ماه آبان (Aban / 10 Aban) است و سن او ۱۳ سال (13 / thirteen) می‌باشد.",
+          items: [
+            {
+              id: "a",
+              speaker: "Mina:",
+              before: "(Sahar: When is your birthday, Mina?)   —   It's in",
+              after: ".",
+              points: 0.5,
+              answers: ["Aban", "10 Aban", "10th Aban", "Aban 10", "in Aban", "It is in Aban", "It's in Aban"],
+              keywords: ["aban"]
+            },
+            {
+              id: "b",
+              speaker: "Mina:",
+              before: "(Sahar: How old are you?)   —   I'm",
+              after: "years old.",
+              points: 0.5,
+              answers: ["13", "thirteen", "13 years old", "thirteen years old", "I'm 13", "I am 13"],
+              altKeywordGroups: [["13"], ["thirteen"]]
+            }
+          ]
+        },
+        {
+          id: "q9",
+          sectionId: "sec-conv",
+          type: "tf",
+          category: "Alphabet & Names",
+          difficulty: "easy",
+          instruction: "درستی (True) یا نادرستی (False) جملات زیر را درباره حروف الفبا و اسامی مشخص کنید:",
+          explanation: "۱) شکل کوچک حرف Q برابر q و شکل بزرگ حرف r برابر R است (صحیح). ۲) Moradi و Afshari نام خانوادگی (Last name) هستند نه نام کوچک (پس مورد ۲ غلط است).",
+          items: [
+            {
+              id: "a",
+              prompt: "1. The small letter of \"Q\" is \"q\", and the capital letter of \"r\" is \"R\".",
+              correct: "True",
+              points: 0.5
+            },
+            {
+              id: "b",
+              prompt: "2. \"Moradi\" and \"Afshari\" are first names (نام کوچک).",
+              correct: "False",
+              points: 0.5
+            }
+          ]
+        },
+
+        // ---------- SECTION D: READING COMPREHENSION & LIBRARY CARD (3.5) ----------
+        {
+          id: "q10",
+          sectionId: "sec-reading",
+          type: "reading-tf",
+          category: "Reading Comprehension",
+          difficulty: "easy",
+          passageTitle: "Reading Passage: Library Membership",
+          passage: "Hello! My first name is Sahar and my last name is Pakzad. I am 39 years old. My birthday is in Aban. I am an English teacher. My friend Mina is a student. She is 13 years old. She likes reading books in the library.",
+          instruction: "متن بالا را با دقت بخوانید و درستی (True) یا نادرستی (False) جملات زیر را مشخص کنید:",
+          explanation: "طبق متن، نام خانوادگی سحر، پاکزاد (Pakzad) است (مورد ۱ صحیح). سن مینا ۱۳ سال است نه ۳۹ سال (پس مورد ۲ غلط است).",
+          items: [
+            { id: "a", prompt: "1. Sahar's last name is Pakzad.", correct: "True", points: 0.5 },
+            { id: "b", prompt: "2. Mina is 39 years old.", correct: "False", points: 0.5 }
+          ]
+        },
+        {
+          id: "q11",
+          sectionId: "sec-reading",
+          type: "mcq",
+          category: "Reading Comprehension",
+          difficulty: "easy",
+          instruction: "با توجه به متن بالا، گزینه صحیح را انتخاب کنید:",
+          explanation: "در متن آمده است: My birthday is in Aban.",
+          items: [
+            {
+              id: "a",
+              prompt: "When is Sahar's birthday?",
+              points: 0.5,
+              options: ["In Mehr", "In Aban", "In Azar", "In Farvardin"],
+              correct: "In Aban"
+            }
+          ]
+        },
+        {
+          id: "q12",
+          sectionId: "sec-reading",
+          type: "short",
+          category: "Library Card Form",
+          difficulty: "easy",
+          instruction: "با توجه به متن بالا، کارت عضویت کتابخانه سحر پاکزاد را به انگلیسی تکمیل کنید:",
+          explanation: "First name: Sahar | Last name: Pakzad | Month of birth: Aban | Age: 39.",
+          items: [
+            {
+              id: "a",
+              prompt: "1. First name:",
+              placeholder: "نام کوچک به انگلیسی...",
+              points: 0.5,
+              answers: ["Sahar", "Her first name is Sahar", "My first name is Sahar"],
+              keywords: ["sahar"]
+            },
+            {
+              id: "b",
+              prompt: "2. Last name:",
+              placeholder: "نام خانوادگی به انگلیسی...",
+              points: 0.5,
+              answers: ["Pakzad", "Her last name is Pakzad", "My last name is Pakzad"],
+              keywords: ["pakzad"]
+            },
+            {
+              id: "c",
+              prompt: "3. Month of birth:",
+              placeholder: "ماه تولد به انگلیسی...",
+              points: 0.5,
+              answers: ["Aban", "In Aban", "Her birthday is in Aban"],
+              keywords: ["aban"]
+            },
+            {
+              id: "d",
+              prompt: "4. Age:",
+              placeholder: "سن به عدد یا حروف انگلیسی...",
+              points: 0.5,
+              answers: ["39", "thirty-nine", "thirty nine", "39 years old", "She is 39", "She is 39 years old"],
+              altKeywordGroups: [["39"], ["thirty", "nine"], ["thirtynine"]]
+            }
+          ]
+        },
+
+        // ---------- SECTION E: CLOZE & PERSONAL INFO (3.5) ----------
+        {
+          id: "q13",
+          sectionId: "sec-writing",
+          type: "fill",
+          category: "Writing / Cloze",
+          difficulty: "easy",
+          instruction: "مکالمه‌ها و جمله کلاسی زیر را با کلمه انگلیسی مناسب کامل کنید:",
+          explanation: "پاسخ Good morning ← Good morning | پاسخ احوال‌پرسی ← Fine, thank you | عبارت «بنشینید» ← Sit down.",
+          items: [
+            { id: "a", before: "1. A: Good morning, class!   —   B: Good", after: ", teacher.", points: 0.5, answers: ["morning"] },
+            { id: "b", before: "2. A: How are you?   —   B: Fine, thank", after: ".", points: 0.5, answers: ["you"] },
+            { id: "c", before: "3. Please", after: "down on your chair. (بنشینید)", points: 0.5, answers: ["sit"] }
+          ]
+        },
+        {
+          id: "q14",
+          sectionId: "sec-writing",
+          type: "descriptive",
+          category: "Personal Information",
+          difficulty: "medium",
+          instruction: "به دو سؤال زیر درباره خودتان به انگلیسی پاسخ دهید:",
+          explanation: "۱) برای معرفی نام خود: My first name is ... یا I am ... ۲) برای بیان سن خود: I am 13 years old (یا 12 / 14).",
+          items: [
+            {
+              id: "a",
+              prompt: "1. What's your first name? (نام کوچک خود را به انگلیسی بنویسید)",
+              placeholder: "Example: My first name is Ali. / I'm Ali.",
+              points: 1.0,
+              gradingStrategy: "open-name",
+              answers: ["My first name is Ali.", "My name is Ali.", "I'm Ali."]
+            },
+            {
+              id: "b",
+              prompt: "2. How old are you? (سن خود را به انگلیسی بنویسید)",
+              placeholder: "Example: I am 13 years old.",
+              points: 1.0,
+              gradingStrategy: "open-age",
+              answers: ["I am 13 years old.", "I'm 12 years old.", "I am 14 years old."]
+            }
+          ]
+        }
+      ];
+
+      /* ========================================================================
+         3. SMART GRADING ENGINE (تصحیح هوشمند دست بالا + تطبیق معادل‌ها)
+         ======================================================================== */
+      const SmartGrader = (() => {
+        // نگاشت تفاوت‌های American و British و اشکال رایج معادل
+        const SPELLING_EQUIVALENTS = {
+          colour: "color",
+          favourite: "favorite",
+          travelled: "traveled",
+          travelling: "traveling",
+          centre: "center",
+          centres: "centers",
+          grey: "gray",
+          neighbour: "neighbor",
+          realise: "realize",
+          organise: "organize",
+          programme: "program",
+          practise: "practice",
+          lastname: "last name",
+          firstname: "first name",
+          thirtynine: "thirty nine",
+          alot: "a lot"
+        };
+
+        // گسترش مخفف‌های انگلیسی برای پذیرش هر دو فرم کوتاه و کامل (حتی بدون آپاستروف)
+        const CONTRACTIONS = [
+          [/\bisn't\b/g, "is not"],
+          [/\bisnt\b/g, "is not"],
+          [/\baren't\b/g, "are not"],
+          [/\barent\b/g, "are not"],
+          [/\bwasn't\b/g, "was not"],
+          [/\bweren't\b/g, "were not"],
+          [/\bdon't\b/g, "do not"],
+          [/\bdont\b/g, "do not"],
+          [/\bdoesn't\b/g, "does not"],
+          [/\bdidn't\b/g, "did not"],
+          [/\bcan't\b/g, "cannot"],
+          [/\bcant\b/g, "cannot"],
+          [/\bwon't\b/g, "will not"],
+          [/\bhe's\b/g, "he is"],
+          [/\bshe's\b/g, "she is"],
+          [/\bit's\b/g, "it is"],
+          [/\bits\b/g, "it is"],
+          [/\bi'm\b/g, "i am"],
+          [/\bim\b/g, "i am"],
+          [/\byou're\b/g, "you are"],
+          [/\bwe're\b/g, "we are"],
+          [/\bthey're\b/g, "they are"],
+          [/\bwhat's\b/g, "what is"],
+          [/\bwhats\b/g, "what is"],
+          [/\bname's\b/g, "name is"],
+          [/\bthat's\b/g, "that is"],
+          [/\bthere's\b/g, "there is"]
+        ];
+
+        const THRESHOLDS = {
+          strict:   { full: 0.94, partial: 0.78 },
+          standard: { full: 0.83, partial: 0.65 },
+          lenient:  { full: 0.72, partial: 0.50 } // دست بالا
+        };
+
+        const AGE_WORDS = [
+          "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen"
+        ];
+
+        function normalize(text) {
+          if (typeof text !== "string") return "";
+          let s = text
+            .toLowerCase()
+            .replace(/[’‘`´]/g, "'")
+            .replace(/[\u200c\u00a0]/g, " ")
+            .trim();
+
+          // Convert Persian/Arabic digits to English digits
+          const persianNums = "۰۱۲۳۴۵۶۷۸۹";
+          const arabicNums = "٠١٢٣٤٥٦٧٨٩";
+          s = s.replace(/[۰-۹]/g, d => String(persianNums.indexOf(d)))
+               .replace(/[٠-٩]/g, d => String(arabicNums.indexOf(d)));
+
+          // Expand contractions
+          for (const [regex, replacement] of CONTRACTIONS) {
+            s = s.replace(regex, replacement);
+          }
+
+          // Replace hyphens & punctuation
+          s = s.replace(/[-_]/g, " ")
+               .replace(/[.,!?;:"()[\]{}]/g, " ")
+               .replace(/\s+/g, " ")
+               .trim();
+
+          // Normalize British/American & known equivalents word-by-word
+          const words = s.split(" ").filter(Boolean).map(w => SPELLING_EQUIVALENTS[w] || w);
+          return words.join(" ").replace(/\s+/g, " ").trim();
+        }
+
+        function levenshtein(a, b) {
+          if (a === b) return 0;
+          if (!a.length) return b.length;
+          if (!b.length) return a.length;
+          const prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+          const curr = new Array(b.length + 1);
+          for (let i = 1; i <= a.length; i++) {
+            curr[0] = i;
+            for (let j = 1; j <= b.length; j++) {
+              const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+              curr[j] = Math.min(curr[j - 1] + 1, prev[j] + 1, prev[j - 1] + cost);
+            }
+            for (let j = 0; j <= b.length; j++) prev[j] = curr[j];
+          }
+          return prev[b.length];
+        }
+
+        function similarity(a, b) {
+          if (!a && !b) return 1;
+          if (!a || !b) return 0;
+          if (a === b) return 1;
+          const dist = levenshtein(a, b);
+          return Math.max(0, 1 - dist / Math.max(a.length, b.length));
+        }
+
+        function tokenOverlapRatio(userTokens, targetTokens, mode) {
+          if (!targetTokens.length) return 0;
+          const wordThreshold = mode === "lenient" ? 0.74 : mode === "standard" ? 0.84 : 0.95;
+          let matched = 0;
+          for (const t of targetTokens) {
+            const best = userTokens.reduce((acc, u) => Math.max(acc, similarity(u, t)), 0);
+            if (best >= wordThreshold) matched++;
+          }
+          return matched / targetTokens.length;
+        }
+
+        function roundQuarter(val) {
+          return Math.round(val * 4) / 4;
+        }
+
+        function gradeTextItem(rawUser, item, mode) {
+          const thr = THRESHOLDS[mode] || THRESHOLDS.lenient;
+          const pts = item.points;
+          if (!rawUser || !String(rawUser).trim()) {
+            return { earned: 0, max: pts, status: "unanswered" };
+          }
+
+          const userRawLower = String(rawUser).trim().toLowerCase().replace(/[’‘`]/g, "'");
+          const userNorm = normalize(rawUser);
+          const userTokens = userNorm.split(" ").filter(Boolean);
+
+          // Special: Spelling missing-letters-only support
+          if (item.missingOnly && item.missingOnly.some(m => normalize(m) === userNorm || m === userRawLower)) {
+            return { earned: pts, max: pts, status: "correct" };
+          }
+
+          // Special: Open "What's your first name?" (Q14a)
+          if (item.gradingStrategy === "open-name") {
+            const englishWords = userTokens.filter(t => /^[a-z]{2,}$/.test(t));
+            const stopWords = new Set(["my", "first", "name", "is", "i", "am", "it"]);
+            const nameCandidates = englishWords.filter(w => !stopWords.has(w));
+            const hasSentence = (userTokens.includes("my") && userTokens.includes("name") && userTokens.includes("is"))
+              || (userTokens.includes("i") && userTokens.includes("am"));
+
+            if (hasSentence && nameCandidates.length >= 1) {
+              return { earned: pts, max: pts, status: "correct" };
+            }
+            if (nameCandidates.length >= 1) {
+              return mode === "lenient"
+                ? { earned: pts, max: pts, status: "correct" }
+                : { earned: roundQuarter(pts * 0.75), max: pts, status: "partial" };
+            }
+            if (hasSentence) {
+              return { earned: roundQuarter(pts * 0.5), max: pts, status: "partial" };
+            }
+            return { earned: 0, max: pts, status: "wrong" };
+          }
+
+          // Special: Open "How old are you?" (Q14b)
+          if (item.gradingStrategy === "open-age") {
+            const wordThr = mode === "lenient" ? 0.76 : mode === "standard" ? 0.85 : 0.95;
+            const hasDigitAge = userTokens.some(t => /^\d{1,2}$/.test(t) && Number(t) >= 8 && Number(t) <= 99);
+            const hasWordAge = userTokens.some(t => AGE_WORDS.some(aw => similarity(t, aw) >= wordThr));
+            const hasAge = hasDigitAge || hasWordAge;
+            const hasSubjectVerb = userTokens.includes("i") && userTokens.includes("am");
+            const hasYearsOld = userTokens.some(t => similarity(t, "years") >= 0.75 || similarity(t, "old") >= 0.8);
+
+            if (hasAge && (hasSubjectVerb || hasYearsOld)) {
+              return { earned: pts, max: pts, status: "correct" };
+            }
+            if (hasAge) {
+              return mode === "lenient"
+                ? { earned: pts, max: pts, status: "correct" }
+                : { earned: roundQuarter(pts * 0.75), max: pts, status: "partial" };
+            }
+            if (hasSubjectVerb && hasYearsOld) {
+              return { earned: roundQuarter(pts * 0.5), max: pts, status: "partial" };
+            }
+            return { earned: 0, max: pts, status: "wrong" };
+          }
+
+          // Special: Alternative keyword groups
+          if (item.altKeywordGroups) {
+            const wordThr = mode === "lenient" ? 0.76 : mode === "standard" ? 0.85 : 0.95;
+            for (const grp of item.altKeywordGroups) {
+              const allMatch = grp.every(kw => {
+                const kNorm = normalize(kw);
+                return userTokens.some(tok => similarity(tok, kNorm) >= (kNorm.length <= 2 ? 1 : wordThr));
+              });
+              if (allMatch) return { earned: pts, max: pts, status: "correct" };
+            }
+          }
+
+          // Standard & Smart comparison against all accepted answers
+          let bestScore = 0;
+          const accepted = item.answers || [];
+          for (const ans of accepted) {
+            const ansRawLower = ans.toLowerCase().trim();
+            if (userRawLower === ansRawLower) {
+              return { earned: pts, max: pts, status: "correct" };
+            }
+            const ansNorm = normalize(ans);
+            if (!ansNorm) continue;
+            if (userNorm === ansNorm) {
+              return { earned: pts, max: pts, status: "correct" };
+            }
+            const sim = similarity(userNorm, ansNorm);
+            const ansTokens = ansNorm.split(" ").filter(Boolean);
+            const overlap = tokenOverlapRatio(userTokens, ansTokens, mode);
+
+            // Protect very short words (1-3 chars like "am", "is", "he", "in", "sit", "you") from false positives
+            const effectiveSim = ansNorm.length <= 3
+              ? (userNorm === ansNorm ? 1 : 0)
+              : Math.max(sim, overlap * (userTokens.length <= ansTokens.length + 3 ? 0.96 : 0.82));
+
+            if (effectiveSim > bestScore) bestScore = effectiveSim;
+          }
+
+          // Keyword + Synonym check
+          if (item.keywords && item.keywords.length) {
+            const expandedKeywords = item.keywords.map(k => {
+              const syns = (item.synonyms && item.synonyms[k]) ? item.synonyms[k] : [];
+              return [k, ...syns].map(normalize);
+            });
+            const wordThr = mode === "lenient" ? 0.75 : mode === "standard" ? 0.85 : 0.95;
+            const matchedKws = expandedKeywords.filter(variants =>
+              variants.some(v => userTokens.some(tok => similarity(tok, v) >= wordThr))
+            ).length;
+            const kwRatio = matchedKws / expandedKeywords.length;
+            if (kwRatio === 1) bestScore = Math.max(bestScore, mode === "strict" ? 0.9 : 1);
+            else if (kwRatio >= 0.5) bestScore = Math.max(bestScore, kwRatio * 1.05);
+            else if (kwRatio > 0) bestScore = Math.max(bestScore, kwRatio * 0.8);
+          }
+
+          if (bestScore >= thr.full) {
+            return { earned: pts, max: pts, status: "correct" };
+          }
+          if (bestScore >= thr.partial && pts >= 0.5) {
+            const earned = Math.min(pts, Math.max(0.25, roundQuarter(pts * 0.5)));
+            return { earned, max: pts, status: "partial" };
+          }
+          return { earned: 0, max: pts, status: "wrong" };
+        }
+
+        function gradeExam(answersMap, mode = CONFIG.gradingMode) {
+          let totalScore = 0;
+          let maxScore = 0;
+          let correctCount = 0;
+          let partialCount = 0;
+          let wrongCount = 0;
+          let unansweredCount = 0;
+          const breakdown = {};
+          const detailLines = [];
+
+          for (const q of QUESTIONS) {
+            const qAns = answersMap[q.id] || {};
+            let qEarned = 0;
+            let qMax = 0;
+            const itemResults = {};
+
+            for (const item of q.items) {
+              qMax += item.points;
+              maxScore += item.points;
+              const rawVal = qAns[item.id];
+              let res;
+
+              if (["mcq", "dropdown", "matching", "tf", "reading-tf"].includes(q.type)) {
+                if (!rawVal) {
+                  res = { earned: 0, max: item.points, status: "unanswered" };
+                } else if (String(rawVal).trim().toLowerCase() === String(item.correct).trim().toLowerCase()) {
+                  res = { earned: item.points, max: item.points, status: "correct" };
+                } else {
+                  res = { earned: 0, max: item.points, status: "wrong" };
+                }
+              } else {
+                res = gradeTextItem(rawVal, item, mode);
+              }
+
+              qEarned += res.earned;
+              totalScore += res.earned;
+              itemResults[item.id] = res;
+
+              if (res.status === "correct") correctCount++;
+              else if (res.status === "partial") partialCount++;
+              else if (res.status === "unanswered") unansweredCount++;
+              else wrongCount++;
+            }
+
+            breakdown[q.id] = { earned: Number(qEarned.toFixed(2)), max: Number(qMax.toFixed(2)), items: itemResults };
+            detailLines.push(`${q.id.toUpperCase()}(${q.category}): ${qEarned.toFixed(2)}/${qMax.toFixed(2)}`);
+          }
+
+          const finalScore = Math.min(maxScore, Number(totalScore.toFixed(2)));
+          const percentage = maxScore > 0 ? Math.round((finalScore / maxScore) * 100) : 0;
+
+          return {
+            score: finalScore,
+            totalScore: Number(maxScore.toFixed(2)),
+            percentage,
+            correctCount,
+            partialCount,
+            wrongCount,
+            unansweredCount,
+            gradingMode: mode,
+            breakdown,
+            summaryText: detailLines.join(" | ")
+          };
+        }
+
+        return { gradeExam, normalize };
+      })();
+
+      /* ========================================================================
+         4. STORAGE MANAGER (ذخیره خودکار و بازیابی پس از Refresh)
+         ======================================================================== */
+      const StorageManager = {
+        getDefaultState() {
+          return {
+            student: { name: "", grade: CONFIG.defaultGrade || "" },
+            started: false,
+            startedAt: null,
+            endTimestamp: null,
+            submitted: false,
+            submittedAt: null,
+            timeSpentSeconds: 0,
+            answers: {},
+            flagged: {},
+            result: null,
+            theme: "light",
+            gradingMode: CONFIG.gradingMode,
+            scheduleUnlockedByTeacher: false,
+            supabaseSynced: false,
+            supabaseLastError: ""
+          };
+        },
+
+        load() {
+          try {
+            const raw = localStorage.getItem(CONFIG.storageKey);
+            if (!raw) return this.getDefaultState();
+            const parsed = JSON.parse(raw);
+            return { ...this.getDefaultState(), ...parsed };
+          } catch {
+            return this.getDefaultState();
+          }
+        },
+
+        save(state) {
+          try {
+            localStorage.setItem(CONFIG.storageKey, JSON.stringify(state));
+          } catch (e) {
+            console.warn("LocalStorage save failed:", e);
+          }
+        },
+
+        clear() {
+          try {
+            localStorage.removeItem(CONFIG.storageKey);
+          } catch (e) {
+            console.warn("LocalStorage clear failed:", e);
+          }
+        }
+      };
+
+      /* ========================================================================
+         5. SUPABASE SERVICE (ارسال مستقیم و مطمئن به جدول Students)
+         ======================================================================== */
+      const SupabaseService = {
+        async sendResult({ studentName, grade, score, totalScore, detailsText }) {
+          if (!CONFIG.supabase.enabled) {
+            return { ok: false, message: "ارسال به Supabase در تنظیمات غیرفعال است." };
+          }
+          if (!navigator.onLine) {
+            return { ok: false, message: "اتصال اینترنت برقرار نیست. نمره شما در دستگاه ذخیره شد؛ پس از اتصال، دکمه تلاش مجدد را بزنید." };
+          }
+
+          const activeSchool = CONFIG.schoolName || "ثبت‌نشده";
+          const activeSubject = `${CONFIG.subject} ${grade || CONFIG.defaultGrade} - ${CONFIG.topic}`;
+
+          const payload = {
+            Student_name: studentName,
+            School_name: activeSchool,
+            Subject: activeSubject,
+            Score: parseFloat(score),
+            Total_score: parseFloat(totalScore),
+            Details: detailsText
+          };
+
+          const endpoint = `${CONFIG.supabase.url}/rest/v1/${CONFIG.supabase.table}`;
+          try {
+            const response = await fetch(endpoint, {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "apikey": CONFIG.supabase.key,
+                "Authorization": `Bearer ${CONFIG.supabase.key}`,
+                "Prefer": "return=minimal"
+              },
+              body: JSON.stringify(payload)
+            });
+
+            if (!response.ok) {
+              const errBody = await response.text().catch(() => "");
+              throw new Error(`HTTP ${response.status}${errBody ? " - " + errBody.slice(0, 120) : ""}`);
+            }
+            return { ok: true, message: "نمره و کارنامه شما با موفقیت در سامانه ثبت شد." };
+          } catch (err) {
+            return { ok: false, message: `خطا در ارسال به سرور (${err.message}). اطلاعات شما به‌صورت محلی محفوظ است.` };
+          }
+        },
+
+        async testConnection() {
+          if (!navigator.onLine) {
+            return { ok: false, message: "دستگاه آفلاین است." };
+          }
+          const endpoint = `${CONFIG.supabase.url}/rest/v1/${CONFIG.supabase.table}?select=*&limit=1`;
+          try {
+            const res = await fetch(endpoint, {
+              method: "GET",
+              headers: {
+                "apikey": CONFIG.supabase.key,
+                "Authorization": `Bearer ${CONFIG.supabase.key}`
+              }
+            });
+            if (res.ok) {
+              return { ok: true, message: "✅ اتصال به سرور Supabase و جدول Students برقرار است (HTTP 200)." };
+            }
+            if (res.status === 401 || res.status === 403) {
+              return { ok: true, message: `⚠️ سرور در دسترس است (HTTP ${res.status})؛ ممکن است سیاست RLS فقط اجازه INSERT بدهد که برای ثبت نمره کافی است.` };
+            }
+            const txt = await res.text().catch(() => "");
+            return { ok: false, message: `❌ پاسخ غیرمنتظره سرور: HTTP ${res.status} ${txt.slice(0, 80)}` };
+          } catch (err) {
+            return { ok: false, message: `❌ عدم امکان برقراری ارتباط: ${err.message}` };
+          }
+        }
+      };
+
+      /* ========================================================================
+         6. UTILITY HELPERS
+         ======================================================================== */
+      const $ = (sel, root = document) => root.querySelector(sel);
+      const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+      function escapeHTML(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function toFaDigits(val) {
+        return String(val).replace(/\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[d]);
+      }
+
+      function formatDuration(sec) {
+        const s = Math.max(0, Math.floor(sec));
+        const h = Math.floor(s / 3600);
+        const m = Math.floor((s % 3600) / 60);
+        const r = s % 60;
+        const pad = n => String(n).padStart(2, "0");
+        return h > 0 ? `${pad(h)}:${pad(m)}:${pad(r)}` : `${pad(m)}:${pad(r)}`;
+      }
+
+      function showToast(msg, type = "info") {
+        const container = $("#toast-container");
+        const el = document.createElement("div");
+        el.className = `toast ${type}`;
+        el.textContent = msg;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = "0";
+          el.style.transform = "translateY(8px)";
+          setTimeout(() => el.remove(), 260);
+        }, 3600);
+      }
+
+      function attachRipple(e) {
+        const btn = e.target.closest(".btn");
+        if (!btn || btn.disabled) return;
+        const rect = btn.getBoundingClientRect();
+        const circle = document.createElement("span");
+        const size = Math.max(rect.width, rect.height);
+        circle.style.width = circle.style.height = `${size}px`;
+        circle.style.left = `${e.clientX - rect.left - size / 2}px`;
+        circle.style.top = `${e.clientY - rect.top - size / 2}px`;
+        circle.className = "ripple-circle";
+        btn.appendChild(circle);
+        setTimeout(() => circle.remove(), 600);
+      }
+
+      /* ========================================================================
+         7. APPLICATION STATE & CORE CONTROLLER
+         ======================================================================== */
+      let state = StorageManager.load();
+      let examTimerInterval = null;
+      let scheduleTimerInterval = null;
+      let currentFilter = "all";
+      let searchQuery = "";
+      let monotonicStartPerf = performance.now();
+      let monotonicStartWall = Date.now();
+      let teacherUnlockedSession = false;
+
+      // Total exam points calculated dynamically from QUESTIONS
+      const TOTAL_EXAM_POINTS = Number(
+        QUESTIONS.reduce((sum, q) => sum + q.items.reduce((s, it) => s + it.points, 0), 0).toFixed(2)
+      );
+
+      /* ---------- Theme Management ---------- */
+      function applyTheme(theme) {
+        document.documentElement.setAttribute("data-theme", theme);
+        $$(".icon-sun").forEach(el => el.classList.toggle("hidden", theme !== "dark"));
+        $$(".icon-moon").forEach(el => el.classList.toggle("hidden", theme === "dark"));
+      }
+
+      function toggleTheme() {
+        state.theme = state.theme === "dark" ? "light" : "dark";
+        StorageManager.save(state);
+        applyTheme(state.theme);
+      }
+
+      /* ---------- Schedule Check ---------- */
+      function getScheduleStatus() {
+        if (state.scheduleUnlockedByTeacher) {
+          return { status: "open", message: "قفل زمان‌بندی توسط دبیر باز شده است (حالت فعال)." };
+        }
+        if (!CONFIG.examDate || !CONFIG.startTime || !CONFIG.endTime) {
+          return { status: "open", message: "آزمون بدون محدودیت زمانی فعال است." };
+        }
+
+        const start = new Date(`${CONFIG.examDate}T${CONFIG.startTime}:00`);
+        const end = new Date(`${CONFIG.examDate}T${CONFIG.endTime}:00`);
+        const now = new Date();
+
+        if (isNaN(start.getTime()) || isNaN(end.getTime())) {
+          return { status: "open", message: "آزمون فعال است." };
+        }
+        if (now < start) {
+          return {
+            status: "waiting",
+            diffSec: Math.ceil((start.getTime() - now.getTime()) / 1000),
+            message: `آزمون هنوز شروع نشده است. زمان باقی‌مانده تا شروع (${toFaDigits(CONFIG.startTime)}):`
+          };
+        }
+        if (now > end) {
+          return {
+            status: "closed",
+            message: `مهلت برگزاری آزمون در ساعت ${toFaDigits(CONFIG.endTime)} به پایان رسیده است.`
+          };
+        }
+        return {
+          status: "open",
+          endMs: end.getTime(),
+          message: `آزمون هم‌اکنون فعال است (تا ساعت ${toFaDigits(CONFIG.endTime)}).`
+        };
+      }
+
+      function updateScheduleUI() {
+        const banner = $("#schedule-banner");
+        const statusText = $("#schedule-status-text");
+        const countdownEl = $("#schedule-countdown");
+        const startBtn = $("#btn-start-exam");
+
+        const info = getScheduleStatus();
+        banner.className = `schedule-banner ${info.status}`;
+        statusText.textContent = info.message;
+
+        if (info.status === "waiting") {
+          countdownEl.classList.remove("hidden");
+          const days = Math.floor(info.diffSec / 86400);
+          const rem = info.diffSec % 86400;
+          countdownEl.textContent = days > 0
+            ? `${days}d : ${formatDuration(rem)}`
+            : formatDuration(rem);
+          startBtn.disabled = true;
+        } else if (info.status === "closed") {
+          countdownEl.classList.add("hidden");
+          startBtn.disabled = true;
+        } else {
+          countdownEl.classList.add("hidden");
+          startBtn.disabled = false;
+        }
+      }
+
+      /* ---------- Login Screen Initialization ---------- */
+      function initLoginUI() {
+        $("#ui-exam-title").textContent = `آزمون ${CONFIG.subject}`;
+        $("#ui-exam-topic").textContent = CONFIG.topic;
+        $("#secret-teacher-trigger").textContent = CONFIG.teacherName;
+        $("#ui-meta-subject").textContent = CONFIG.subject;
+
+        if (CONFIG.schoolName && CONFIG.schoolName.trim()) {
+          $("#ui-meta-school").textContent = CONFIG.schoolName;
+          $("#ui-meta-school-wrap").classList.remove("hidden");
+        } else {
+          $("#ui-meta-school").textContent = "—";
+        }
+
+        const hasSchedule = Boolean(CONFIG.examDate && CONFIG.startTime && CONFIG.endTime);
+        $("#ui-meta-date").textContent = hasSchedule ? toFaDigits(CONFIG.examDatePersian || CONFIG.examDate) : "آزاد (همیشه فعال)";
+        $("#ui-meta-time").textContent = hasSchedule ? `${toFaDigits(CONFIG.startTime)} تا ${toFaDigits(CONFIG.endTime)}` : "بدون محدودیت";
+        $("#ui-meta-duration").textContent = `${toFaDigits(CONFIG.durationMinutes)} دقیقه | ${toFaDigits(TOTAL_EXAM_POINTS)} نمره`;
+
+        // If teacher populated studentList, convert input to select
+        if (Array.isArray(CONFIG.studentList) && CONFIG.studentList.length > 0) {
+          const wrap = $("#student-name-container");
+          wrap.innerHTML = `
+            <label class="form-label" for="input-student-name">نام و نام خانوادگی دانش‌آموز <span class="req">*</span></label>
+            <select id="input-student-name" class="form-control" required>
+              <option value="">-- انتخاب نام دانش‌آموز --</option>
+              ${CONFIG.studentList.map(n => `<option value="${escapeHTML(n)}">${escapeHTML(n)}</option>`).join("")}
+            </select>
+          `;
+        }
+
+        if (state.student.name) $("#input-student-name").value = state.student.name;
+        if (state.student.grade) $("#input-student-grade").value = state.student.grade;
+
+        updateScheduleUI();
+        clearInterval(scheduleTimerInterval);
+        scheduleTimerInterval = setInterval(updateScheduleUI, 1000);
+      }
+
+      /* ---------- Start / Enter Exam ---------- */
+      function enterExamWorkspace() {
+        clearInterval(scheduleTimerInterval);
+        $("#login-screen").classList.add("hidden");
+        $("#exam-screen").classList.remove("hidden");
+
+        const displayName = state.student.name || "دانش‌آموز";
+        $("#ui-avatar").textContent = displayName.trim().charAt(0) || "د";
+        $("#ui-student-display").textContent = `${displayName} (پایه ${state.student.grade})`;
+        $("#ui-exam-subdisplay").textContent = `${CONFIG.subject}${CONFIG.schoolName ? " | " + CONFIG.schoolName : ""} | دبیر: ${CONFIG.teacherName}`;
+
+        renderQuestions();
+        renderNavigator();
+        updateProgressUI();
+        initQuestionObserver();
+
+        if (state.submitted && state.result) {
+          lockExamUI();
+          renderResultDashboard(state.result);
+          renderFeedbackOnQuestions(state.result);
+          $("#timer-display").textContent = "پایان";
+        } else {
+          startExamTimer();
+        }
+      }
+
+      /* ---------- Anti-Tamper Exam Timer ---------- */
+      function getRemainingSeconds() {
+        if (!state.endTimestamp) return CONFIG.durationMinutes * 60;
+        const elapsedSinceLoad = performance.now() - monotonicStartPerf;
+        const estimatedNow = Math.max(Date.now(), monotonicStartWall + elapsedSinceLoad);
+        return Math.max(0, Math.ceil((state.endTimestamp - estimatedNow) / 1000));
+      }
+
+      function startExamTimer() {
+        clearInterval(examTimerInterval);
+        monotonicStartPerf = performance.now();
+        monotonicStartWall = Date.now();
+
+        if (!state.startedAt || !state.endTimestamp) {
+          const now = Date.now();
+          let endTs = now + CONFIG.durationMinutes * 60 * 1000;
+          const sch = getScheduleStatus();
+          if (sch.endMs && !state.scheduleUnlockedByTeacher) {
+            endTs = Math.min(endTs, sch.endMs);
+          }
+          state.startedAt = now;
+          state.endTimestamp = endTs;
+          StorageManager.save(state);
+        }
+
+        const tick = () => {
+          if (state.submitted) {
+            clearInterval(examTimerInterval);
+            return;
+          }
+          const rem = getRemainingSeconds();
+          const pill = $("#timer-pill");
+          $("#timer-display").textContent = formatDuration(rem);
+
+          const totalSec = CONFIG.durationMinutes * 60;
+          pill.classList.remove("warning", "danger");
+          if (rem <= 120) pill.classList.add("danger");
+          else if (rem <= Math.min(300, totalSec * 0.2)) pill.classList.add("warning");
+
+          if (rem <= 0) {
+            clearInterval(examTimerInterval);
+            showToast("زمان آزمون به پایان رسید. ثبت خودکار در حال انجام است...", "warning");
+            finalizeExam(true);
+          }
+        };
+
+        tick();
+        examTimerInterval = setInterval(tick, 1000);
+      }
+
+      /* ========================================================================
+         8. QUESTION RENDERING ENGINE
+         ======================================================================== */
+      function isQuestionAnswered(q) {
+        const qAns = state.answers[q.id];
+        if (!qAns) return false;
+        return q.items.every(item => {
+          const v = qAns[item.id];
+          return v !== undefined && v !== null && String(v).trim() !== "";
+        });
+      }
+
+      function getDiffLabel(diff) {
+        if (diff === "easy") return { text: "آسان", cls: "q-diff-easy" };
+        if (diff === "hard") return { text: "دشوار", cls: "q-diff-hard" };
+        return { text: "متوسط", cls: "q-diff-medium" };
+      }
+
+      function renderQuestionBody(q) {
+        const qAns = state.answers[q.id] || {};
+        const disabledAttr = state.submitted ? "disabled" : "";
+        let html = "";
+
+        if (q.passage) {
+          html += `
+            <div class="reading-passage ltr">
+              <div class="reading-passage-title">${escapeHTML(q.passageTitle || "Reading Passage")}</div>
+              <p>${escapeHTML(q.passage)}</p>
+            </div>
+          `;
+        }
+
+        if (q.wordBank) {
+          html += `
+            <div class="word-bank ltr" aria-label="بانک لغات">
+              ${q.wordBank.map(w => `<span class="word-chip">${escapeHTML(w)}</span>`).join("")}
+            </div>
+          `;
+        }
+
+        if (q.type === "spelling") {
+          html += q.items.map((it, idx) => `
+            <div class="sub-item" data-sub="${it.id}">
+              <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:8px;">
+                <span><strong>${toFaDigits(idx + 1)}.</strong> معنی: <strong>${escapeHTML(it.meaning)}</strong></span>
+                <span class="spelling-pattern ltr">${escapeHTML(it.pattern)}</span>
+              </div>
+              <input type="text" class="en-input" data-qid="${q.id}" data-subid="${it.id}"
+                value="${escapeHTML(qAns[it.id] || "")}" placeholder="کلمه کامل انگلیسی را بنویسید..." ${disabledAttr} autocomplete="off" spellcheck="false" />
+            </div>
+          `).join("");
+        } else if (q.type === "fill" || q.type === "dialogue") {
+          html += q.items.map(it => `
+            <div class="sub-item ltr" data-sub="${it.id}">
+              <div style="line-height: 2.2;">
+                ${it.speaker ? `<strong>${escapeHTML(it.speaker)}</strong> ` : ""}
+                <span>${escapeHTML(it.before)}</span>
+                <input type="text" class="en-input inline-input" data-qid="${q.id}" data-subid="${it.id}"
+                  value="${escapeHTML(qAns[it.id] || "")}" placeholder="..." ${disabledAttr} autocomplete="off" spellcheck="false" />
+                <span>${escapeHTML(it.after)}</span>
+              </div>
+            </div>
+          `).join("");
+        } else if (q.type === "dropdown") {
+          html += q.items.map(it => `
+            <div class="sub-item ltr" data-sub="${it.id}">
+              <div style="line-height: 2.2;">
+                <span>${escapeHTML(it.before)}</span>
+                <select class="en-select" data-qid="${q.id}" data-subid="${it.id}" ${disabledAttr} style="margin: 0 6px;">
+                  <option value="">-- select --</option>
+                  ${it.options.map(opt => `<option value="${escapeHTML(opt)}" ${qAns[it.id] === opt ? "selected" : ""}>${escapeHTML(opt)}</option>`).join("")}
+                </select>
+                <span>${escapeHTML(it.after)}</span>
+              </div>
+            </div>
+          `).join("");
+        } else if (q.type === "mcq" || q.type === "tf" || q.type === "reading-tf") {
+          html += q.items.map(it => {
+            const opts = (q.type === "tf" || q.type === "reading-tf") ? ["True", "False"] : it.options;
+            const currentVal = qAns[it.id] || "";
+            return `
+              <div class="sub-item" data-sub="${it.id}">
+                <div class="sub-prompt ltr">${escapeHTML(it.prompt)}</div>
+                <div class="options-grid ltr">
+                  ${opts.map((opt, oi) => {
+                    const selected = currentVal === opt;
+                    const labelPrefix = q.type === "mcq" ? `${String.fromCharCode(97 + oi)}) ` : "";
+                    return `
+                      <label class="option-card ${selected ? "selected" : ""}">
+                        <input type="radio" name="${q.id}_${it.id}" value="${escapeHTML(opt)}"
+                          data-qid="${q.id}" data-subid="${it.id}" ${selected ? "checked" : ""} ${disabledAttr} />
+                        <span>${labelPrefix}${escapeHTML(opt)}</span>
+                      </label>
+                    `;
+                  }).join("")}
+                </div>
+              </div>
+            `;
+          }).join("");
+        } else if (q.type === "matching") {
+          html += `
+            <div class="matching-pool ltr">
+              ${q.pool.map(p => `<div><strong>${p.key})</strong> ${escapeHTML(p.text)}</div>`).join("")}
+            </div>
+          `;
+          html += q.items.map(it => `
+            <div class="sub-item" data-sub="${it.id}">
+              <div class="matching-row">
+                <div class="ltr" style="font-weight:700;">${escapeHTML(it.prompt)}</div>
+                <select class="en-select" data-qid="${q.id}" data-subid="${it.id}" ${disabledAttr}>
+                  <option value="">-- انتخاب پاسخ --</option>
+                  ${q.pool.map(p => `<option value="${p.key}" ${qAns[it.id] === p.key ? "selected" : ""}>${p.key}) ${escapeHTML(p.text)}</option>`).join("")}
+                </select>
+              </div>
+            </div>
+          `).join("");
+        } else if (q.type === "scramble") {
+          html += q.items.map((it, idx) => {
+            const savedSentence = qAns[it.id] || "";
+            const usedIndices = [];
+            if (savedSentence) {
+              const savedWords = savedSentence.trim().split(/\s+/);
+              const taken = new Set();
+              for (const sw of savedWords) {
+                const foundIdx = it.words.findIndex((w, i) => !taken.has(i) && w.toLowerCase() === sw.replace(/[.?]$/, "").toLowerCase());
+                if (foundIdx !== -1) {
+                  taken.add(foundIdx);
+                  usedIndices.push(foundIdx);
+                }
+              }
+            }
+            return `
+              <div class="sub-item" data-sub="${it.id}" data-scramble-box="${q.id}_${it.id}">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                  <strong>جمله ${toFaDigits(idx + 1)}:</strong>
+                  <button type="button" class="btn btn-ghost scramble-clear-btn" data-qid="${q.id}" data-subid="${it.id}" style="padding:4px 10px; font-size:0.78rem;" ${disabledAttr}>پاک کردن</button>
+                </div>
+                <div class="scramble-answer-zone" data-zone="${q.id}_${it.id}">
+                  ${usedIndices.length === 0
+                    ? `<span class="scramble-placeholder">روی کلمات پایین به ترتیب کلیک کنید تا جمله ساخته شود</span>`
+                    : usedIndices.map(wi => `<button type="button" class="scramble-tile in-answer" data-qid="${q.id}" data-subid="${it.id}" data-widx="${wi}" ${disabledAttr}>${escapeHTML(it.words[wi])}</button>`).join("")
+                  }
+                </div>
+                <div class="scramble-bank" data-bank="${q.id}_${it.id}">
+                  ${it.words.map((w, wi) => `
+                    <button type="button" class="scramble-tile ${usedIndices.includes(wi) ? "used" : ""}"
+                      data-qid="${q.id}" data-subid="${it.id}" data-widx="${wi}" ${disabledAttr}>${escapeHTML(w)}</button>
+                  `).join("")}
+                </div>
+              </div>
+            `;
+          }).join("");
+        } else if (q.type === "short" || q.type === "descriptive") {
+          html += q.items.map(it => `
+            <div class="sub-item" data-sub="${it.id}">
+              <div class="sub-prompt ${q.type === "short" ? "ltr" : ""}">${escapeHTML(it.prompt)}</div>
+              <input type="text" class="en-input" data-qid="${q.id}" data-subid="${it.id}"
+                value="${escapeHTML(qAns[it.id] || "")}" placeholder="${escapeHTML(it.placeholder || "Write your answer in English...")}" ${disabledAttr} autocomplete="off" />
+            </div>
+          `).join("");
+        }
+
+        html += `<div class="feedback-mount" id="fb-${q.id}"></div>`;
+        return html;
+      }
+
+      function renderQuestions() {
+        const container = $("#questions-list");
+        const frag = document.createDocumentFragment();
+        let qIndex = 0;
+
+        for (const sec of EXAM_SECTIONS) {
+          const secQs = QUESTIONS.filter(q => q.sectionId === sec.id);
+          const secPoints = secQs.reduce((s, q) => s + q.items.reduce((a, b) => a + b.points, 0), 0);
+
+          const secEl = document.createElement("div");
+          secEl.className = "section-divider";
+          secEl.dataset.sectionId = sec.id;
+          secEl.innerHTML = `<h2>${escapeHTML(sec.title)}</h2><span>${toFaDigits(secPoints.toFixed(2).replace(/\.00$/, ""))} نمره</span>`;
+          frag.appendChild(secEl);
+
+          for (const q of secQs) {
+            qIndex++;
+            const qPoints = q.items.reduce((s, it) => s + it.points, 0);
+            const diff = getDiffLabel(q.difficulty);
+            const answered = isQuestionAnswered(q);
+            const flagged = Boolean(state.flagged[q.id]);
+
+            const card = document.createElement("article");
+            card.className = `glass question-card ${answered ? "answered" : ""} ${flagged ? "flagged" : ""}`;
+            card.id = `card-${q.id}`;
+            card.dataset.qid = q.id;
+            card.dataset.qnum = qIndex;
+            card.dataset.sectionId = sec.id;
+
+            card.innerHTML = `
+              <div class="q-header">
+                <div class="q-badges">
+                  <span class="q-num">سؤال ${toFaDigits(qIndex)}</span>
+                  <span class="q-tag">${escapeHTML(q.category)}</span>
+                  <span class="q-tag ${diff.cls}">${diff.text}</span>
+                  <span class="q-points">${toFaDigits(qPoints.toFixed(2).replace(/\.00$/, ""))} نمره</span>
+                </div>
+                <button type="button" class="flag-btn ${flagged ? "active" : ""}" data-flag-qid="${q.id}" aria-pressed="${flagged}">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="${flagged ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2.2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+                  <span>${flagged ? "نشان‌دار شد" : "نشان برای مرور"}</span>
+                </button>
+              </div>
+              <p class="q-instruction">${escapeHTML(q.instruction)}</p>
+              <div class="q-body">${renderQuestionBody(q)}</div>
+            `;
+            frag.appendChild(card);
+          }
+        }
+
+        container.innerHTML = "";
+        container.appendChild(frag);
+        applySearchAndFilter();
+      }
+
+      /* ---------- Navigator & Progress Updates ---------- */
+      function renderNavigator() {
+        const grid = $("#nav-grid");
+        grid.innerHTML = QUESTIONS.map((q, idx) => {
+          const answered = isQuestionAnswered(q);
+          const flagged = Boolean(state.flagged[q.id]);
+          return `
+            <button type="button" class="nav-item ${answered ? "answered" : ""} ${flagged ? "flagged" : ""}"
+              data-jump-qid="${q.id}" title="سؤال ${toFaDigits(idx + 1)}">
+              ${toFaDigits(idx + 1)}
+            </button>
+          `;
+        }).join("");
+      }
+
+      function updateProgressUI() {
+        const total = QUESTIONS.length;
+        const done = QUESTIONS.filter(isQuestionAnswered).length;
+        const pct = Math.round((done / total) * 100);
+
+        $("#ui-progress-text").textContent = `پیشرفت: ${toFaDigits(done)} از ${toFaDigits(total)} سؤال (${toFaDigits(pct)}٪)`;
+        $("#progress-fill").style.width = `${pct}%`;
+        $("#progress-bar-aria").setAttribute("aria-valuenow", String(pct));
+
+        QUESTIONS.forEach(q => {
+          const card = $(`#card-${q.id}`);
+          const navBtn = $(`.nav-item[data-jump-qid="${q.id}"]`);
+          const ans = isQuestionAnswered(q);
+          const flg = Boolean(state.flagged[q.id]);
+          if (card) {
+            card.classList.toggle("answered", ans);
+            card.classList.toggle("flagged", flg);
+          }
+          if (navBtn) {
+            navBtn.classList.toggle("answered", ans);
+            navBtn.classList.toggle("flagged", flg);
+          }
+        });
+      }
+
+      function applySearchAndFilter() {
+        const qText = searchQuery.trim().toLowerCase();
+        let visibleCount = 0;
+
+        QUESTIONS.forEach(q => {
+          const card = $(`#card-${q.id}`);
+          if (!card) return;
+          let matchFilter = true;
+          if (currentFilter === "unanswered") matchFilter = !isQuestionAnswered(q);
+          else if (currentFilter === "flagged") matchFilter = Boolean(state.flagged[q.id]);
+
+          let matchSearch = true;
+          if (qText) {
+            const blob = (card.textContent || "").toLowerCase();
+            matchSearch = blob.includes(qText);
+          }
+
+          const show = matchFilter && matchSearch;
+          card.classList.toggle("hidden", !show);
+          if (show) visibleCount++;
+        });
+
+        EXAM_SECTIONS.forEach(sec => {
+          const divider = $(`.section-divider[data-section-id="${sec.id}"]`);
+          if (!divider) return;
+          const anyVisible = QUESTIONS.some(q => q.sectionId === sec.id && !$(`#card-${q.id}`)?.classList.contains("hidden"));
+          divider.classList.toggle("hidden", !anyVisible);
+        });
+
+        $("#empty-filter-state").classList.toggle("hidden", visibleCount > 0);
+      }
+
+      function initQuestionObserver() {
+        const cards = $$(".question-card");
+        if (!("IntersectionObserver" in window) || !cards.length) return;
+        const obs = new IntersectionObserver(entries => {
+          const visible = entries.filter(e => e.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+          if (!visible) return;
+          const num = visible.target.dataset.qnum;
+          const qid = visible.target.dataset.qid;
+          $("#ui-current-q").textContent = `سؤال جاری: ${toFaDigits(num)}`;
+          $$(".nav-item").forEach(el => el.classList.toggle("current", el.dataset.jumpQid === qid));
+        }, { rootMargin: "-140px 0px -55% 0px", threshold: [0.1, 0.4] });
+        cards.forEach(c => obs.observe(c));
+      }
+
+      /* ========================================================================
+         9. SUBMISSION, FEEDBACK & SUPABASE SYNC
+         ======================================================================== */
+      function lockExamUI() {
+        $$("#questions-list input, #questions-list select, #questions-list button.scramble-tile, #questions-list button.scramble-clear-btn")
+          .forEach(el => { el.disabled = true; });
+        $("#submit-section").classList.add("hidden");
+      }
+
+      function getPerformanceLabel(pct) {
+        if (pct >= 90) return "عالی 🌟";
+        if (pct >= 75) return "خیلی خوب 👏";
+        if (pct >= 60) return "خوب 👍";
+        if (pct >= 50) return "قابل قبول";
+        return "نیاز به تلاش بیشتر";
+      }
+
+      function renderResultDashboard(result) {
+        const dash = $("#result-dashboard");
+        dash.classList.remove("hidden");
+        const modeFa = result.gradingMode === "lenient" ? "منعطف (دست بالا)" : result.gradingMode === "strict" ? "سخت‌گیرانه" : "استاندارد";
+
+        dash.innerHTML = `
+          <div class="result-hero">
+            <div>
+              <h2 style="font-size:1.3rem; margin-bottom:4px;">کارنامه نهایی آزمون</h2>
+              <p style="color:var(--text-secondary); font-size:0.9rem;">
+                <strong>${escapeHTML(state.student.name)}</strong> — پایه ${escapeHTML(state.student.grade)}
+                | وضعیت: <strong>${getPerformanceLabel(result.percentage)}</strong>
+              </p>
+              <p style="color:var(--text-muted); font-size:0.8rem; margin-top:4px;">
+                حالت تصحیح هوشمند: ${modeFa} | زمان صرف‌شده: ${toFaDigits(formatDuration(state.timeSpentSeconds))}
+              </p>
+            </div>
+            <div class="score-ring" style="--pct:${result.percentage};">
+              <div class="score-ring-inner">
+                <span class="big-score">${result.score}</span>
+                <small>از ${result.totalScore}</small>
+              </div>
+            </div>
+          </div>
+
+          <div class="result-stats-grid">
+            <div class="stat-card"><strong style="color:var(--primary);">${toFaDigits(result.percentage)}٪</strong><span>درصد کل</span></div>
+            <div class="stat-card"><strong style="color:var(--success);">${toFaDigits(result.correctCount)}</strong><span>پاسخ صحیح</span></div>
+            <div class="stat-card"><strong style="color:var(--warning);">${toFaDigits(result.partialCount)}</strong><span>نمره جزئی</span></div>
+            <div class="stat-card"><strong style="color:var(--danger);">${toFaDigits(result.wrongCount)}</strong><span>پاسخ غلط</span></div>
+            <div class="stat-card"><strong>${toFaDigits(result.unansweredCount)}</strong><span>بدون پاسخ</span></div>
+          </div>
+
+          <div id="supabase-sync-box" class="sync-status-box pending">
+            <span id="supabase-sync-text">در حال ثبت نمره در سامانه دبیر...</span>
+            <button type="button" id="btn-retry-sync" class="btn btn-primary hidden" style="padding:7px 14px; font-size:0.82rem;">تلاش مجدد ارسال</button>
+          </div>
+        `;
+
+        updateSyncBannerUI();
+        $("#btn-retry-sync")?.addEventListener("click", () => syncResultToSupabase());
+      }
+
+      function updateSyncBannerUI() {
+        const box = $("#supabase-sync-box");
+        const txt = $("#supabase-sync-text");
+        const retryBtn = $("#btn-retry-sync");
+        if (!box || !txt) return;
+
+        box.classList.remove("ok", "err", "pending");
+        if (state.supabaseSynced) {
+          box.classList.add("ok");
+          txt.textContent = "✅ نمره و جزئیات کارنامه شما با موفقیت در سامانه ثبت شد.";
+          retryBtn?.classList.add("hidden");
+        } else if (state.supabaseLastError) {
+          box.classList.add("err");
+          txt.textContent = `❌ ${state.supabaseLastError}`;
+          retryBtn?.classList.remove("hidden");
+        } else {
+          box.classList.add("pending");
+          txt.textContent = "⏳ در حال ارسال نمره به سامانه...";
+          retryBtn?.classList.add("hidden");
+        }
+      }
+
+      async function syncResultToSupabase() {
+        if (!state.result || state.supabaseSynced) return;
+        state.supabaseLastError = "";
+        updateSyncBannerUI();
+
+        const r = state.result;
+        const detailsText = [
+          `پایه: ${state.student.grade}`,
+          `درصد: ${r.percentage}%`,
+          `صحیح: ${r.correctCount} | جزئی: ${r.partialCount} | غلط: ${r.wrongCount} | بی‌پاسخ: ${r.unansweredCount}`,
+          `زمان: ${formatDuration(state.timeSpentSeconds)}`,
+          `ریزنمرات: ${r.summaryText}`
+        ].join(" — ");
+
+        const res = await SupabaseService.sendResult({
+          studentName: state.student.name,
+          grade: state.student.grade,
+          score: r.score,
+          totalScore: r.totalScore,
+          detailsText
+        });
+
+        if (res.ok) {
+          state.supabaseSynced = true;
+          state.supabaseLastError = "";
+          showToast("نمره شما با موفقیت در سرور ثبت شد.", "success");
+        } else {
+          state.supabaseSynced = false;
+          state.supabaseLastError = res.message;
+          showToast("ارسال به سرور ناموفق بود؛ دکمه تلاش مجدد در کارنامه فعال است.", "danger");
+        }
+        StorageManager.save(state);
+        updateSyncBannerUI();
+      }
+
+      function renderFeedbackOnQuestions(result) {
+        for (const q of QUESTIONS) {
+          const mount = $(`#fb-${q.id}`);
+          if (!mount) continue;
+          const qRes = result.breakdown[q.id];
+          if (!qRes) continue;
+
+          const statusCls = qRes.earned === qRes.max ? "correct" : qRes.earned > 0 ? "partial" : "wrong";
+          const statusTitle = qRes.earned === qRes.max ? "✅ پاسخ کامل" : qRes.earned > 0 ? "⚠️ نمره جزئی" : "❌ نیاز به اصلاح";
+
+          const correctSummary = q.items.map((it, idx) => {
+            let model = "";
+            if (it.correct) {
+              if (q.type === "matching") {
+                const found = q.pool.find(p => p.key === it.correct);
+                model = found ? `${found.key}) ${found.text}` : it.correct;
+              } else {
+                model = it.correct;
+              }
+            } else if (it.answers) {
+              model = it.answers[0];
+            }
+            const itemEarned = qRes.items[it.id]?.earned ?? 0;
+            return `<span class="en-inline" style="margin:2px 6px; padding:2px 8px; border-radius:6px; background:var(--surface-solid); font-size:0.83rem;">
+              #${idx + 1}: <strong>${escapeHTML(model)}</strong> (${itemEarned}/${it.points})
+            </span>`;
+          }).join("");
+
+          mount.innerHTML = `
+            <div class="feedback-box ${statusCls}">
+              <div class="feedback-head">
+                <span>${statusTitle}</span>
+                <span>نمره کسب‌شده: ${toFaDigits(qRes.earned)} از ${toFaDigits(qRes.max)}</span>
+              </div>
+              <div style="margin:6px 0;">پاسخ پیشنهادی: ${correctSummary}</div>
+              <div style="color:var(--text-secondary); font-size:0.83rem;"><strong>توضیح آموزشی:</strong> ${escapeHTML(q.explanation)}</div>
+            </div>
+          `;
+        }
+      }
+
+      async function finalizeExam(isAuto = false) {
+        if (state.submitted) return;
+        clearInterval(examTimerInterval);
+
+        const now = Date.now();
+        const elapsedSec = state.startedAt
+          ? Math.min(CONFIG.durationMinutes * 60, Math.max(1, Math.round((now - state.startedAt) / 1000)))
+          : 0;
+
+        state.submitted = true;
+        state.submittedAt = now;
+        state.timeSpentSeconds = elapsedSec;
+        state.result = SmartGrader.gradeExam(state.answers, state.gradingMode || CONFIG.gradingMode);
+        StorageManager.save(state);
+
+        $("#confirm-modal").classList.add("hidden");
+        lockExamUI();
+        renderResultDashboard(state.result);
+        renderFeedbackOnQuestions(state.result);
+        $("#timer-display").textContent = "پایان";
+        window.scrollTo({ top: 0, behavior: "smooth" });
+
+        if (!isAuto) showToast("آزمون با موفقیت ثبت نهایی شد.", "success");
+        await syncResultToSupabase();
+      }
+
+      /* ========================================================================
+         10. EVENT HANDLERS (Delegated & Clean)
+         ======================================================================== */
+      function bindGlobalEvents() {
+        document.addEventListener("pointerdown", attachRipple);
+        $$(".theme-toggle-btn").forEach(btn => btn.addEventListener("click", toggleTheme));
+
+        window.addEventListener("scroll", () => {
+          const doc = document.documentElement;
+          const maxScroll = doc.scrollHeight - doc.clientHeight;
+          const pct = maxScroll > 0 ? Math.min(100, Math.round((window.scrollY / maxScroll) * 100)) : 0;
+          $("#scroll-progress-bar").style.width = `${pct}%`;
+          const lbl = $("#ui-scroll-pct");
+          if (lbl) lbl.textContent = `اسکرول: ${toFaDigits(pct)}٪`;
+        }, { passive: true });
+
+        window.addEventListener("beforeunload", e => {
+          if (state.started && !state.submitted) {
+            e.preventDefault();
+            e.returnValue = "";
+          }
+        });
+
+        $("#login-form").addEventListener("submit", e => {
+          e.preventDefault();
+          const nameInput = $("#input-student-name");
+          const gradeInput = $("#input-student-grade");
+          const errEl = $("#login-error");
+
+          const sch = getScheduleStatus();
+          if (sch.status !== "open") {
+            errEl.textContent = sch.message;
+            return;
+          }
+
+          const name = (nameInput.value || "").trim();
+          const grade = (gradeInput.value || "").trim();
+          if (name.length < 3) {
+            errEl.textContent = "لطفاً نام و نام خانوادگی خود را به‌صورت کامل وارد کنید.";
+            nameInput.focus();
+            return;
+          }
+          if (!grade) {
+            errEl.textContent = "لطفاً پایه تحصیلی خود را انتخاب کنید.";
+            gradeInput.focus();
+            return;
+          }
+
+          errEl.textContent = "";
+          state.student = { name, grade };
+          state.started = true;
+          StorageManager.save(state);
+          enterExamWorkspace();
+        });
+
+        const qList = $("#questions-list");
+        const handleAnswerUpdate = e => {
+          if (state.submitted) return;
+          const target = e.target;
+          const qid = target.dataset.qid;
+          const subid = target.dataset.subid;
+          if (!qid || !subid) return;
+
+          if (!state.answers[qid]) state.answers[qid] = {};
+          state.answers[qid][subid] = target.value;
+          StorageManager.save(state);
+
+          if (target.type === "radio") {
+            const group = target.closest(".options-grid");
+            if (group) {
+              $$(".option-card", group).forEach(c => c.classList.remove("selected"));
+              target.closest(".option-card")?.classList.add("selected");
+            }
+          }
+          updateProgressUI();
+        };
+
+        qList.addEventListener("input", handleAnswerUpdate);
+        qList.addEventListener("change", handleAnswerUpdate);
+
+        qList.addEventListener("click", e => {
+          const flagBtn = e.target.closest("[data-flag-qid]");
+          if (flagBtn) {
+            const qid = flagBtn.dataset.flagQid;
+            state.flagged[qid] = !state.flagged[qid];
+            StorageManager.save(state);
+            const active = Boolean(state.flagged[qid]);
+            flagBtn.classList.toggle("active", active);
+            flagBtn.setAttribute("aria-pressed", String(active));
+            flagBtn.querySelector("span").textContent = active ? "نشان‌دار شد" : "نشان برای مرور";
+            flagBtn.querySelector("svg").setAttribute("fill", active ? "currentColor" : "none");
+            updateProgressUI();
+            if (currentFilter === "flagged") applySearchAndFilter();
+            return;
+          }
+
+          if (state.submitted) return;
+
+          const clearBtn = e.target.closest(".scramble-clear-btn");
+          if (clearBtn) {
+            const { qid, subid } = clearBtn.dataset;
+            if (state.answers[qid]) state.answers[qid][subid] = "";
+            StorageManager.save(state);
+            refreshScrambleBox(qid, subid, []);
+            updateProgressUI();
+            return;
+          }
+
+          const tile = e.target.closest(".scramble-tile");
+          if (tile) {
+            const { qid, subid } = tile.dataset;
+            const widx = Number(tile.dataset.widx);
+            const zone = $(`[data-zone="${qid}_${subid}"]`);
+            const currentIndices = $$(".in-answer", zone).map(el => Number(el.dataset.widx));
+
+            let nextIndices;
+            if (tile.classList.contains("in-answer")) {
+              nextIndices = currentIndices.filter(i => i !== widx);
+            } else {
+              if (currentIndices.includes(widx)) return;
+              nextIndices = [...currentIndices, widx];
+            }
+
+            const qObj = QUESTIONS.find(x => x.id === qid);
+            const itObj = qObj.items.find(x => x.id === subid);
+            const builtSentence = nextIndices.map(i => itObj.words[i]).join(" ");
+
+            if (!state.answers[qid]) state.answers[qid] = {};
+            state.answers[qid][subid] = builtSentence;
+            StorageManager.save(state);
+
+            refreshScrambleBox(qid, subid, nextIndices);
+            updateProgressUI();
+          }
+        });
+
+        $("#question-search").addEventListener("input", e => {
+          searchQuery = e.target.value;
+          applySearchAndFilter();
+        });
+
+        $$(".filter-pill").forEach(pill => {
+          pill.addEventListener("click", () => {
+            $$(".filter-pill").forEach(p => p.classList.remove("active"));
+            pill.classList.add("active");
+            currentFilter = pill.dataset.filter;
+            applySearchAndFilter();
+          });
+        });
+
+        const drawer = $("#nav-drawer");
+        $("#nav-fab").addEventListener("click", () => drawer.classList.toggle("closed"));
+        $("#nav-close-btn").addEventListener("click", () => drawer.classList.add("closed"));
+        $("#nav-grid").addEventListener("click", e => {
+          const btn = e.target.closest("[data-jump-qid]");
+          if (!btn) return;
+          const qid = btn.dataset.jumpQid;
+          if ($(`#card-${qid}`)?.classList.contains("hidden")) {
+            currentFilter = "all";
+            searchQuery = "";
+            $("#question-search").value = "";
+            $$(".filter-pill").forEach(p => p.classList.toggle("active", p.dataset.filter === "all"));
+            applySearchAndFilter();
+          }
+          $(`#card-${qid}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+          drawer.classList.add("closed");
+        });
+
+        $("#btn-open-submit-modal").addEventListener("click", () => {
+          const unanswered = QUESTIONS.filter(q => !isQuestionAnswered(q)).length;
+          const flagged = QUESTIONS.filter(q => state.flagged[q.id]).length;
+          let msg = "آیا از ثبت نهایی آزمون مطمئن هستید؟ پس از ثبت، امکان ویرایش پاسخ‌ها وجود نخواهد داشت.";
+          if (unanswered > 0 || flagged > 0) {
+            msg = `شما هنوز ${toFaDigits(unanswered)} سؤال کامل‌نشده و ${toFaDigits(flagged)} سؤال نشان‌دار دارید. آیا مطمئن هستید که می‌خواهید آزمون را نهایی کنید؟`;
+          }
+          $("#confirm-modal-body").textContent = msg;
+          $("#confirm-modal").classList.remove("hidden");
+        });
+
+        $("#btn-cancel-submit").addEventListener("click", () => $("#confirm-modal").classList.add("hidden"));
+        $("#btn-confirm-submit").addEventListener("click", () => finalizeExam(false));
+
+        initTeacherPanelEvents();
+      }
+
+      function refreshScrambleBox(qid, subid, usedIndices) {
+        const qObj = QUESTIONS.find(x => x.id === qid);
+        const itObj = qObj.items.find(x => x.id === subid);
+        const zone = $(`[data-zone="${qid}_${subid}"]`);
+        const bank = $(`[data-bank="${qid}_${subid}"]`);
+
+        zone.innerHTML = usedIndices.length === 0
+          ? `<span class="scramble-placeholder">روی کلمات پایین به ترتیب کلیک کنید تا جمله ساخته شود</span>`
+          : usedIndices.map(wi => `<button type="button" class="scramble-tile in-answer" data-qid="${qid}" data-subid="${subid}" data-widx="${wi}">${escapeHTML(itObj.words[wi])}</button>`).join("");
+
+        $$(".scramble-tile", bank).forEach(btn => {
+          const wi = Number(btn.dataset.widx);
+          btn.classList.toggle("used", usedIndices.includes(wi));
+        });
+      }
+
+      /* ========================================================================
+         11. HIDDEN TEACHER PANEL (رمز ثابت: 9162)
+         دسترسی: Ctrl + Shift + Alt + T  یا  ۵ ضربه سریع روی نام «برزگری»
+         یا تایپ مستقیم 9162 خارج از کادرهای متنی
+         ======================================================================== */
+      function initTeacherPanelEvents() {
+        let tapCount = 0;
+        let tapTimer = null;
+
+        const registerSecretTap = () => {
+          tapCount++;
+          clearTimeout(tapTimer);
+          if (tapCount >= 5) {
+            tapCount = 0;
+            openTeacherModal();
+            return;
+          }
+          tapTimer = setTimeout(() => { tapCount = 0; }, 2200);
+        };
+
+        $("#secret-teacher-trigger").addEventListener("click", registerSecretTap);
+        $("#ui-exam-subdisplay").addEventListener("click", registerSecretTap);
+
+        let keyBuffer = "";
+        document.addEventListener("keydown", e => {
+          if (e.ctrlKey && e.shiftKey && e.altKey && e.key.toLowerCase() === "t") {
+            e.preventDefault();
+            openTeacherModal();
+            return;
+          }
+          const tag = (document.activeElement?.tagName || "").toLowerCase();
+          if (tag !== "input" && tag !== "textarea" && tag !== "select" && /^\d$/.test(e.key)) {
+            keyBuffer = (keyBuffer + e.key).slice(-4);
+            if (keyBuffer === CONFIG.teacherPin) {
+              keyBuffer = "";
+              openTeacherModal();
+            }
+          }
+        });
+
+        const closePanel = () => {
+          $("#teacher-modal").classList.add("hidden");
+          $("#teacher-pin-input").value = "";
+          $("#teacher-pin-error").textContent = "";
+        };
+
+        $("#btn-close-teacher").addEventListener("click", closePanel);
+        $("#t-btn-exit").addEventListener("click", () => {
+          teacherUnlockedSession = false;
+          closePanel();
+        });
+
+        const verifyPin = () => {
+          const entered = $("#teacher-pin-input").value.trim();
+          if (entered === CONFIG.teacherPin) {
+            teacherUnlockedSession = true;
+            $("#teacher-pin-error").textContent = "";
+            $("#teacher-auth-view").classList.add("hidden");
+            $("#teacher-controls-view").classList.remove("hidden");
+            $("#teacher-strictness-select").value = state.gradingMode || CONFIG.gradingMode;
+            refreshTeacherJSON();
+          } else {
+            $("#teacher-pin-error").textContent = "رمز واردشده نادرست است.";
+          }
+        };
+
+        $("#btn-teacher-login").addEventListener("click", verifyPin);
+        $("#teacher-pin-input").addEventListener("keydown", e => {
+          if (e.key === "Enter") verifyPin();
+        });
+
+        $("#teacher-strictness-select").addEventListener("change", e => {
+          state.gradingMode = e.target.value;
+          if (state.submitted) {
+            state.result = SmartGrader.gradeExam(state.answers, state.gradingMode);
+            renderResultDashboard(state.result);
+            renderFeedbackOnQuestions(state.result);
+          }
+          StorageManager.save(state);
+          refreshTeacherJSON();
+          showToast("سطح سخت‌گیری تصحیح بروزرسانی شد.", "success");
+        });
+
+        $("#t-btn-unlock-schedule").addEventListener("click", () => {
+          state.scheduleUnlockedByTeacher = !state.scheduleUnlockedByTeacher;
+          StorageManager.save(state);
+          updateScheduleUI();
+          refreshTeacherJSON();
+          showToast(
+            state.scheduleUnlockedByTeacher
+              ? "قفل زمان‌بندی باز شد (امکان تست و ورود فوری فعال است)."
+              : "قفل زمان‌بندی مجدداً فعال شد.",
+            "success"
+          );
+        });
+
+        $("#t-btn-unlock-exam").addEventListener("click", () => {
+          state.submitted = false;
+          state.submittedAt = null;
+          state.result = null;
+          state.supabaseSynced = false;
+          state.supabaseLastError = "";
+          state.startedAt = Date.now();
+          state.endTimestamp = Date.now() + CONFIG.durationMinutes * 60 * 1000;
+          StorageManager.save(state);
+          $("#result-dashboard").classList.add("hidden");
+          $("#submit-section").classList.remove("hidden");
+          if (state.started) {
+            enterExamWorkspace();
+          }
+          refreshTeacherJSON();
+          showToast("قفل آزمون باز شد و امکان شرکت مجدد فعال گردید.", "success");
+        });
+
+        $("#t-btn-reset-timer").addEventListener("click", () => {
+          state.startedAt = Date.now();
+          state.endTimestamp = Date.now() + CONFIG.durationMinutes * 60 * 1000;
+          StorageManager.save(state);
+          if (state.started && !state.submitted) startExamTimer();
+          refreshTeacherJSON();
+          showToast("تایمر آزمون به زمان اولیه بازنشانی شد.", "success");
+        });
+
+        $("#t-btn-reset-exam").addEventListener("click", () => {
+          const keepTheme = state.theme;
+          const keepUnlock = state.scheduleUnlockedByTeacher;
+          state = StorageManager.getDefaultState();
+          state.theme = keepTheme;
+          state.scheduleUnlockedByTeacher = keepUnlock;
+          StorageManager.save(state);
+          clearInterval(examTimerInterval);
+          $("#exam-screen").classList.add("hidden");
+          $("#login-screen").classList.remove("hidden");
+          $("#result-dashboard").classList.add("hidden");
+          $("#submit-section").classList.remove("hidden");
+          initLoginUI();
+          refreshTeacherJSON();
+          showToast("آزمون به‌طور کامل ریست شد.", "warning");
+        });
+
+        $("#t-btn-clear-storage").addEventListener("click", () => {
+          StorageManager.clear();
+          state = StorageManager.getDefaultState();
+          clearInterval(examTimerInterval);
+          $("#exam-screen").classList.add("hidden");
+          $("#login-screen").classList.remove("hidden");
+          $("#result-dashboard").classList.add("hidden");
+          $("#submit-section").classList.remove("hidden");
+          initLoginUI();
+          refreshTeacherJSON();
+          showToast("تمامی اطلاعات LocalStorage پاک شد.", "danger");
+        });
+
+        $("#t-btn-test-supabase").addEventListener("click", async () => {
+          const logEl = $("#teacher-supabase-log");
+          logEl.style.color = "var(--primary)";
+          logEl.textContent = "⏳ در حال بررسی اتصال به Supabase...";
+          const res = await SupabaseService.testConnection();
+          logEl.style.color = res.ok ? "var(--success)" : "var(--danger)";
+          logEl.textContent = res.message;
+        });
+
+        $("#t-btn-refresh-json").addEventListener("click", refreshTeacherJSON);
+      }
+
+      function openTeacherModal() {
+        $("#teacher-modal").classList.remove("hidden");
+        if (teacherUnlockedSession) {
+          $("#teacher-auth-view").classList.add("hidden");
+          $("#teacher-controls-view").classList.remove("hidden");
+          refreshTeacherJSON();
+        } else {
+          $("#teacher-auth-view").classList.remove("hidden");
+          $("#teacher-controls-view").classList.add("hidden");
+          setTimeout(() => $("#teacher-pin-input").focus(), 60);
+        }
+      }
+
+      function refreshTeacherJSON() {
+        $("#teacher-json-viewer").textContent = JSON.stringify(state, null, 2);
+      }
+
+      /* ========================================================================
+         12. BOOTSTRAP APPLICATION
+         ======================================================================== */
+      function bootstrap() {
+        applyTheme(state.theme || "light");
+        initLoginUI();
+        bindGlobalEvents();
+
+        // بازیابی خودکار جلسه دانش‌آموز پس از Refresh
+        if (state.started && state.student.name && state.student.grade) {
+          enterExamWorkspace();
+        }
+      }
+
+      document.addEventListener("DOMContentLoaded", bootstrap);
+    })();
+  </script>
+</body>
+</html>
